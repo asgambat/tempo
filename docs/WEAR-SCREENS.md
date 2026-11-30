@@ -75,6 +75,7 @@ MainActivity (AppScaffold, TimeText, un solo NavHost)
     │             ├── folders ── folder/{id} ── folder/{id} …   (ricorsivo)
     │             ├── playlists ─ playlist/{id}
     │             ├── favorites
+    │             ├── downloads ── download/{albumId} ── manage
     │             └── search
     └── player   (apribile anche da notifica/ongoing activity)
 ```
@@ -114,7 +115,7 @@ MainActivity (AppScaffold, TimeText, un solo NavHost)
 2. **Riprendi** (`Card` 64 dp): ultimo brano/album in coda, artwork 40 dp, titolo, "Artista · 12 di
    34". Tap = riprendi; tap lungo non previsto.
 3. **Recenti**: 3–4 card album (artwork 40, titolo, anno). Tap = dettaglio album.
-4. **Scorciatoie**: una riga di chip (`Casuale`, `Scarica`, `Cerca`) — al massimo 3, ognuna con
+4. **Scorciatoie**: una riga di chip (`Casuale`, `Locale`, `Cerca`) — al massimo 3, ognuna con
    icona 20 dp e label 12 sp, altezza 48 dp.
 5. **EdgeButton "Libreria"**: apre il menu della libreria.
 
@@ -137,7 +138,7 @@ hanno bisogno di un design separato.
 
 ### 6.1 Menu
 
-Menu, non contenuto: 6 righe da 52 dp, icona 24 dp, label 14 sp, chevron opzionale.
+Menu, non contenuto: 7 righe da 52 dp, icona 24 dp, label 14 sp, chevron opzionale.
 
 ```
         ╭───────────────────╮
@@ -147,12 +148,13 @@ Menu, non contenuto: 6 righe da 52 dp, icona 24 dp, label 14 sp, chevron opziona
         │ ▸ Cartelle     ›  │
         │ ☰ Playlist     ›  │
         │ ★ Preferiti    ›  │
+        │ ⤓ Download     ›  │  → schermata Locale (§13)
         │ ⌕ Cerca        ›  │
         ╰───────────────────╯
 ```
 
-- `TransformingLazyColumn` con `contentPadding` dal `ScreenScaffold`; 6 item non stanno tutti a 192 dp
-  (6×52 = 312 dp), quindi la lista scorre: è normale e il `ScrollIndicator` segnala la posizione.
+- `TransformingLazyColumn` con `contentPadding` dal `ScreenScaffold`; 7 item non stanno tutti a 192 dp
+  (7×52 = 364 dp), quindi la lista scorre: è normale e il `ScrollIndicator` segnala la posizione.
 - Ogni riga è cliccabile per intero (48 dp di altezza minima garantita dalla `Card`), con
   `contentDescription` che include il nome del ramo.
 - Le voci che richiedono rete restano visibili ma mostrano "Offline" quando non c'è connessione;
@@ -531,7 +533,10 @@ Parità col telefono nella forma, non nel comportamento:
 
 | Componente | Specifica | Usato da |
 |---|---|---|
-| `TrackRow` | 52 dp; numero 20 dp, titolo 14 sp 1 riga, durata 10 sp; slot finali per "scaricato" (14 dp) e "in riproduzione" | dettaglio album, Preferiti, Cartelle, Coda |
+| `TrackRow` | variante **indexed** 52 dp (numero 20 dp, titolo 14 sp 1 riga, durata 10 sp) e **detailed** 64 dp (titolo + artista 12 sp); slot "scaricato" (14 dp) e "in riproduzione" | album, Preferiti, Cartelle, Coda, Playlist, Ricerca |
+| `PlaylistRow` | 52 dp; avatar circolare a nota 32 dp, nome 14 sp, "N brani · durata" 12 sp | Playlist |
+| `SearchField` | 48 dp; `TextField` a tutta larghezza + chip microfono 40 dp, placeholder "Artisti, album, brani" | Ricerca |
+| `RecentSearchChip` | chip 40 dp con la query, massimo 5 visibili | Ricerca |
 | `AlbumRow` | 64 dp; artwork 40 dp, titolo 14 sp, "Artista · anno" 12 sp, 1 riga | Album, Preferiti, Home, artista |
 | `ArtistRow` | 52 dp; avatar circolare 32 dp con iniziale, nome 14 sp, 1 riga | Artisti, Preferiti |
 | `FolderRow` | 52 dp; icona `Folder` 24 dp, nome 14 sp, chevron | Cartelle |
@@ -757,8 +762,9 @@ non si creano stati a metà (credenziali salvate ma mai funzionanti, download or
   `Done` coerenti col passo. `keyboardActions` mappano Next → passo successivo e Done → connetti.
 - La password non ha dettatura vocale né suggerimenti (li disattiva il sistema con `KeyboardType.Password`).
 - **Incolla**: long-press nel campo → "Incolla" dalla clipboard del watch. In Fase 5 il companion
-  potrà precompilare l'URL via Data Layer, ma il campo resta modificabile a mano: il watch non deve
-  dipendere dal telefono.
+  potrà precompilare l'URL e inviare le credenziali via Data Layer
+  ([`../plans/014-wear-companion.md`](../plans/014-wear-companion.md)), ma il campo resta modificabile
+  a mano: il watch non deve dipendere dal telefono.
 - Niente `Autofill`: su Wear non c'è un provider utile e introducirebbe dipendenze GMS.
 - I nomi esatti delle opzioni (`autoCorrectEnabled` vs `autoCorrect`) cambiano tra versioni di
   Compose: si fissano in Fase 0 insieme al resto (§3).
@@ -920,12 +926,343 @@ private fun UrlField(state: SetupUiState, actions: SetupActions) {
 - Campi con label visibile (non solo placeholder): con il font ingrandito il placeholder sparisce
   appena si scrive.
 
-## 13. Verifica manuale (watch reale)
+## 13. Download, Locale e gestione dello spazio
+
+### 13.1 Ruolo
+
+Una sola schermata per il contenuto **sul watch**: download dal server e file importati (piano
+[`../plans/012-wear-local-import.md`](../plans/012-wear-local-import.md)), con il riepilogo dello
+spazio. Non è una seconda coda: tap su un album o un brano riproduce con la coda normale (§8.4).
+
+Ingressi: riga **Download** nel menu Library, chip **Scarica** in Home, e chip "Offline" quando
+l'app è in modalità Solo download.
+
+### 13.2 Struttura
+
+```
+        ╭───────────────────╮
+        │  Locale           │
+        │ 4,2 GB · 9,8 liberi│  10 sp, secondario
+        │  In corso · 62%   │
+        │ ┌───────────────┐ │
+        │ │ [art] OK Comp.│ │  64 dp + barra sottile
+        │ └───────────────┘ │
+        │  Scaricati        │
+        │ ┌───────────────┐ │
+        │ │ [art] Kid A   │ │  64 dp
+        │ │ 10 · 420 MB   │ │
+        │ └───────────────┘ │
+        │  Importati · 12   │
+        │ ╭─────────────╮   │
+        │ │  Gestisci   │   │  EdgeButton
+        │ ╰─────────────╯   │
+        ╰───────────────────╯
+```
+
+- **Riepilogo** in due righe da 10 sp: usato / libero, con lo stesso conteggio della schermata
+  Gestisci. Niente grafici a torta: su 1.4" un numero leggibile batte un'infografica.
+- **In corso**: un album per riga con percentuale, barra e stato (`In pausa`, `In attesa`, `Errore`).
+  Tap → dettaglio download (`download/{albumId}`) con Pausa/Riprendi, Annulla, Riprova.
+- **Scaricati**: righe album (`AlbumRow` 64 dp) con "N brani · dimensione", ordinate dal download più
+  recente; tap → dettaglio album, dove la chip mostra "Scaricato" e permette la rimozione.
+- **Importati**: stesse righe, raggruppate per album; i file senza album finiscono in "**Altri
+  file**". Il conteggio è nella `SectionHeader` ("Importati · 12").
+- **`EdgeButton` "Gestisci"**: apre la schermata di gestione (§13.5). Il play-all non è qui: si
+  riproduce toccando un album, o dal Player per la coda corrente.
+
+### 13.3 Modello di spazio
+
+Una sola partizione da 32 GB (nessuna SD). Il budget della v1:
+
+| Voce | Tetto | Politica |
+|---|---|---|
+| Download | **8 GB** (impostazione: 2 / 4 / 6 / 8) | LRU solo oltre il tetto, con le regole di §13.4 |
+| Import | nessun tetto proprio | **mai** sfrattati automaticamente: sono dati dell'utente |
+| Cache streaming | 256 MB | LRU automatica |
+| Cache artwork | 100 MB | LRU automatica |
+| Cache HTTP (OkHttp) | 20 MB | LRU automatica |
+| Room + WAL | ~50 MB | non toccata |
+| Riserva di sistema | max(1,5 GB, 5%) | sotto questa soglia **nessun nuovo download** |
+
+Spazio utile = libero reale − riserva. Il tetto effettivo dei download è
+`min(8 GB, spazio utile)`, così il cap non può mangiarsi la riserva di sistema.
+
+**Soglie mostrate all'utente**
+
+| Libero | Stato | Comportamento |
+|---|---|---|
+| > 2 GB | verde | tutto abilitato |
+| 1–2 GB | giallo | "Spazio in esaurimento" con scorciatoia a Gestisci |
+| < 1 GB | rosso | download bloccati con dialogo: "Libera spazio" / "Annulla" |
+
+### 13.4 Prima di scaricare e sfratto
+
+- **Stima**: somma dei `size` dei brani dell'album; se mancano, `durata × bitrate` dichiarato e, in
+  ultima istanza, 5 MB per brano. Con gli originali (Q7) la stima è grande: mostrarla prima di
+  iniziare, insieme a "Spazio richiesto / disponibile".
+- **Controllo**: richiesto + 200 MB di margine deve stare nello spazio utile, altrimenti il download
+  non parte e il dialogo offre "Libera spazio" (apre Gestisci ordinato per dimensione).
+- **Sfratto LRU** (solo oltre il tetto download, e solo con "Sfratto automatico" attivo, default ON):
+  si rimuovono album **non ascoltati da 30 giorni**, non bloccati (pin), non in coda e non in
+  riproduzione, dal meno recente. Ogni sfratto lascia una riga in Gestisci: "Rimossi 3 album · 1,2 GB".
+  Mai sfrattati: l'album corrente, i successivi 3 in coda, quelli con pin.
+- **Pin**: nel dettaglio album scaricato, chip "Mantieni" (toggle) impedisce lo sfratto. Non serve un
+  long-press.
+- Gli **import** non entrano mai nello sfratto: se lo spazio non basta, si blocca il download e si
+  chiede all'utente cosa rimuovere.
+
+### 13.5 Gestione (`manage`)
+
+- Chip di ordinamento: **Più grandi**, **Mai ascoltati**, **Recenti**.
+- Righe da 64 dp: album, "N brani · dimensione · ultimo ascolto", **cestino 48 dp** con conferma.
+- Azioni in fondo, ciascuna con conferma e dimensione:
+  - "Svuota cache" (streaming + artwork + HTTP; mostra quanto libera);
+  - "Rimuovi tutti i download" (lascia gli import);
+  - "Rimuovi tutti gli import" (cancella solo le copie dell'app).
+- **Rimozione bloccata** per l'album in riproduzione o in download: messaggio "In uso", nessuna
+  cancellazione a metà brano. Gli item in coda diventano `UnavailableOffline` (§8.6).
+- Dopo ogni rimozione il riepilogo si aggiorna e il totale mostrato deve coincidere con la somma delle
+  voci (niente numeri che non tornano).
+
+### 13.6 Download in esecuzione
+
+- Media3 `DownloadManager` + `DownloadService` (`foregroundServiceType="dataSync"`), **un solo
+  download alla volta**: su un watch due flussi in parallelo scaldano e consumano senza guadagno.
+- Ripresa dopo perdita di rete o riavvio del servizio; ripresa all'apertura dell'app dopo un riavvio
+  del watch (nessun auto-start al boot).
+- Rete: default su qualsiasi connessione (il watch può avere LTE), con avviso sopra i 200 MB su rete
+  cellulare e opzione "Solo Wi-Fi" nelle impostazioni.
+- Batteria sotto il 15% e non in carica: download in pausa con messaggio, mai annullato.
+- Notifica di avanzamento con percentuale e "Annulla"; niente aggiornamenti a ogni chunk.
+
+### 13.7 Dove si scarica
+
+- **Album intero**: chip "Scarica" nel dettaglio album (§6.4), con stima della dimensione.
+- **Brano singolo**: chip download nel Player (§8.3).
+- **Playlist**: fuori dalla v1 (la playlist è in sola lettura, senza download di gruppo).
+- Il download usa l'URL di **streaming originale** (Q7): nessuna transcodifica, quindi nessuna
+  sorpresa di formato rispetto a quanto si ascolta in streaming.
+
+### 13.8 Contabilità e riconciliazione
+
+| Fonte | Cosa misura |
+|---|---|
+| `DownloadManager.getDownloadIndex()` + file su disco | download completati, in corso, falliti |
+| `LocalFileEntity` + `filesDir/local` | import e artwork locale |
+| `SimpleCache.getCacheSpace()` | cache streaming |
+| dimensione directory artwork + `OkHttp Cache.size()` | cache immagini e HTTP |
+| `AppDatabase` (file `.db` + `-wal`) | metadati |
+
+- Riconciliazione all'avvio: download nell'indice senza file → stato `failed` con "Riscarica"; file
+  senza riga → quarantena, mai cancellazione silenziosa.
+- I totali si calcolano dalle fonti sopra, non da un contatore aggiornato a mano: un contatore a mano
+  diverge al primo crash.
+
+### 13.9 Stati
+
+| Stato | UI |
+|---|---|
+| Nessun contenuto locale | `EmptyState` "Nessun download" + "Scarica un album dalla libreria" |
+| Solo import | sezione Scaricati nascosta, Importati visibile |
+| Download in corso | sezione In corso in cima, con percentuale |
+| Spazio in esaurimento | banner giallo con "Gestisci" |
+| Spazio critico | download bloccati, banner rosso, dialogo "Libera spazio" |
+| Offline | chip "Offline", tutto il locale resta navigabile e riproducibile |
+| Errore di download | riga con "Errore" e "Riprova" nel dettaglio download |
+
+### 13.10 Accessibilità
+
+- Dimensioni sempre con unità e una cifra decimale ("4,2 GB"); mai solo byte.
+- La barra di avanzamento ha `progressBarRangeInfo` e la percentuale nel testo, non solo colore.
+- Il cestino ha `contentDescription` con il nome dell'album; la conferma è un dialogo, non uno swipe.
+- I totali del riepilogo sono un'unica lettura per TalkBack, non due frammenti.
+
+### 13.11 Verifica manuale
+
+- [ ] Download di un album da 10 brani: percentuale in notifica, completamento, riga in Scaricati con dimensione corretta.
+- [ ] Annullamento a metà: nessun file orfano, spazio tornato al valore precedente.
+- [ ] Download con rete che cade: pausa, ripresa dal punto, nessun duplicato.
+- [ ] Album da 2 GB con 1,6 GB liberi: bloccato con dialogo "Libera spazio", nessun download parziale.
+- [ ] Sfratto automatico al tetto: rimossi solo album vecchi/non in coda, riepilogo in Gestisci.
+- [ ] Pin su un album: non viene mai sfrattato.
+- [ ] Rimozione dell'album in riproduzione: bloccata con "In uso".
+- [ ] Svuota cache: spazio liberato coerente, playback continua.
+- [ ] Import + download insieme: i due totali sommano al riepilogo.
+- [ ] Riavvio con download in corso: stato coerente, niente righe duplicate.
+
+## 14. Ricerca e Playlist
+
+Entrambe riusano i componenti di §9: nessun nuovo tipo di riga, solo due composable di contorno
+(`SearchField` e `PlaylistRow`).
+
+### 14.1 Ricerca — ingresso e struttura
+
+Ingressi: voce **Cerca** nel menu Library e chip **Cerca** in Home. La schermata è una sola, con il
+campo in alto e i risultati sotto.
+
+```
+        ╭───────────────────╮
+        │ ⌕ Cerca        🎤 │  48 dp: campo + voce
+        │  Recenti          │
+        │ (beatles)         │  chip 40 dp
+        │ (radiohead)       │
+        ╰───────────────────╯
+
+        ╭───────────────────╮
+        │ ⌕ radiohead    🎤 │
+        │ 1 artista · 4 album│  caption
+        │  Artisti           │
+        │  (R) Radiohead    │
+        │  Album             │
+        │  [art] Kid A · 2000│
+        │  Brani             │
+        │  Creep · 3:58     │
+        ╰───────────────────╯
+```
+
+- **Campo**: `TextField` a tutta larghezza (48 dp), `KeyboardType.Text`, `ImeAction.Search`,
+  correzione automatica disattivata; placeholder "Artisti, album, brani". Tap → tastiera Wear a
+  schermo intero; Invio → chiude la tastiera e cerca.
+- **Voce**: chip microfono accanto al campo che lancia `RecognizerIntent.ACTION_RECOGNIZE_SPEECH`
+  tramite `ActivityResultContracts.StartActivityForResult`. Si usa l'activity di sistema, non
+  `SpeechRecognizer` diretto, così non serve `RECORD_AUDIO` nell'app; il risultato riempie il campo e
+  avvia la ricerca.
+- **Recenti**: massimo 5 chip con le ultime query (Room `RecentSearchEntity`: query, `lastUsedAt`,
+  tetto 10 righe), tap per rieseguire, chip "Cancella" per svuotare. Non si sincronizzano col
+  telefono.
+- **Debounce 400 ms** e minimo 2 caratteri: ogni nuova query invalida la precedente (token di
+  richiesta), così una risposta lenta non sovrascrive una ricerca più recente.
+
+### 14.2 Risultati
+
+- Un'unica lista con sezioni **Artisti → Album → Brani**, ciascuna con `SectionHeader` e conteggio
+  nella caption in alto ("1 artista · 4 album · 12 brani").
+- Payload contenuto: `search3` con `artistCount=5`, `albumCount=10`, `songCount=20`. Sul watch non
+  serve "vedi tutti": i limiti sono il design.
+- Righe: `ArtistRow`, `AlbumRow`, `TrackRow` nelle varianti di §9; tap su artista/album apre il
+  ramo corrispondente, tap su un brano crea una coda con i risultati dei brani a partire dal toccato
+  (stessa regola di §8.4: la coda si sostituisce).
+- Sezioni vuote nascoste: una ricerca che trova solo album mostra solo Album.
+
+| Stato | UI |
+|---|---|
+| Query vuota | Recenti (o suggerimento "Cerca artisti, album, brani") |
+| In digitazione (< 400 ms o < 2 caratteri) | nessuno spinner: si resta sui risultati precedenti |
+| Caricamento | 3 skeleton della riga; i risultati vecchi restano sotto, in grigio |
+| Nessun risultato | `EmptyState` "Nessun risultato per …" + chip "Cancella" |
+| Errore | `ErrorCard` con "Riprova" e la query conservata |
+| Offline | chip "Offline" + ricerca **locale** su download e import (v. §14.3) |
+
+### 14.3 Ricerca offline
+
+Con il server irraggiungibile la ricerca non si spegne: interroga il database locale
+(`DownloadEntity` + `LocalFileEntity`, `LIKE` su titolo/artista/album, limite 30) e mostra la caption
+"Risultati locali". Nessuna chiamata di rete, nessun timeout da aspettare.
+
+- Se non ci sono corrispondenze: "Nessun risultato nei download" + chip "Vai a Locale".
+- La ricerca server torna alla prima richiesta andata a buon fine dopo la riconnessione; non si
+  fondono risultati locali e remoti nella stessa lista (sarebbe ambiguo e duplicato).
+
+### 14.4 Playlist
+
+Lista e dettaglio, in **sola lettura** nella v1: niente rinomina, aggiunta, rimozione o riordino.
+
+```
+        ╭───────────────────╮
+        │  Playlist         │
+        │ ┌───────────────┐ │
+        │ │ ♪ Mattina  42 │ │  52 dp: avatar 32 + nome + conteggio
+        │ │   2h 14m      │ │
+        │ └───────────────┘ │
+        │ ┌───────────────┐ │
+        │ │ ♪ Corsa    18 │ │
+        │ └───────────────┘ │
+        ╰───────────────────╯
+
+        ╭───────────────────╮
+        │  Mattina          │  16 sp, 1 riga
+        │  42 brani · 2h 14m│  12 sp
+        │  (⇄) Casuale      │  chip
+        │  01 Everything…   │  64 dp: titolo + artista
+        │     Radiohead     │
+        │ ╭─────────────╮   │
+        │ │  Riproduci  │   │  EdgeButton
+        │ ╰─────────────╯   │
+        ╰───────────────────╯
+```
+
+- **Lista**: `getPlaylists`; `PlaylistRow` 52 dp con avatar circolare a nota musicale (le playlist
+  Subsonic non hanno copertina), nome 14 sp, "N brani · durata" 12 sp. Ordine del server, nessuna
+  chip di ordinamento (una lista di nomi non merita un filtro su 192 dp).
+- **Dettaglio**: `getPlaylist`; header con nome e conteggio, chip **Casuale**, `TrackRow` variante
+  "dettagliata" (titolo + artista, 64 dp) perché in una playlist l'artista cambia brano per brano.
+  `EdgeButton` "Riproduci" → coda = playlist in ordine.
+- **Download di playlist**: fuori dalla v1 (§13.7); nel dettaglio i brani già scaricati mostrano il
+  badge e si riproducono anche offline, gli altri diventano `UnavailableOffline` con "Salta".
+- **Offline**: la lista richiede rete (o cache HTTP); se non c'è, `ErrorCard` "Playlist non
+disponibile offline" + "Vai a Locale". Un dettaglio già aperto resta visibile dalla cache in memoria.
+- **Vuota**: `EmptyState` "Playlist vuota".
+- Playlist molto lunghe: `getPlaylist` restituisce tutto, la lista è lazy e la coda si ferma a 100
+  brani (§8.4). Nessuna paginazione: il payload è uno solo e resta in memoria finché si resta nel ramo.
+
+### 14.5 Regole comuni
+
+| Aspetto | Regola |
+|---|---|
+| Cache | risultati e playlist in memoria + cache HTTP; all'ingresso si mostra la cache e si aggiorna in background |
+| Errori | `ErrorCard` con azione; nessun toast e nessuno spinner infinito |
+| Offline | chip "Offline"; ricerca locale, playlist non disponibile con azione verso Locale |
+| Accessibilità | il campo ha label visibile; il conteggio risultati è un'unica lettura; `liveRegion` su vuoto/errore |
+| Ritorno | query e posizione di scroll ripristinate tornando da un risultato (`rememberSaveable`) |
+
+### 14.6 Schizzo Compose (non compilato)
+
+```kotlin
+// SearchScreen.kt — debounce + token contro le risposte fuori ordine
+@Composable
+fun SearchScreen(state: SearchUiState, actions: SearchActions) {
+    val listState = rememberTransformingLazyColumnState()
+    ScreenScaffold(scrollState = listState) { padding ->
+        TransformingLazyColumn(state = listState, contentPadding = padding) {
+            item {
+                SearchField(
+                    query = state.query,
+                    onQueryChange = actions::onQueryChange,
+                    onSubmit = actions::submit,
+                    onVoice = actions::startVoice,
+                )
+            }
+            if (state.query.length < 2) {
+                item { SectionHeader("Recenti") }
+                items(state.recent) { query -> RecentSearchChip(query, onClick = actions::submit) }
+            } else {
+                item { ResultCount(state.artistCount, state.albumCount, state.songCount) }
+                if (state.artists.isNotEmpty()) {
+                    item { SectionHeader("Artisti") }
+                    items(state.artists) { ArtistRow(it, onClick = actions::openArtist) }
+                }
+                if (state.albums.isNotEmpty()) {
+                    item { SectionHeader("Album") }
+                    items(state.albums) { AlbumRow(it, onClick = actions::openAlbum) }
+                }
+                if (state.songs.isNotEmpty()) {
+                    item { SectionHeader("Brani") }
+                    itemsIndexed(state.songs) { index, song ->
+                        TrackRow(song, index, onPlay = { actions.playSongs(index) })
+                    }
+                }
+            }
+        }
+    }
+}
+```
+
+## 15. Verifica manuale (watch reale)
 
 - [ ] A 192 dp equivalente (o sul watch più piccolo disponibile) nessun testo toccato dal bordo curvo.
 - [ ] Font di sistema al massimo: titoli a 1 riga, nessun controllo sotto la EdgeButton.
 - [ ] Home: "Riprendi" corretto dopo un riavvio; offline mostra i download e non chiama il server.
-- [ ] Library: tutte e 6 le voci raggiungibili col rotore; "Cerca" apre la ricerca.
+- [ ] Library: tutte e 7 le voci raggiungibili col rotore; "Download" apre Locale e "Cerca" la ricerca.
 - [ ] Artisti: header di iniziale corretti, avatar con l'iniziale, tap → album dell'artista.
 - [ ] Album: chip Recenti/A-Z/Casuale cambiano l'ordine e restano dopo il riavvio; "Carica altri" non duplica righe.
 - [ ] Dettaglio album: "Riproduci" parte dall'inizio, tap su un brano parte da lì; album multi-disco mostra i separatori.
@@ -941,9 +1278,28 @@ private fun UrlField(state: SetupUiState, actions: SetupActions) {
 - [ ] Rete disattivata a metà brano in streaming: pausa con posizione conservata, "Riprova" riprende.
 - [ ] Cuffie BT disconnesse: pausa; riconnessione: nessun autoplay.
 - [ ] Riproduzione offline 30 min con schermo spento: nessun errore, consumo annotato.
+- [ ] Ricerca: 2 caratteri + Invio → risultati con conteggio; una query nuova durante il caricamento non mostra risultati vecchi.
+- [ ] Ricerca vocale: il chip microfono apre il riconoscimento, il testo riempie il campo e la ricerca parte.
+- [ ] Ricerca offline: risultati locali solo da download/import, caption "Risultati locali", nessun timeout.
+- [ ] Playlist: lista con nome e conteggio; dettaglio con "Riproduci" che parte dal primo brano e "Casuale" che mescola.
+- [ ] Playlist offline: lista non disponibile con azione verso Locale; dettaglio in cache con badge sui brani scaricati.
+- [ ] Ricerca: query con apici/caratteri accentati non rompe il campo né i risultati; rotore scorre i risultati.
 - [ ] Swipe-to-dismiss da Player e Cartelle torna alla schermata giusta, non a Home.
 
-## 14. Diario
+## 16. Diario
+
+**2026-11-30 — Ricerca e Playlist.** Aggiunto §14: ricerca con campo Wear + voce via
+`RecognizerIntent` (nessun permesso `RECORD_AUDIO`), debounce 400 ms con token anti-risposta-fuori-ordine,
+sezioni Artisti/Album/Brani con limiti `search3` (5/10/20), recenti in Room, ricerca **locale** offline
+su download e import; playlist in sola lettura con `PlaylistRow`, dettaglio con `TrackRow` a due righe,
+`EdgeButton` Riproduci, download di playlist fuori v1. Aggiornata la checklist (§15).
+
+**2026-11-30 — Locale e gestione dello spazio.** Aggiunto §13: schermata Locale con In corso /
+Scaricati / Importati e riepilogo usato-libero, Gestisci con ordinamenti e cestino, budget di spazio
+(8 GB download configurabile, import mai sfrattati, cache streaming 256 MB, artwork 100 MB, HTTP 20
+MB, riserva max(1,5 GB, 5%)), soglie verde/giallo/rosso, blocco dei download senza spazio, sfratto
+LRU solo oltre il tetto e solo per album non ascoltati da 30 giorni, non in coda e non con pin.
+Ingressi aggiornati (riga Download nel menu, chip Locale in Home, route `downloads`/`manage`).
 
 **2026-11-30 — Design iniziale.** Quattro schermate (Home, Library, Cartelle, Player), shell
 `AppScaffold` + `ScreenScaffold`, `TransformingLazyColumn`, navigazione `SwipeDismissableNavHost`,
@@ -956,13 +1312,13 @@ risoluzione della sorgente locale-prima-del-remoto (download, import, streaming 
 `SimpleCache` separate (download 8 GB LRU, streaming 256 MB), comportamento su rete che cade (un
 retry, pausa, posizione conservata), `WAKE_MODE` per tipo di sorgente, niente autoplay al riavvio né
 a riconnessione BT, `savePlayQueue` al server rimandata al companion, scrobble solo online. Aggiunte
-le voci corrispondenti alla checklist §13.
+le voci corrispondenti alla checklist §15.
 
 **2026-11-30 — Elenchi della Library.** Ampliato §6 con Artisti (header di iniziale, avatar
 letterale, niente indice alfabetico), Album (chip Recenti/A-Z/Casuale, paginazione esplicita),
 dettaglio album (header 96 dp, chip casuale/scarica/preferito, `EdgeButton` Riproduci, separatori di
 disco) e Preferiti (tre sezioni in una lista). Riscritto §9 con i componenti condivisi, `UiState` e
-le regole di cache/errore/offline comuni; aggiunte le voci alla checklist §13. Scelta esplicita:
+le regole di cache/errore/offline comuni; aggiunte le voci alla checklist §15. Scelta esplicita:
 nessun long-press, le azioni stanno nelle chip di dettaglio o nel Player.
 
 **2026-11-30 — Login e offline.** Aggiunto §12: wizard in 4 passi a un campo per schermata (tastiera

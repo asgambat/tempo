@@ -19,6 +19,8 @@ Stato del repository al momento dell'audit: esiste già un diff di lavoro **non 
 | 010 | Modulo `:wear` (Wear OS, Compose): app standalone, libreria Subsonic (+ cartelle) e file locali, download, playback watch/BT, sideload | — (nuovi moduli; tocca il build root per il bump Kotlin) | PROPOSTO (2026-11-30) — decisioni Q1–Q9 prese (`plans/010-wear-os-module.md` §5.0), design schermate in `docs/WEAR-SCREENS.md`, nessun file di codice toccato |
 | 011 | Bump Kotlin 1.8 → 2.2.x (prerequisito Compose): unica finestra compatibile con AGP 8.8/Gradle 8.10.2, rischi per i 3 flavor, rollback | `build.gradle`, `app/build.gradle` | PROPOSTO (2026-11-30) — analisi statica, nessuna build eseguita |
 | 012 | Import file locali su `:wear` (adb/SAF): pipeline, tag, `localId`/deduplica, rimozione, sweep | `:wear` (Fase 3b), `docs/WEAR-SCREENS.md` | PROPOSTO (2026-11-30) — nessun codice scritto |
+| 013 | Servizio di riproduzione `:wear`: `MediaSessionService`, notifica, ongoing activity, tasti cuffie, ripresa | `:wear` (Fase 2), `docs/WEAR-SCREENS.md` §8 | PROPOSTO (2026-11-30) — nessun codice scritto |
+| 014 | Companion telefono ⇄ watch (Data Layer): credenziali, impostazioni, richieste di download | `:app` (solo `tempo`/`play`), nuovo `:companion`, `:wear` | PROPOSTO (2026-11-30) — companion opzionale, app standalone senza GMS (§1) |
 
 ## Regole trasversali per ogni executor
 

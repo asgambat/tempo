@@ -27,7 +27,7 @@ Subsonic.
 | ABI | solo `arm64-v8a` | Watch recenti sono arm64-only; niente 32-bit |
 | `jvmTarget` | 11 | `:app` resta a 8: sono moduli distinti |
 | `applicationId` | `com.cappielloantonio.tempo.wear` | Indipendente da `:app`; nessun flavor |
-| GMS | **nessuna dipendenza** | Così il watch funziona anche per chi usa `notquitemy` |
+| GMS | nessuna per l'app standalone; `play-services-wearable` solo per il companion (Fase 5) | Il companion è opzionale e si disattiva senza GMS: l'app resta completa (piano 014 §1) |
 | Playback | Media3 `ExoPlayer` + `MediaSessionService` | Come `MediaService` del telefono |
 | Download | Media3 `DownloadManager`/`DownloadService` | **File originali** (nessuna transcodifica), tetto 8 GB configurabile e LRU: il telefono non ha tetto |
 | File locali | Import da `adb`/MTP o da cartella scelta (SAF) | Metadati dai tag; `LocalFileEntity` in Room, stesso player dei download |
@@ -55,8 +55,8 @@ sono congelate qui di proposito.
 Schermate Fase 1: **Home** (continua, recenti, casuale), **Library** (artisti → album → brani,
 playlist in sola lettura, preferiti, **cartelle**), **Search** (testo + voce), **Downloads**,
 **Impostazioni di import**, **Player**, **Settings/Login**. Fuori: podcast, radio, generi, editing
-playlist, Cast. Layout, misure per schermo tondo, stati e schizzi Compose delle quattro schermate
-principali sono in [`WEAR-SCREENS.md`](WEAR-SCREENS.md).
+playlist, Cast. Layout, misure per schermo tondo, stati e schizzi Compose delle schermate principali
+(più ricerca, playlist, Locale e login) sono in [`WEAR-SCREENS.md`](WEAR-SCREENS.md).
 
 ## 4. Dati e autenticazione
 
@@ -79,7 +79,7 @@ principali sono in [`WEAR-SCREENS.md`](WEAR-SCREENS.md).
   *certificato non valido* — mai un caricamento infinito (lezione del piano 008).
 - Nessuna sincronizzazione con il telefono in Fase 1: DB e download del watch sono indipendenti. Il
   companion (Wearable Data Layer) è Fase 5 e non deve diventare un prerequisito per configurare il
-  watch.
+  watch né per qualsiasi altra funzione.
 
 ## 5. Riproduzione
 
@@ -88,8 +88,12 @@ principali sono in [`WEAR-SCREENS.md`](WEAR-SCREENS.md).
 - **Uscita audio**: nessun codice di routing. Lo speaker del watch è il default; con cuffie
   Bluetooth connesse il sistema instrada su A2DP e i tasti multimediali arrivano alla
   `MediaSession`. La disconnessione BT mette in pausa (`becoming noisy`).
-- **Ongoing activity** (`androidx.wear:wear-ongoing`) per l'indicatore media sul quadrante e per
-  ridurre la probabilità che il sistema chiuda la sessione.
+- **Ongoing activity**: per le app media Wear la crea il sistema dalla notifica media; serve una
+  `sessionActivity` valida e l'artwork via `content://`. Fallback esplicito con
+  `androidx.wear:wear-ongoing` in [`../plans/013-wear-playback-service.md`](../plans/013-wear-playback-service.md) §8.
+- **Ripresa** dopo processo morto o riavvio: `MediaButtonReceiver` +
+  `onPlaybackResumption` legge coda e posizione da Room; in pausa all'apertura, in play solo su
+  richiesta esplicita (tasto cuffie).
 - UI: `MediaController` connesso in `onStart` e rilasciato in `onStop` (stesso ciclo del telefono).
 - Streaming: **file originali**, nessuna transcodifica lato server (decisione Q7), cache streaming su
   disco (256 MB). Niente prefetch di artwork (batteria); copertine a 200–300 px.
@@ -111,6 +115,9 @@ principali sono in [`WEAR-SCREENS.md`](WEAR-SCREENS.md).
 - Tetto di spazio configurabile (**default 8 GB**, decisione Q3) e sfratto LRU sui brani meno
   recenti: il telefono usa `NoOpCacheEvictor` e non ha tetto, sul watch non è sostenibile. Con gli
   originali (Q7) 8 GB si riempiono in fretta: le impostazioni mostrano spazio usato e residuo.
+- Budget dichiarato: 8 GB ai download, import senza tetto ma **mai** sfrattati, cache streaming 256
+  MB, artwork 100 MB, HTTP 20 MB, riserva di sistema `max(1,5 GB, 5%)`. Schermata Locale, soglie e
+  sfratto LRU in [`WEAR-SCREENS.md`](WEAR-SCREENS.md) §13.
 - Metadati in Room (`DownloadEntity`): stato, URI locale, artista/album/traccia per l'ordinamento.
 - Rimozione singola o "svuota download" dalle impostazioni.
 - **File locali** (Q6): import di una cartella scelta o di file copiati via `adb` in una directory
@@ -154,8 +161,10 @@ Su host aarch64 (Raspberry Pi 4) vale `docs/BUILD.md` §1.1: AAPT2 è un binario
 
 ## 9. Limiti dichiarati
 
-- Nessuna integrazione con il telefono: credenziali, coda e download non si sincronizzano (Fase 2
-  opzionale via Wearable Data Layer, che però richiede GMS e modifiche a `:app`).
+- Integrazione col telefono **opzionale** (Fase 5, [`../plans/014-wear-companion.md`](../plans/014-wear-companion.md)):
+  credenziali, un sottoinsieme di impostazioni e richieste di download via Data Layer. Usa GMS se
+  presente e `play-services-wearable` in `:app` solo per `tempo`/`play`; senza GMS o senza companion
+  il watch resta completo e configurabile a mano.
 - Solo watch recenti: `minSdk 34`, `arm64-v8a`. Pixel Watch 1/2 e watch Wear OS 3/4 restano fuori.
 - Nessuna transcodifica: lo streaming usa gli originali, quindi più dati e batteria rispetto al
   telefono (dove la transcodifica è configurabile). È reversibile: reintrodurla come preferenza non

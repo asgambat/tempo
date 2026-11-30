@@ -105,9 +105,8 @@ watch reale (qui non c'è emulatore).
 | **B. Companion via Wearable Data Layer** | Configurazione una volta sola dal telefono; si possono spingere credenziali, impostazioni e download | Richiede `play-services-wearable` **e modifiche a `:app`**; `notquitemy` è senza GMS; il trasferimento BT è lento (~100 KB/s); non soddisfa "senza cellulare" se il watch non ha rete propria |
 | **C. Ibrido** (standalone + companion opzionale in Fase 2) | Tutti i vantaggi di A subito, B quando serve | Due volte il lavoro di integrazione, ma diluito |
 
-**Scelto: C (ibrido).** Fasi 0–4 standalone, senza toccare `:app`; il companion è Fase 5 e richiede
-`play-services-wearable` in `:app` (per `notquitemy`, senza GMS, il watch resta standalone). La scelta
-non cambia il codice delle Fasi 1–3, ma vieta di mettere configurazione o stato *solo* nel companion.
+**Scelto: C (ibrido).** Fasi 0–4 standalone, senza toccare `:app`; il companion è Fase 5, opzionale, e richiede
+`play-services-wearable` in `:app` (per `notquitemy`, senza GMS, il watch resta standalone). La scelta non cambia il codice delle Fasi 1–3, ma vieta di mettere configurazione o stato *solo* nel companion. Il companion resta opzionale: nessuna funzione del watch dipende da GMS o dal telefono.
 
 ### D2 — Riuso del codice Subsonic
 
@@ -275,15 +274,18 @@ watch, ma la v1 non richiede né GMS né companion.
 
 - `data/`: repository Subsonic (browse, album, playlist, ricerca, preferiti) su `StateFlow`; cache
   in memoria delle ultime liste per non ripetere le richieste al ritorno.
-- Schermate: Setup/Login (wizard §12 di `WEAR-SCREENS.md`), Home (Continua, Recenti, Casuale),
-  Library (Artisti → Album → brani, Playlist, **Cartelle**), Search (testo + voce), Settings.
+- Schermate: Setup/Login (§12 di `WEAR-SCREENS.md`), Home (Continua, Recenti, Casuale),
+  Library (Artisti → Album → brani, Playlist, **Cartelle**), Search (testo + voce, §14), Settings.
 - Gestione errori esplicita: server non configurato, server irraggiungibile, offline → card
   azionabile, mai spinner infinito (lezione del piano 008).
 - Verifica: `:wear:assembleDebug` + prova su watch (browse end-to-end).
 
 ### Fase 2 — Player e sessione (1 settimana)
 
-- `WearMediaService` + `MediaSession` + `OngoingActivity`; `MediaController` nella UI.
+Piano dettagliato: [`013-wear-playback-service.md`](013-wear-playback-service.md).
+
+- `WearMediaService : MediaSessionService` (niente browse tree) + `MediaSession` + notifica media;
+  `MediaController` nella UI, ongoing activity lasciata al sistema (fallback documentato).
 - Player Compose: artwork, titolo/artista, progresso circolare, seek, next/prev, shuffle, volume.
 - Audio: speaker del watch e cuffie BT senza codice di routing; pausa su disconnessione BT;
   audio focus; `WAKE_LOCK`/FGS per lo schermo spento.
@@ -292,8 +294,11 @@ watch, ma la v1 non richiede né GMS né companion.
 
 ### Fase 3 — Download e offline (1 settimana)
 
+Design della schermata e del modello di spazio: [`../docs/WEAR-SCREENS.md`](../docs/WEAR-SCREENS.md) §13.
+
 - `WearDownloadService` + `DownloadManager` sui **file originali**, tetto 8 GB configurabile,
-  eviction LRU, notifica di avanzamento, spazio usato in impostazioni.
+  sfratto LRU solo oltre il tetto (mai import, mai coda/pin), riserva di sistema, notifica di
+  avanzamento, spazio usato in impostazioni.
 - Schermata Download: in corso / completati, spazio usato, rimozione; badge "scaricato" nelle liste.
 - Riproduzione offline: `CacheDataSource` in lettura, `artwork` dalla cache locale; nessuna chiamata
   di rete se il server non è raggiungibile (fallback silenzioso sulla libreria locale).
@@ -324,9 +329,15 @@ Piano dettagliato: [`012-wear-local-import.md`](012-wear-local-import.md).
 
 ### Fase 5 — Companion (prevista, Q1=c)
 
-`play-services-wearable` in `:app`, handshake `MessageClient`/`DataClient` per
-credenziali e impostazioni, "invia ai download del watch". Richiede verifica dei 3 flavor e
-compatibilità `notquitemy` (senza GMS il companion non esiste: il watch resta standalone).
+Piano dettagliato: [`014-wear-companion.md`](014-wear-companion.md).
+
+- Modulo `:companion` (`play-services-wearable`) incluso **solo** da `tempo`/`play`; il `main` resta
+  senza GMS grazie a un bridge registrato da `Flavors`; `notquitemy` non ha companion.
+- Il Data Layer trasporta **intenzioni, non file**: credenziali via `MessageClient` (mai persistite),
+  impostazioni e richieste di download via `DataItem` con ack; i file li scarica il watch dal server.
+- ⚠️ Richiede `play-services-wearable` anche in `:wear`: il companion è l'unica eccezione alla
+  regola "nessuna dipendenza GMS", ma resta opzionale: nessuna funzione core dipende da GMS (piano 014 §1).
+- Verifica: telefono + watch reali, 3 flavor compilati, `notquitemy` senza GMS nel classpath.
 
 ## 7. Verifica
 
@@ -427,6 +438,16 @@ Checklist manuale (watch reale, `adb` in modalità wireless):
   ripristino in pausa, niente autoplay al riavvio/BT, `savePlayQueue` rinviata al companion.
 - Creato [`012-wear-local-import.md`](012-wear-local-import.md): import via `adb`/SAF, pipeline,
   `localId`/deduplica, `LocalFileEntity`, rimozione e sweep.
+- Creato [`013-wear-playback-service.md`](013-wear-playback-service.md): `MediaSessionService` senza
+  browse tree, notifica a 3 azioni, ongoing activity automatica con fallback, media button e
+  `onPlaybackResumption`, stop del FGS dopo 5 minuti di pausa, wake mode per sorgente.
+- Aggiunto a `docs/WEAR-SCREENS.md` §13 il design di Locale e gestione spazio: budget (8 GB download,
+  import mai sfrattati, cache 256/100/20 MB, riserva sistema), soglie e sfratto LRU con pin.
+- Aggiunto §14: ricerca (campo Wear + voce, debounce 400 ms, ricerca locale offline) e playlist in
+  sola lettura, riusando i componenti di §9.
+- Creato [`014-wear-companion.md`](014-wear-companion.md): Data Layer per intenzioni (credenziali via
+  `MessageClient`, impostazioni e richieste download via `DataItem` con ack), `:companion` solo nei
+  flavor con GMS, bridge in `main`; companion opzionale, app standalone senza GMS (piano 014 §1).
 
 **2026-11-30 — Login e offline.** Aggiunto a `docs/WEAR-SCREENS.md` §12 il flusso completo: wizard a
 un campo per schermata per la tastiera Wear, normalizzazione/validazione URL, verifica `ping` con

@@ -187,7 +187,8 @@ contestuale, non un'istruzione separata da ricordare.
 
 ### 7.3 Dove finiscono nell'app
 
-- La schermata **Download** diventa **Locale** con due sezioni: **Scaricati** e **Importati**.
+- La schermata **Download** diventa **Locale** con due sezioni: **Scaricati** e **Importati**
+  (design, riepilogo dello spazio e gestione: [`../docs/WEAR-SCREENS.md`](../docs/WEAR-SCREENS.md) §13).
 - Badge di sorgente nelle righe (`Download` / `Locale`) e icona "non riproducibile" per formati che
   il decoder di piattaforma non gestisce (ALAC senza FFmpeg).
 - `EdgeButton` "Riproduci tutto" agisce sulla sezione visibile.
