@@ -1,0 +1,973 @@
+# Wear OS — design delle schermate Compose (pianificato)
+
+> **Stato: PROPOSTO, non implementato.** Documento di design per il modulo `:wear`; non esiste ancora
+> codice Compose nel repository. Architettura e vincoli: [`WEAR.md`](WEAR.md); piano esecutivo:
+> [`../plans/010-wear-os-module.md`](../plans/010-wear-os-module.md).
+> Le firme API citate vanno confermate in Fase 0 contro la versione di `androidx.wear.compose`
+> fissata nel build: Wear Material3 è cambiata più volte (v. §3).
+
+## 1. Perimetro
+
+Quattro schermate e una shell comune:
+
+| Schermata | Ruolo | Profondità di navigazione |
+|---|---|---|
+| **Home** | punto d'ingresso: riprendi, recenti, casuale, download | top-level |
+| **Library** | menu dei rami della libreria (Artisti, Album, Cartelle, Playlist, Preferiti, Ricerca) | top-level, 1 tap da Home |
+| **Cartelle** | browse ad albero (`getIndexes` → `getMusicDirectory`) con ritorno indietro | ramo di Library, profondità variabile |
+| **Player** | riproduzione, seek, controlli, stato offline/ALAC | destinazione globale apribile da ovunque |
+
+Fuori da questo documento: login/settings (§12), ricerca, liste di album/artisti (§6), import file
+locali (piano [`../plans/012-wear-local-import.md`](../plans/012-wear-local-import.md)), download UI
+(Fase 3).
+
+## 2. Regole dello schermo tondo
+
+Riferimento: quadrante rotondo da ~1.4", densità variabile; il caso peggiore è **192 dp** di
+larghezza (emulatori Wear e watch piccoli), il breakpoint tra piccolo e grande è **225 dp**
+(linee guida Wear OS). Si progetta sul caso più stretto e si lascia che il contenuto si allarghi.
+
+| Regola | Valore | Perché |
+|---|---|---|
+| Larghezza di progetto | 192 dp (test anche a 204–216 e 225+) | è il minimo supportato; a 192 dp non c'è spazio per errori |
+| Margini laterali | **5,2%** della larghezza (~10 dp su 192) | percentuali, non dp fissi: su cerchi più grandi i margini scalano e il testo non viene tagliato |
+| Area sacra in alto | ~32 dp per `TimeText` | gestita da `AppScaffold`/`ScreenScaffold`, non dal contenuto |
+| Area sacra in basso | ~48 dp per `EdgeButton`/indicatore | il contenuto non deve finire sotto il bordo curvo |
+| Touch target | **≥ 48×48 dp** (anche per icone da 24 dp) | requisito di accessibilità Wear (`WO-V2`) |
+| Testo essenziale | **≥ 12 sp**; secondario ≥ 10 sp | leggibilità a colpo d'occhio (`WO-V14`) |
+| Sfondo | **nero** | risparmio batteria OLED e requisito (`WO-V13`) |
+| Righe di testo | titolo 1 riga, sottotitolo 1 riga, ellissi | niente paragrafi né titoli a capo su 192 dp |
+| Colore | schema Material3 + dynamic color del quadrante | coerenza col sistema, nessun colore hardcoded |
+| Un'azione primaria | al massimo un `EdgeButton` per schermata | sulla ghiera ogni elemento in più toglie spazio a un tap |
+
+**Mai su schermo tondo**: bottom navigation, tab bar, griglie a 2 colonne, liste orizzontali di
+contenuti (le chip orizzontali sono ammesse solo per azioni secondarie), testo centrato su più righe
+lunghi. La navigazione è verticale + swipe-to-dismiss; il rotore scorre la lista.
+
+## 3. Shell e API Compose
+
+- **Un solo `AppScaffold`** in `MainActivity`, che contiene `SwipeDismissableNavHost` e gestisce
+  `TimeText` e le transizioni tra schermate.
+- **Un `ScreenScaffold` per schermata**, con `scrollState`, `TimeText` opzionale e `EdgeButton`.
+- **`TransformingLazyColumn`** (non `ScalingLazyColumn`) per le liste: è il componente
+  raccomandato da Wear Material3 attuale e gestisce da solo il ridimensionamento degli item verso i
+  bordi curvi. `ScreenScaffold` ha un overload che accetta `TransformingLazyColumnState` e lo slot
+  `edgeButton`: è la combinazione da usare.
+- `rememberSwipeDismissableNavController()` + `SwipeDismissableNavHost` per la navigazione; nessun
+  `NavHost` standard.
+- `MediaController` connesso in `onStart` e rilasciato in `onStop` (stesso ciclo del telefono); lo
+  stato del player arriva alle schermate come `PlayerUiState` immutabile.
+- Artwork: `AsyncImage` (Coil, dipendenza **solo** in `:wear`) con URL e credenziali Subsonic
+  equivalenti a `CustomGlideRequest.createUrl`; cache su disco condivisa con i download, nessun
+  prefetch.
+
+Se in Fase 0 la versione fissata non avesse ancora `TransformingLazyColumn`/lo slot `edgeButton`, il
+fallback è `ScalingLazyColumn` + `EdgeButton` dentro un `Box` allineato in basso: cambia
+l'implementazione, non il layout descritto qui.
+
+## 4. Navigazione
+
+```
+MainActivity (AppScaffold, TimeText, un solo NavHost)
+└── home (start)
+    ├── library ──┬── artists ── albums ── album/{id} ── player
+    │             ├── albums ─── album/{id}
+    │             ├── folders ── folder/{id} ── folder/{id} …   (ricorsivo)
+    │             ├── playlists ─ playlist/{id}
+    │             ├── favorites
+    │             └── search
+    └── player   (apribile anche da notifica/ongoing activity)
+```
+
+- Lo swipe verso il basso/indietro è il "back" su tutte le destinazioni tranne `home`.
+- In `Cartelle` un chip **"Su"** come primo item rende esplicito il ritorno quando la gerarchia è
+  profonda (lo swipe da solo non basta a capire dove si è).
+- Il `Player` è una destinazione normale: si apre da Home, da una lista o dall'ongoing activity, e
+  lo swipe riporta da dove si è arrivati.
+
+## 5. Home
+
+```
+        ╭───────────────────╮
+        │      12:41        │  TimeText (sistema)
+        │  Buonasera        │  title
+        │ ┌───────────────┐ │
+        │ │ ▶ Riprendi    │ │  card 64 dp, artwork 40
+        │ │   Album · ... │ │
+        │ └───────────────┘ │
+        │ Recenti           │  section label 12 sp
+        │ ┌───────────────┐ │
+        │ │ [art] Album A │ │
+        │ └───────────────┘ │
+        │ ┌───────────────┐ │
+        │ │ [art] Album B │ │
+        │ └───────────────┘ │
+        │ ╭─────────────╮   │
+        │ │  Libreria   │   │  EdgeButton (azione primaria)
+        │ ╰─────────────╯   │
+        ╰───────────────────╯
+```
+
+**Contenuto, in ordine**
+1. Saluto contestuale ("Buongiorno"/"Buonasera", 1 riga) — non un titolo grande: il `TimeText` è già
+   l'elemento più alto.
+2. **Riprendi** (`Card` 64 dp): ultimo brano/album in coda, artwork 40 dp, titolo, "Artista · 12 di
+   34". Tap = riprendi; tap lungo non previsto.
+3. **Recenti**: 3–4 card album (artwork 40, titolo, anno). Tap = dettaglio album.
+4. **Scorciatoie**: una riga di chip (`Casuale`, `Scarica`, `Cerca`) — al massimo 3, ognuna con
+   icona 20 dp e label 12 sp, altezza 48 dp.
+5. **EdgeButton "Libreria"**: apre il menu della libreria.
+
+**Stati**
+
+| Stato | Cosa vede l'utente |
+|---|---|
+| Primo avvio / server non configurato | card "Configura il server" → Settings/Login |
+| Caricamento | 3 card placeholder (altezza 64 dp, nessun testo) |
+| Offline con download | "Riprendi" e "Scaricati" dalla libreria locale, chip remote disabilitate con label "Offline" |
+| Offline senza download | card "Nessun download" + azione "Riprova" |
+| Server irraggiungibile | card errore con "Riprova" (nessuno spinner infinito) |
+| Coda vuota | "Riprendi" assente, resta Recenti |
+
+## 6. Library
+
+Il ramo Library è **menu + quattro elenchi** che condividono gli stessi componenti: Artisti, Album
+(con dettaglio), Cartelle (§7) e Preferiti. Playlist e Ricerca riusano gli stessi componenti e non
+hanno bisogno di un design separato.
+
+### 6.1 Menu
+
+Menu, non contenuto: 6 righe da 52 dp, icona 24 dp, label 14 sp, chevron opzionale.
+
+```
+        ╭───────────────────╮
+        │  Libreria         │
+        │ ♪ Artisti      ›  │
+        │ ▤ Album        ›  │
+        │ ▸ Cartelle     ›  │
+        │ ☰ Playlist     ›  │
+        │ ★ Preferiti    ›  │
+        │ ⌕ Cerca        ›  │
+        ╰───────────────────╯
+```
+
+- `TransformingLazyColumn` con `contentPadding` dal `ScreenScaffold`; 6 item non stanno tutti a 192 dp
+  (6×52 = 312 dp), quindi la lista scorre: è normale e il `ScrollIndicator` segnala la posizione.
+- Ogni riga è cliccabile per intero (48 dp di altezza minima garantita dalla `Card`), con
+  `contentDescription` che include il nome del ramo.
+- Le voci che richiedono rete restano visibili ma mostrano "Offline" quando non c'è connessione;
+  `Preferiti` e `Cartelle` possono mostrare solo ciò che è in cache/download.
+
+### 6.2 Artisti
+
+Elenco alfabetico **senza indice laterale**: 26 target da 12 dp sul bordo di un cerchio da 192 dp non
+sono toccabili in modo affidabile, e un selettore di lettere a schermo intero costa un tap in più per
+ogni artista. Si usano header di iniziale + rotore.
+
+```
+        ╭───────────────────╮
+        │  Artisti          │
+        │  A                │  10 sp, secondario
+        │ ╭───────────────╮ │
+        │ │ (A) Aphex     │ │  52 dp, avatar 32
+        │ │ (A) Air       │ │
+        │ ╰───────────────╯ │
+        │  B                │
+        │ │ (B) Boards    │ │
+        ╰───────────────────╯
+```
+
+- Fonte: `getIndexes` (artisti già raggruppati per iniziale), con `getArtists` come fallback se il
+  server non valorizza `indexes`. Una sola chiamata, tenuta in memoria finché si resta nel ramo.
+- Riga `ArtistRow` 52 dp: **avatar circolare 32 dp con l'iniziale** (gli artisti Subsonic non hanno
+  copertina), nome 14 sp su una riga. L'avatar evita il buco visivo di una lista di sole scritte.
+- Header `SectionHeader` per iniziale; gli artisti senza iniziale finiscono sotto `#`.
+- Tap → album dell'artista (`getArtist`), stessa riga album di §6.3 ma senza chip di ordinamento.
+- Librerie grandi: la lista è lazy e il payload unico è inevitabile (Subsonic non pagina gli
+  artisti); il costo è una richiesta, non N richieste. Non si ricarica al ritorno.
+- La ricerca alfabetica è la voce `Cerca`, non un indice dentro questa schermata.
+
+### 6.3 Album
+
+```
+        ╭───────────────────╮
+        │  Album            │
+        │ (Recenti) (A-Z) … │  chip 48 dp, scroll orizzontale
+        │ ╭───────────────╮ │
+        │ │ [art] OK      │ │  64 dp, artwork 40
+        │ │ Kid A · 2000  │ │
+        │ ╰───────────────╯ │
+        │ ╭───────────────╮ │
+        │ │ [art] Vespertine│
+        │ ╰───────────────╯ │
+        │   Carica altri    │  52 dp, item finale
+        ╰───────────────────╯
+```
+
+- Chip di ordinamento in una `Row` orizzontalmente scrollabile: **Recenti** (default), **A-Z**,
+  **Casuale**. La scelta è persistita in preferenze e ripristinata alla riapertura.
+- Fonte: `getAlbumList2` con `type=newest|alphabeticalByName|random`, `size=50`.
+- **Paginazione esplicita**: item finale "Carica altri" con spinner durante la richiesta. Niente
+  autoload allo scroll: sul rotore produrrebbe raffiche di richieste e consumo di batteria senza che
+  l'utente veda altro che la fine della lista.
+- Riga `AlbumRow` 64 dp: artwork circolare 40 (o quadrato arrotondato se la copertina è quadrata:
+  stessa scelta del Player), titolo 14 sp, sottotitolo "Artista · anno" 12 sp, 1 riga con ellissi.
+- Tap → dettaglio album (§6.4).
+
+### 6.4 Dettaglio album
+
+```
+        ╭───────────────────╮
+        │    ╭───────╮      │
+        │   │ artwork │     │  96 dp
+        │    ╰───────╯      │
+        │   Kid A           │  16 sp, 1 riga
+        │ Radiohead · 2000  │  12 sp
+        │ (⇄) (⤓) (★)       │  chip: casuale, scarica, preferito
+        │  01 EIIRP   4:36  │  52 dp
+        │  02 Kid A   4:44  │
+        │ ╭─────────────╮   │
+        │ │  Riproduci  │   │  EdgeButton
+        │ ╰─────────────╯   │
+        ╰───────────────────╯
+```
+
+- Header: artwork 96 dp, titolo 16 sp, "Artista · anno · N brani" 12 sp.
+- Chip sotto l'header: **Casuale** (coda mescolata), **Scarica/Scaricato** (album intero, con spazio
+  stimato), **Preferito** (toggle dell'album).
+- **`EdgeButton` "Riproduci"**: coda = album in ordine, dall'inizio.
+- Brani: `TrackRow` 52 dp con numero, titolo, durata, icona "scaricato" e indicatore "in
+  riproduzione" sul brano corrente. Tap = coda album a partire dall'indice toccato; **sostituisce**
+  la coda ("aggiungi alla coda" è fuori dalla v1, quindi non serve un menu contestuale).
+- Album multi-disco: separatore 10 sp "Disco 2" quando cambia `discNumber`.
+- **Niente long-press**: le azioni di album stanno nelle chip qui, quelle del singolo brano stanno
+  nel Player (chip preferito/download). Una sola regola per tutta l'app: su 192 dp i menu contestuali
+  nascosti non si scoprono e rubano spazio al titolo.
+
+### 6.5 Preferiti
+
+Una sola lista con tre sezioni, nell'ordine **Brani → Album → Artisti**, con le sezioni vuote
+nascoste. Niente tab: su schermo tondo le tab bar non esistono.
+
+- Fonte: `getStarred2` (brani, album, artisti in una risposta).
+- `EdgeButton` **"Riproduci tutto"** (solo sezione brani non vuota) → coda = brani preferiti.
+- Righe: `TrackRow`, `AlbumRow`, `ArtistRow` riusate senza varianti.
+- Cache: l'ultima risposta buona resta in memoria e nella cache HTTP; offline si mostra con il chip
+  "Offline".
+- **Modifica offline disabilitata**: "Connettiti per modificare i preferiti". Una coda di scritture
+  offline è materia di una fase successiva, non della v1.
+- Vuoto: `EmptyState` "Nessun preferito" + "Aggiungi brani dal Player".
+
+### 6.6 Regole comuni agli elenchi
+
+| Aspetto | Regola |
+|---|---|
+| Caricamento iniziale | 4 skeleton della riga corrispondente, nessuno spinner a schermo intero |
+| Cache-first | se esiste una risposta precedente si mostra subito, il refresh avviene in background senza flicker |
+| Errore | `ErrorCard` con "Riprova"; se c'è cache, la cache resta visibile e l'errore è un banner |
+| Offline | chip "Offline", voci che richiedono rete disabilitate, Download sempre raggiungibile |
+| Ritorno indietro | posizione di scroll e chip di ordinamento ripristinate (`rememberSaveable` per route) |
+| Paginazione | solo Album, esplicita ("Carica altri") |
+| Pull-to-refresh | assente: il refresh è automatico all'ingresso e manuale da Impostazioni |
+
+| Schermata | Endpoint | Payload | Cache |
+|---|---|---|---|
+| Artisti | `getIndexes` (fallback `getArtists`) | intera libreria | memoria |
+| Album | `getAlbumList2` | 50 per pagina | memoria + HTTP |
+| Album di un artista | `getArtist` | album dell'artista | memoria |
+| Dettaglio album | `getAlbum` | album + brani | memoria |
+| Preferiti | `getStarred2` | tutti i preferiti | memoria + HTTP |
+
+### 6.7 Schizzo Compose (non compilato)
+
+```kotlin
+// AlbumListScreen.kt — chip di ordinamento + paginazione esplicita
+@Composable
+fun AlbumListScreen(state: AlbumListUiState, actions: AlbumListActions) {
+    val listState = rememberTransformingLazyColumnState()
+    ScreenScaffold(scrollState = listState) { padding ->
+        TransformingLazyColumn(state = listState, contentPadding = padding) {
+            item {
+                Row(Modifier.horizontalScroll(rememberScrollState())) {
+                    FilterChip(
+                        selected = state.sort == AlbumSort.Recent,
+                        onClick = { actions.setSort(AlbumSort.Recent) },
+                        label = { Text("Recenti") },
+                    )
+                    FilterChip(
+                        selected = state.sort == AlbumSort.Alphabetical,
+                        onClick = { actions.setSort(AlbumSort.Alphabetical) },
+                        label = { Text("A-Z") },
+                    )
+                }
+            }
+            items(state.albums) { album ->
+                AlbumRow(album, onClick = { actions.openAlbum(album.id) })
+            }
+            if (state.canLoadMore) {
+                item { LoadMoreRow(loading = state.loadingMore, onClick = actions::loadMore) }
+            }
+        }
+    }
+}
+```
+
+## 7. Cartelle
+
+Ramo ricorsivo: ogni cartella è una destinazione `folder/{id}` con `folderId` opzionale (null =
+radice). La lista mostra prima le sottocartelle, poi i brani, nell'ordine del server.
+
+```
+        ╭───────────────────╮
+        │  …/Rock/2020      │  caption 10 sp, ultimi 2 segmenti
+        │  Rock 2020        │  title 16 sp, 1 riga
+        │ ┌───────────────┐ │
+        │ │ ▸ Alternative │ │  cartella 52 dp
+        │ │ ▸ Live        │ │
+        │ └───────────────┘ │
+        │ ┌───────────────┐ │
+        │ │ 01 Intro  3:12│ │  brano 52 dp
+        │ │ 02 Song   4:05│ │
+        │ └───────────────┘ │
+        │ ╭─────────────╮   │
+        │ │  Su         │   │  EdgeButton, solo fuori dalla radice
+        │ ╰─────────────╯   │
+        ╰───────────────────╯
+```
+
+- **Percorso**: una sola riga, 10 sp, con gli ultimi due segmenti preceduti da `…/`. Il percorso
+  completo non è mostrato: su 192 dp non ci sta e non serve.
+- **Cartella**: icona `Folder` 24 dp + nome 14 sp, 1 riga con ellissi; tap = push di `folder/{id}`.
+- **Brano**: numero (o icona `Play` se manca il numero) + titolo 14 sp 1 riga + durata 10 sp a destra.
+  Tap = riproduzione con la cartella corrente come coda, a partire dal brano toccato.
+- **"Su"** (`EdgeButton` secondario, presente solo se non si è alla radice): risale di un livello.
+  Lo swipe-to-dismiss fa la stessa cosa, ma il chip rende l'azione scopribile.
+- **Stati**: cartella vuota → "Cartella vuota"; errore `getMusicDirectory` → card con "Riprova" e il
+  chip "Su" sempre disponibile; nome troppo lungo → ellissi, mai testo a capo.
+- **Rotore**: scorre la lista (gestito da `TransformingLazyColumn`); nessun gesto custom per il
+  rotore, così non si rompe l'accessibilità.
+
+## 8. Player
+
+Schermata con `EdgeButton` play/pause fisso: i controlli primari non devono mai richiedere uno
+scroll. Il resto scorre.
+
+```
+        ╭───────────────────╮
+        │      12:41        │
+        │    ╭─────────╮    │
+        │   │  artwork  │   │  112 dp su 192, ~144 su 225
+        │   │    ⟳      │   │  anello di progresso 3 dp
+        │    ╰─────────╯    │
+        │   Titolo brano    │  16 sp, 1 riga
+        │   Artista · FLAC  │  12 sp, 1 riga
+        │   1:12 ──── 4:05  │  10 sp + barra sottile
+        │  [⤨] [★] [⤓] [≡]  │  chip azioni secondarie
+        │ ╭───────────────╮ │
+        │ │   ⏸ / ▶       │ │  EdgeButton 56 dp
+        │ ╰───────────────╯ │
+        ╰───────────────────╯
+```
+
+**Gerarchia**
+1. **Artwork circolare** (`clip(CircleShape)`), `fillMaxWidth(0.58f)`: 112 dp a 192, 131 a 225.
+   L'anello di progresso è disegnato con `Canvas` attorno all'artwork (stroke 3 dp), così non ruba
+   altezza; durante il buffering l'anello è indeterminato.
+2. **Titolo** 16 sp, 1 riga, ellissi; `semantics { heading() }`.
+3. **Artista · formato** 12 sp: "Artista · FLAC 44/16" oppure "Artista · Offline".
+4. **Tempi** 10 sp (trascorso / totale) + barra lineare sottile; tap sulla barra = **modalità seek**
+   (§8.2).
+5. **Chip secondarie** (48 dp, icona 20): shuffle, preferito, download/scaricato, coda. Stato attivo
+   con `IconToggleButton` e colore primario.
+6. **EdgeButton play/pause** 56 dp: `Play`/`Pause`, con `CircularProgressIndicator` al posto
+   dell'icona durante il buffering.
+
+### 8.1 Prev/next
+
+Non c'è spazio per cinque controlli in una riga. La `EdgeButton` è play/pause al centro, con due
+`IconButton` da 48 dp affiancati (prev/next) nella stessa area inferiore: 48 + 8 + 56 + 8 + 48 = 168 dp,
+ci sta anche a 192. Se la versione di Wear M3 non permette tre elementi nello slot `edgeButton`,
+prev/next diventano chip nella lista e la EdgeButton resta play/pause.
+
+### 8.2 Seek
+
+La barra di progresso è troppo sottile per essere trascinata col dito su 1.4". Il tap
+apre una **modalità seek** nella stessa destinazione: artwork ridotto, tempo grande al centro
+(`+00:15`/`-00:15`), `Slider` Wear a tutta larghezza; il rotore regola il valore a passi di 5 s e il
+rilascio applica `seekTo`. "Annulla" riporta al player senza seek. In alternativa, se `Slider` non è
+disponibile nella versione fissata, il rotore agisce direttamente sul tempo con `rotaryScrollable`
+(passi di 5 s) e il tap conferma.
+
+### 8.3 Stati
+
+| Stato | UI |
+|---|---|
+| Nessun brano | artwork segnaposto, titolo "Nessuna riproduzione", EdgeButton disabilitata |
+| Buffering | anello indeterminato attorno all'artwork, icona EdgeButton sostituita dallo spinner |
+| Offline, brano scaricato | label "Offline", nessuna chiamata di rete, seek e controlli attivi |
+| Offline, brano non scaricato | card "Non disponibile offline" + "Vai ai download" |
+| ALAC non supportato | card "Formato non supportato (ALAC)" + "Riprova con un altro brano"; nessun crash |
+| Errore di rete in streaming | card con "Riprova" e "Scarica"; la coda resta |
+| Download in corso del brano corrente | chip download con avanzamento e percentuale |
+
+### 8.4 La coda
+
+Una sola coda attiva, ordinata, con indice corrente e posizione. Non esistono più code o "aggiungi
+alla coda" nella v1: su 192 dp non c'è spazio per un menu che lo renda scopribile, e una seconda
+coda moltiplicherebbe gli stati da riconciliare con i download.
+
+```
+        ╭───────────────────╮
+        │  Coda · 12 brani  │
+        │ ▶ 03 Kid A  4:44  │  corrente, colore primario
+        │   04 Treefingers  │
+        │   05 Optimistic   │
+        ╰───────────────────╯
+```
+
+**Da dove nasce**
+
+| Azione | Coda risultante |
+|---|---|
+| Album → "Riproduci" | album in ordine, indice 0 |
+| Album → "Casuale" | album permutato, indice 0 |
+| Tap su un brano di un album o di una cartella | la lista intera, indice = brano toccato |
+| Preferiti → "Riproduci tutto" | brani preferiti in ordine |
+| Ripresa all'avvio | coda salvata, indice e posizione salvati, **in pausa** |
+
+**Regole**
+
+- **Cap 100 brani**, lo stesso limite del telefono (`PLAYABLE_MEDIA_LIMIT`): oltre, la coda viene
+  troncata e compare "Coda limitata a 100 brani". Per le cartelle grandi il taglio parte dal brano
+  toccato, come fa `limitPlayableMedia` con la posizione.
+- **Shuffle** = `ExoPlayer.setShuffleModeEnabled(true)`: Media3 permuta internamente mantenendo
+  l'ordine originale, quindi "previous" e disattivazione dello shuffle restano coerenti. Il flag è
+  persistito; la permutazione no (al riavvio può cambiare, documentato).
+- **Repeat** ciclico OFF → ALL → ONE con una chip; default OFF. Con coda di un solo brano, ONE e ALL
+  coincidono.
+- **Coda visibile** (chip "coda" nel Player): lista con il brano corrente evidenziato, tap per
+  saltare. Nessuna rimozione nella v1: lo swipe è riservato al back e un gesto distruttivo nascosto
+  su 48 dp non è accettabile.
+- **Fine coda**: con repeat OFF il player resta in pausa sull'ultimo brano (non torna all'inizio, non
+  chiude il servizio immediatamente).
+
+### 8.5 Sorgente audio: prima il locale, poi il remoto
+
+Ogni `QueueItem` porta la sua sorgente, risolta **una volta** al momento della preparazione:
+
+| Tipo | Come si riconosce | Come si riproduce |
+|---|---|---|
+| `Downloaded` | riga in `DownloadEntity` per `mediaId` | `CacheDataSource` sulla cache download |
+| `Imported` | riga in `LocalFileEntity` (file via `adb`/SAF) | `file://` |
+| `Remote` | nessuna riga locale | URL `/rest/stream` con parametri, **file originale**, nessuna transcodifica (Q7) |
+
+- Due cache separate, come da Media3: una per i **download** (evictor LRU, tetto 8 GB) e una per lo
+  **streaming** (256 MB). Un `SimpleCache` per directory per processo: non condividerle.
+- La chiave del download è `mediaId` + `serverId`: cambiando server i download restano orfani
+  (v. §12.9), non vengono riassegnati per errore.
+- Il controllo locale avviene anche **prima** di mostrare il Player: se il brano è scaricato, l'icona
+  "Offline" compare subito e nessuna richiesta parte.
+
+### 8.6 Offline durante la riproduzione
+
+- **Item remoto in coda quando si è offline**: il player si ferma su quell'item, card "Non
+  disponibile offline" e chip **"Salta al prossimo disponibile"** (cerca solo in avanti, non in
+  loop). Non si salta da soli: attraversare in silenzio venti brani non scaricati è peggio di una
+  schermata che spiega il problema.
+- **Rete che cade a metà brano**: un retry dopo 3 s, poi pausa con posizione conservata, card
+  "Connessione persa" e "Riprova". Se il brano era in corso di download, la cache parziale permette
+  di riprendere dall'ultimo chunk.
+- **Batteria**: `setWakeMode(C.WAKE_MODE_NETWORK)` solo quando l'item corrente è remoto;
+  `WAKE_MODE_LOCAL` per download e file importati. Precaricamento massimo 3 brani, non 15.
+- **Bluetooth**: `handleAudioBecomingNoisy` → pausa alla disconnessione. La riconnessione **non**
+  riavvia la riproduzione: si riprende dal Player o dall'ongoing, come da convenzione Wear.
+- **Audio focus**: perdita transitoria → pausa e ripresa automatica gestita dal player; perdita
+  permanente → pausa; ducking per le notifiche.
+- **ALAC**: errore di decodifica → card "Formato non supportato" + "Salta", mai un crash.
+
+### 8.7 Persistenza e ripresa
+
+Parità col telefono nella forma, non nel comportamento:
+
+| Dato | Dove | Note |
+|---|---|---|
+| coda ordinata | Room `QueueEntity` (`trackOrder`, `lastPlay`, `playingChanged`, `streamId`) | stessa forma di `Queue` del telefono |
+| indice corrente, posizione (ms), shuffle, repeat | Room, riga di stato del player | aggiornati con debounce **2 s** durante la riproduzione |
+| download e import | Room (`DownloadEntity`, `LocalFileEntity`) | la coda referenzia solo `mediaId` + `serverId` |
+
+- Scritture su transizione, pausa e stop (debounce 2 s): niente scritture a ogni tick del progresso,
+  che su un watch si sentono in batteria e durata della flash.
+- **Ripristino in pausa**, non in autoplay: all'avvio il Player mostra brano e posizione, l'utente
+  riprende. Un watch che parte a suonare da solo è ostile.
+- Se l'item salvato non esiste più (download rimosso, server cambiato), si riparte dal primo item
+  disponibile con un avviso, senza coda vuota.
+- **`savePlayQueue`/`getPlayQueue` al server: fuori dalla v1.** Il telefono sincronizza la coda
+  server-side; due client che scrivono la stessa play queue si sovrascriverebbero a vicenda. La
+  sincronizzazione è materia del companion (Fase 5), non del player watch.
+- **Servizio in background**: pausa prolungata (> 5 min) → stop del foreground service, notifica
+  dismissibile, coda in Room; alla ripresa si ricostruisce il player dallo stato salvato.
+
+### 8.8 Eventi di ascolto
+
+- **Online**: `scrobble` a inizio brano (`submission=false`) e con soglia di metà brano o 4 minuti
+  (`submission=true`), come fa il telefono; `playCount` e "recenti" locali aggiornati in Room.
+- **Offline**: nessuno scrobble nella v1 e nessuna coda di eventi da inviare dopo. È un limite
+  dichiarato: il "recenti" locale funziona, le statistiche del server no. Una coda di scrobble
+  offline è un lavoro a sé (deduplica, tetto, ordine) e non serve a far funzionare il player.
+
+### 8.9 Stati e transizioni
+
+| Stato | Entra quando | Esce verso | Cosa resta |
+|---|---|---|---|
+| `Idle` | nessuna coda | `Buffering` al primo play | nulla |
+| `Buffering` | preparazione di un item | `Playing` / `Error`; dopo 10 s mostra "Rete lenta" + Annulla | coda, indice, posizione |
+| `Playing` | player pronto e in play | `Paused`, `Ended`, `Error` | posizione aggiornata (debounce 2 s) |
+| `Paused` | pausa utente, focus, BT, chiamata | `Playing` | posizione e coda |
+| `Ended` | fine coda con repeat OFF | `Paused` sull'ultimo brano | posizione a fine brano |
+| `UnavailableOffline` | item remoto senza rete | `Buffering` dopo "Salta" o download | indice invariato finché non si salta |
+| `Error` | rete, decodifica, file corrotto | `Buffering` con Riprova, o `Salta` | posizione conservata |
+
+## 9. Componenti condivisi (`ui/components/`)
+
+| Componente | Specifica | Usato da |
+|---|---|---|
+| `TrackRow` | 52 dp; numero 20 dp, titolo 14 sp 1 riga, durata 10 sp; slot finali per "scaricato" (14 dp) e "in riproduzione" | dettaglio album, Preferiti, Cartelle, Coda |
+| `AlbumRow` | 64 dp; artwork 40 dp, titolo 14 sp, "Artista · anno" 12 sp, 1 riga | Album, Preferiti, Home, artista |
+| `ArtistRow` | 52 dp; avatar circolare 32 dp con iniziale, nome 14 sp, 1 riga | Artisti, Preferiti |
+| `FolderRow` | 52 dp; icona `Folder` 24 dp, nome 14 sp, chevron | Cartelle |
+| `SectionHeader` | 10–12 sp, colore secondario, 8 dp sopra; `heading()` per l'accessibilità | Artisti, Preferiti, album multi-disco |
+| `SortChips` | riga di `FilterChip` 48 dp, scroll orizzontale, `selectableGroup` | Album, Preferiti |
+| `EmptyState` | icona 32 dp + testo 14 sp (max 3 righe) + eventuale chip azione | tutti gli elenchi |
+| `ErrorCard` | messaggio 12 sp + "Riprova"; se c'è cache diventa un banner | tutti gli elenchi |
+| `OfflineBanner` | chip neutro "Offline" 32 dp, non un errore rosso | tutti gli elenchi |
+| `LoadingList` | 4 placeholder della riga corrispondente, nessun testo, fade | tutti gli elenchi |
+| `LoadMoreRow` | 52 dp, "Carica altri" + spinner locale | Album |
+| `ArtworkCircle` | `AsyncImage` + `clip(CircleShape)`, 40/96/112 dp secondo il contesto | righe, dettaglio, Player |
+| `StepDots` | 4 pallini 6 dp, uno pieno | Setup |
+
+**Stato dei dati** (unico per tutti gli elenchi, in `:wear` le sealed class sono ammesse):
+
+```kotlin
+sealed interface UiState<out T> {
+    data object Loading : UiState<Nothing>
+    data class Content<T>(val items: List<T>, val fromCache: Boolean = false) : UiState<T>
+    data class Empty(val message: String) : UiState<Nothing>
+    data class Error(val kind: ErrorKind, val cached: List<Any> = emptyList()) : UiState<Nothing>
+}
+```
+
+Regole dei componenti: `Modifier` come primo parametro opzionale, colori e tipografia da
+`MaterialTheme`, nessuna logica di rete, nessun testo hardcoded (stringhe da `strings.xml`), nessuna
+altezza fissa che impedisca il font scaling (`heightIn(min = …)` invece di `height(…)`).
+
+## 10. Accessibilità e input non tattile
+
+- **Font scaling**: niente altezze fisse con testo dentro (minimo 52 dp ma con `heightIn(min=)`), test
+  a 1,3× e 2×; i titoli restano a 1 riga con ellissi, i sottotitoli possono sparire se non c'è spazio.
+- **Contenuti decorativi** (artwork, icone di stato) con `contentDescription = null`; i pulsanti
+  icona hanno `contentDescription` da `strings.xml` ("Riproduci", "Brano successivo", …).
+- **Progresso**: `semantics { progressBarRangeInfo = ProgressBarRangeInfo(current, 0f..duration) }`.
+- **Rotore**: nessun `rotaryScrollable` custom tranne la modalità seek, così la lista resta
+  accessibile; `TransformingLazyColumn` gestisce già il rotore.
+- **Contrasto**: testo secondario almeno `onSurfaceVariant`; niente grigio su nero sotto il 60% di
+  opacità.
+- **Voice**: le schermate sono una lista di elementi con label leggibili; la ricerca vocale è un
+  `VoiceAction` in Fase 1, non in questo perimetro.
+
+## 11. Schizzi Compose (non compilati)
+
+Solo per fissare struttura e responsabilità; le versioni delle API si confermano in Fase 0. Nessun
+file di questo tipo esiste ancora nel repo.
+
+```kotlin
+// MainActivity.kt — shell unica
+@Composable
+fun WearApp(navController: NavHostController = rememberSwipeDismissableNavController()) {
+    AppScaffold {
+        SwipeDismissableNavHost(navController, startDestination = "home") {
+            composable("home") { HomeScreen(onOpenLibrary = { navController.navigate("library") }) }
+            composable("library") { LibraryScreen(onOpen = { navController.navigate(it) }) }
+            composable("folders?folderId={folderId}", arguments = listOf(navArgument("folderId") {
+                type = NavType.StringType; nullable = true; defaultValue = null
+            })) { FolderScreen(onOpenFolder = { navController.navigate("folders?folderId=$it") }) }
+            composable("player") { PlayerScreen() }
+        }
+    }
+}
+```
+
+```kotlin
+// HomeScreen.kt
+@Composable
+fun HomeScreen(state: HomeUiState, onOpenLibrary: () -> Unit) {
+    val listState = rememberTransformingLazyColumnState()
+    ScreenScaffold(
+        scrollState = listState,
+        edgeButton = { Button(onClick = onOpenLibrary) { Text("Libreria") } },
+    ) { padding ->
+        TransformingLazyColumn(state = listState, contentPadding = padding,
+            verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            item { Text("Buonasera", style = MaterialTheme.typography.titleMedium) }
+            state.resume?.let { item { ResumeCard(it) } }
+            item { SectionHeader("Recenti") }
+            items(state.recent) { AlbumRow(it) }
+            item { QuickChips() }
+        }
+    }
+}
+```
+
+```kotlin
+// FolderScreen.kt — il percorso è una lista di segmenti, non una stringa
+@Composable
+fun FolderScreen(state: FolderUiState, onUp: () -> Unit, onOpen: (String) -> Unit,
+                 onPlay: (Int) -> Unit) {
+    val listState = rememberTransformingLazyColumnState()
+    ScreenScaffold(
+        scrollState = listState,
+        edgeButton = if (state.canGoUp) ({ Button(onClick = onUp) { Text("Su") } }) else null,
+    ) { padding ->
+        TransformingLazyColumn(state = listState, contentPadding = padding) {
+            item {
+                Column {
+                    Text(state.breadcrumb, style = MaterialTheme.typography.labelSmall,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(state.name, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+                }
+            }
+            items(state.folders) { FolderRow(it, onClick = { onOpen(it.id) }) }
+            itemsIndexed(state.songs) { index, song -> TrackRow(song, index, onPlay) }
+        }
+    }
+}
+```
+
+```kotlin
+// PlayerScreen.kt — play/pause fuori dallo scroll
+@Composable
+fun PlayerScreen(state: PlayerUiState, controller: PlayerController) {
+    val listState = rememberTransformingLazyColumnState()
+    ScreenScaffold(
+        scrollState = listState,
+        edgeButton = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = controller::previous, enabled = state.hasPrevious) {
+                    Icon(Icons.Rounded.SkipPrevious, contentDescription = "Precedente")
+                }
+                FilledIconButton(onClick = controller::toggle, modifier = Modifier.size(56.dp)) {
+                    if (state.buffering) CircularProgressIndicator(Modifier.size(24.dp))
+                    else Icon(if (state.playing) Icons.Rounded.Pause else Icons.Rounded.Play, "Play")
+                }
+                IconButton(onClick = controller::next, enabled = state.hasNext) {
+                    Icon(Icons.Rounded.SkipNext, contentDescription = "Successivo")
+                }
+            }
+        },
+    ) { padding ->
+        TransformingLazyColumn(state = listState, contentPadding = padding,
+            horizontalAlignment = Alignment.CenterHorizontally) {
+            item { ArtworkCircle(state.artworkUrl, progress = state.progress, size = 112.dp) }
+            item { Text(state.title, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            item { Text(state.subtitle, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            item { ProgressRow(state) }
+            item { SecondaryChips(state) }
+        }
+    }
+}
+```
+
+## 12. Login e configurazione del server
+
+### 12.1 Quando si entra nel flusso
+
+| Situazione | Schermata iniziale | Note |
+|---|---|---|
+| Primo avvio, nessun account | `setup` | non c'è nulla da mostrare: la Home senza credenziali sarebbe una schermata vuota |
+| Credenziali presenti | `home`, **senza ping bloccante** | l'app deve aprirsi anche con il server spento; l'errore emerge quando serve la rete |
+| Credenziali rifiutate (401) | `setup` con URL e utente precompilati | focus sul campo password, nessun altro passo da rifare |
+| Logout / cambio server | `setup` | back stack svuotato, cache HTTP dell'account cancellata |
+| Primo avvio **offline** | `setup` in stato "serve una connessione" | non si salva nulla senza verifica: un account non verificato non serve a nessuno |
+
+Regola generale: **il login non è un gate all'avvio**, è un gate alla prima configurazione e alle richieste di rete. Questo è il punto in cui il watch si distingue dal telefono (che mostra `ServerUnreachableDialog` all'avvio).
+
+### 12.2 Perché un wizard e non un form
+
+Su 192 dp la tastiera Wear occupa tutto lo schermo. Un form con tre campi affiancati alla tastiera
+non è compilabile: si vede un campo alla volta e il resto scorre sotto il cursore. Il flusso è quindi
+un **wizard di quattro passi, un campo per schermata**, con indicatore di passo (4 pallini) sotto il
+`TimeText` e `EdgeButton` "Avanti"/"Connetti".
+
+```
+        ╭───────────────────╮
+        │      12:41        │
+        │   ● ● ○ ○         │  passo 2 di 4
+        │  Utente           │  title 16 sp
+        │ ╭───────────────╮ │
+        │ │ nome utente   │ │  TextField, 52 dp
+        │ ╰───────────────╯ │
+        │  Il nome con cui  │  caption 10 sp
+        │  accedi al server │
+        │ ╭─────────────╮   │
+        │ │   Avanti    │   │  EdgeButton
+        │ ╰─────────────╯   │
+        ╰───────────────────╯
+```
+
+### 12.3 I quattro passi
+
+**1 — Server.** Campo URL con `KeyboardType.Uri`, `ImeAction.Next`, correzione automatica
+disattivata. Normalizzazione visibile prima di salvare:
+
+- trim di spazi e slash finali;
+- schema mancante → prefisso **`https://`** (default sicuro);
+- se l'utente incolla un URL che finisce in `/rest` o `/rest/`, il suffisso viene rimosso (è l'errore
+  più comune: `Subsonic.getUrl()` aggiunge già `/rest/`);
+- il path intermedio si conserva (`https://host/music` è valido);
+- query string e fragment rifiutati;
+- sotto il campo compare "Sarà usato: https://…" con il valore normalizzato, così non ci sono
+  sorprese dopo il salvataggio.
+- **HTTP**: card di avviso "Connessione non cifrata" con conferma esplicita prima di proseguire; il
+  testo ricorda che la password viaggia sulla rete. Nessun blocco, ma nemmeno silenzio.
+
+**2 — Utente.** `KeyboardType.Text`, maiuscola automatica disattivata, suggerimenti disattivati,
+`ImeAction.Next`.
+
+**3 — Password.** `KeyboardType.Password` + `PasswordVisualTransformation`, icona "Mostra" che la
+rende leggibile per l'ultimo controllo, `ImeAction.Done` che avvia la connessione. Sotto il campo, uno
+switch **"Bassa sicurezza"** con spiegazione: serve solo ai server molto vecchi che non supportano
+token+salt; in quel caso la password viene salvata come `enc:` + hex, esattamente come fa il telefono
+(`MusicUtil.passwordHexEncoding`).
+
+**4 — Verifica.** Card con stato: spinner "Connessione…" → esito. In caso di successo mostra nome
+server, versione API, badge **OpenSubsonic** se il server espone le estensioni, e il nome con cui
+verrà salvato (derivato dall'host, rinominabile poi in Impostazioni: un campo in meno da digitare).
+Pulsanti: "Fine" (→ Home) e "Modifica". In caso di errore: messaggio specifico (§12.5), "Riprova"
+e "Modifica".
+
+Non esiste un "Salva senza verificare": l'account viene scritto **solo dopo un ping riuscito**, così
+non si creano stati a metà (credenziali salvate ma mai funzionanti, download orfani, ecc.).
+
+### 12.4 Tastiera Wear: regole pratiche
+
+- Usare `TextField` di Wear Material3, **non** `BasicTextField` custom: la tastiera di sistema porta
+  suggerimenti, dettatura e gestione del focus che una custom perderebbe.
+- Un solo campo focusable per schermata del wizard: niente scroll impazzito quando la tastiera si
+  apre sopra il contenuto.
+- `keyboardOptions`: `KeyboardType.Uri` per l'URL, `Password` per la password, `ImeAction.Next` /
+  `Done` coerenti col passo. `keyboardActions` mappano Next → passo successivo e Done → connetti.
+- La password non ha dettatura vocale né suggerimenti (li disattiva il sistema con `KeyboardType.Password`).
+- **Incolla**: long-press nel campo → "Incolla" dalla clipboard del watch. In Fase 5 il companion
+  potrà precompilare l'URL via Data Layer, ma il campo resta modificabile a mano: il watch non deve
+  dipendere dal telefono.
+- Niente `Autofill`: su Wear non c'è un provider utile e introducirebbe dipendenze GMS.
+- I nomi esatti delle opzioni (`autoCorrectEnabled` vs `autoCorrect`) cambiano tra versioni di
+  Compose: si fissano in Fase 0 insieme al resto (§3).
+
+### 12.5 Errori e messaggi
+
+| Esito | Causa | Messaggio | Azione offerta |
+|---|---|---|---|
+| campo vuoto | validazione locale | "Campo obbligatorio" inline | focus sul campo |
+| URL senza schema | normalizzazione | nessun errore: aggiunge `https://` | — |
+| URL con `/rest` | normalizzazione | nessun errore: rimuove il suffisso | nota "Sarà usato: …" |
+| HTTP | schema non cifrato | "Connessione non cifrata" | conferma esplicita |
+| 401 / error 40 | utente o password errati | "Utente o password non validi" | "Modifica" con focus sulla password |
+| 403 / error 50 | utente senza permessi | "Utente non autorizzato" | "Modifica" |
+| 404 | path sbagliato | "Indirizzo non valido: controlla il percorso" | "Modifica" |
+| timeout / DNS | rete o server spento | "Server non raggiungibile" | "Riprova" |
+| TLS | certificato non valido | "Certificato non valido" | nessun bypass: "Modifica" |
+| risposta non Subsonic | URL di un altro servizio | "Questo indirizzo non è un server Subsonic" | "Modifica" |
+| low security attivo ma token accettato | configurazione inutile | avviso "Il server supporta l'accesso sicuro" | switch per disattivarla |
+
+Nessun errore generico tipo "Qualcosa è andato storto": ogni caso ha una causa e un'azione. I
+timeout del login sono brevi (**8 s connect, 10 s read**) e dedicati: non si usano i 20/30 s del
+client globale, altrimenti su rete LTE debole la schermata sembra bloccata.
+
+### 12.6 Cosa si salva, e dove
+
+| Dato | Dove | Note |
+|---|---|---|
+| URL, utente, password/token/salt | `SharedPreferences` (equivalente di `SubsonicPreferences`) | stessi nomi di chiave concettuali del telefono |
+| account (id, nome, indirizzo, utente, password, lowSecurity, timestamp) | Room `AccountEntity` | un solo account attivo nella v1 |
+| download, coda, cronologia | Room | legati all'account attivo |
+| cache HTTP | `cacheDir` | svuotata al logout: le risposte contengono dati dell'account |
+
+Differenze volute rispetto al telefono:
+
+- **niente doppio indirizzo locale/remoto**: il watch è spesso fuori casa e il cambio con cooldown di
+  15 s è una complicazione del telefono; nella v1 si salva un solo indirizzo. Se servirà, è una
+  colonna in più, non un rifacimento.
+- **nome server derivato dall'host**, rinominabile: si risparmia un passo di digitazione.
+- **`allowBackup=false`** (o regole di esclusione) nel manifest `:wear`: credenziali e database non
+  devono finire in backup cloud o `adb backup`.
+- la password è salvata come sul telefono (in chiaro per il token, `enc:hex` con bassa sicurezza)
+  nella directory privata dell'app: nessuna cifratura aggiuntiva, nessuna dipendenza da GMS.
+
+### 12.7 Flusso tecnico di verifica
+
+```
+SetupViewModel.connect(url, user, password, lowSecurity)
+  1. normalizza url                      → {url}/rest/
+  2. crea SubsonicPreferences            → token = MD5(password + salt), salt = UUID
+  3. SetupClient (timeout 8s/10s)        → SystemClient.ping()
+  4. ok  → rilegge p/t/s dalla request   → salva AccountEntity + prefs → refresh client → home
+     ko  → mappa error code / eccezione  → messaggio di §12.5, nessun salvataggio
+```
+
+Il passo 4 replica `SystemRepository.checkUserCredential` del telefono, che dopo il ping rilegge
+`p`, `t`, `s` dai parametri della richiesta per persistere il token effettivamente usato. È lo stesso
+meccanismo, quindi va riusato da `:core` invece di reimplementarlo: due implementazioni divergenti
+di token+salt sono un bug di autenticazione in attesa.
+
+Per la bassa sicurezza vale la stessa regola: usare `passwordHexEncoding` del telefono (hex dei
+codepoint, prefisso `enc:`), non una codifica "più corretta" scritta nel modulo watch, altrimenti i
+server vecchi che funzionano sul telefono rifiutano il watch.
+
+### 12.8 Stato offline
+
+L'offline è uno stato di prima classe, non un errore.
+
+| Situazione | Comportamento |
+|---|---|
+| Avvio con account, rete presente | Home immediata, refresh in background, nessun ping bloccante |
+| Avvio con account, rete assente | Home in **modalità Solo download**: chip "Offline" persistente, Download e coda disponibili |
+| Avvio senza account, rete assente | `setup` con "Serve una connessione per configurare il server" + "Riprova" |
+| Library offline | Artisti/Album/Playlist marcati "Offline"; Cartelle e Preferiti solo dalla cache; Download sempre |
+| Brano non scaricato, offline | card "Non disponibile offline" + "Vai ai download" |
+| Server spento ma rete presente | dopo 3 tentativi, banner "Server non raggiungibile" con "Riprova" e "Vai ai download"; il player continua sui file locali |
+| Riconnessione | callback di rete → un retry con backoff (5 s, 15 s, 60 s), stop; `onResume` riprova |
+| Cambio account offline | bloccato: "Connettiti per cambiare server" |
+| Coda all'avvio | da Room, disponibile offline; se il brano corrente non è locale, si ferma con la card di cui sopra |
+
+Regole: nessuno spinner infinito, nessun retry in loop, nessuna chiamata di rete quando si è in
+modalità Solo download (il fallback è silenzioso, la UI dice perché). Il chip "Offline" non è
+un errore rosso: è uno stato, quindi colore neutro e testo esplicito.
+
+### 12.9 Logout e cambio server
+
+- In Impostazioni → **Account**: server, utente, spazio download usato.
+- **Esci**: dialog con conferma; checkbox **"Elimina anche i download (X GB)"** spenta di default.
+  Se resta spenta, i download diventano orfani (badge "Account rimosso") e non riproducibili finché
+  non si riconfigura lo stesso server.
+- Al logout: cancellazione di token/salt/password, svuotamento della cache HTTP, `startDestination =
+  setup`, back stack ripulito, `MediaController` rilasciato e coda fermata.
+- Cambio di URL con lo stesso utente: avviso che i download sono legati al vecchio server (la chiave
+  include il `serverId`); la pulizia resta manuale.
+
+### 12.10 Schizzo Compose (non compilato)
+
+```kotlin
+// SetupScreen.kt — wizard, un campo per schermata
+enum class SetupStep { Server, Username, Password, Verify }
+
+@Composable
+fun SetupScreen(state: SetupUiState, actions: SetupActions) {
+    val listState = rememberTransformingLazyColumnState()
+    ScreenScaffold(
+        scrollState = listState,
+        edgeButton = {
+            Button(onClick = actions::next, enabled = state.canContinue) {
+                Text(if (state.step == SetupStep.Password) "Connetti" else "Avanti")
+            }
+        },
+    ) { padding ->
+        TransformingLazyColumn(state = listState, contentPadding = padding) {
+            item { StepDots(step = state.step, total = 4) }
+            item {
+                when (state.step) {
+                    SetupStep.Server -> UrlField(state, actions)
+                    SetupStep.Username -> UsernameField(state, actions)
+                    SetupStep.Password -> PasswordField(state, actions)
+                    SetupStep.Verify -> VerifyCard(state, actions)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun UrlField(state: SetupUiState, actions: SetupActions) {
+    Column {
+        Text("Indirizzo del server", style = MaterialTheme.typography.titleSmall)
+        TextField(
+            value = state.url,
+            onValueChange = actions::onUrlChange,
+            placeholder = { Text("https://music.example.com") },
+            keyboardOptions = KeyboardOptions(
+                keyboardType = KeyboardType.Uri,
+                imeAction = ImeAction.Next,
+                autoCorrectEnabled = false,
+            ),
+            keyboardActions = KeyboardActions(onNext = { actions.next() }),
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        if (state.normalizedUrl != state.url) {
+            Text("Sarà usato: ${state.normalizedUrl}", style = MaterialTheme.typography.labelSmall)
+        }
+        if (state.isCleartext) CleartextWarning(onConfirm = actions::confirmCleartext)
+    }
+}
+```
+
+### 12.11 Stringhe e accessibilità
+
+- Chiavi nuove in `values` + `values-it`, prefissi `setup_` e `login_` (`setup_step_of`, `setup_url_label`,
+  `setup_error_credentials`, `setup_warning_cleartext`, `offline_banner`, …), come da `AGENTS.MD` §5.11.
+- Errori con `liveRegion = LiveRegionMode.Polite`: TalkBack li annuncia senza spostare il focus.
+- L'icona "Mostra password" ha `contentDescription` che cambia con lo stato ("Mostra password" /
+  "Nascondi password").
+- Campi con label visibile (non solo placeholder): con il font ingrandito il placeholder sparisce
+  appena si scrive.
+
+## 13. Verifica manuale (watch reale)
+
+- [ ] A 192 dp equivalente (o sul watch più piccolo disponibile) nessun testo toccato dal bordo curvo.
+- [ ] Font di sistema al massimo: titoli a 1 riga, nessun controllo sotto la EdgeButton.
+- [ ] Home: "Riprendi" corretto dopo un riavvio; offline mostra i download e non chiama il server.
+- [ ] Library: tutte e 6 le voci raggiungibili col rotore; "Cerca" apre la ricerca.
+- [ ] Artisti: header di iniziale corretti, avatar con l'iniziale, tap → album dell'artista.
+- [ ] Album: chip Recenti/A-Z/Casuale cambiano l'ordine e restano dopo il riavvio; "Carica altri" non duplica righe.
+- [ ] Dettaglio album: "Riproduci" parte dall'inizio, tap su un brano parte da lì; album multi-disco mostra i separatori.
+- [ ] Preferiti: tre sezioni nell'ordine giusto, sezioni vuote nascoste, "Riproduci tutto" funzionante.
+- [ ] Cartelle: 3 livelli di profondità, "Su" corretto, brano toccato → parte con la cartella in coda.
+- [ ] Cartelle: cartella vuota, errore di rete e nome lunghissimo non rompono il layout.
+- [ ] Player: play/pause sempre raggiungibile senza scroll; seek col rotore a passi di 5 s.
+- [ ] Player: ALAC → messaggio chiaro, nessun crash; brano scaricato → "Offline" e riproduzione.
+- [ ] Coda: album da 12 brani → "Riproduci" parte da 1, tap sul 5 parte dal 5; "Casuale" mescola e disattivarlo ripristina l'ordine.
+- [ ] Coda: album da 150 brani → troncamento a 100 con avviso, taglio dal brano toccato.
+- [ ] Riavvio del watch con coda e brano a metà: Player in pausa sulla posizione salvata, nessun autoplay.
+- [ ] Modalità aereo con coda mista (scaricati + remoti): si ferma sul remoto con "Salta al prossimo disponibile"; nessun crash.
+- [ ] Rete disattivata a metà brano in streaming: pausa con posizione conservata, "Riprova" riprende.
+- [ ] Cuffie BT disconnesse: pausa; riconnessione: nessun autoplay.
+- [ ] Riproduzione offline 30 min con schermo spento: nessun errore, consumo annotato.
+- [ ] Swipe-to-dismiss da Player e Cartelle torna alla schermata giusta, non a Home.
+
+## 14. Diario
+
+**2026-11-30 — Design iniziale.** Quattro schermate (Home, Library, Cartelle, Player), shell
+`AppScaffold` + `ScreenScaffold`, `TransformingLazyColumn`, navigazione `SwipeDismissableNavHost`,
+`EdgeButton` come unica azione primaria, artwork circolare con anello di progresso e modalità seek a
+parte. Nessun file di codice: il modulo `:wear` non esiste; questo documento accompagna il piano 010.
+
+**2026-11-30 — Coda e offline nel Player.** Aggiunto §8.4–8.9: coda unica con cap 100 e taglio dal
+brano toccato, shuffle/repeat delegati a Media3 con flag persistito, `QueueScreen` in sola lettura;
+risoluzione della sorgente locale-prima-del-remoto (download, import, streaming originale), due
+`SimpleCache` separate (download 8 GB LRU, streaming 256 MB), comportamento su rete che cade (un
+retry, pausa, posizione conservata), `WAKE_MODE` per tipo di sorgente, niente autoplay al riavvio né
+a riconnessione BT, `savePlayQueue` al server rimandata al companion, scrobble solo online. Aggiunte
+le voci corrispondenti alla checklist §13.
+
+**2026-11-30 — Elenchi della Library.** Ampliato §6 con Artisti (header di iniziale, avatar
+letterale, niente indice alfabetico), Album (chip Recenti/A-Z/Casuale, paginazione esplicita),
+dettaglio album (header 96 dp, chip casuale/scarica/preferito, `EdgeButton` Riproduci, separatori di
+disco) e Preferiti (tre sezioni in una lista). Riscritto §9 con i componenti condivisi, `UiState` e
+le regole di cache/errore/offline comuni; aggiunte le voci alla checklist §13. Scelta esplicita:
+nessun long-press, le azioni stanno nelle chip di dettaglio o nel Player.
+
+**2026-11-30 — Login e offline.** Aggiunto §12: wizard in 4 passi a un campo per schermata (tastiera
+Wear a schermo intero), normalizzazione URL (`/rest` rimosso, schema di default `https://`), ping con
+timeout brevi 8/10 s, salvataggio solo dopo verifica, errori mappati per codice, offline come stato di
+prima classe (avvio senza ping, modalità Solo download, backoff su riconnessione), logout con scelta
+sui download. Allineato al meccanismo del telefono (`p/t/s` riletti dalla request,
+`passwordHexEncoding` per i server `low_security`).

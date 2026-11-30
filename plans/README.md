@@ -16,6 +16,9 @@ Stato del repository al momento dell'audit: esiste già un diff di lavoro **non 
 | 007 | "Riproduci con le sottocartelle" nella schermata cartella | — | DONE (2026-10-25, `compileTempoDebugJavaWithJavac` exit 0; `notquitemy`/`play` non verificate) |
 | 008 | Supporto Android Auto (+ dichiarazione AAOS): browsing, metadati, flavor, presentazione | 002 (stesso dominio playback) | DONE (2026-11-09) — F0.1–F0.9 + Fasi 1-6, 3 flavor compilati; verifica in auto (DHU/emulatore AAOS) ancora da fare. Decisioni chiuse: Auto+AAOS, 3 flavor condivisi, Home/Library/Downloads, ripresa+offline, cover senza token, AAOS solo su `tempo`/`notquitemy` |
 | 009 | Ottimizzazione Android Auto (proiezione dal telefono): verifica DHU, metadati, invalidazione albero, errori, ricerca vocale, pulizia dichiarazione AAOS | 008 (stesso dominio, ne chiude i residui) | PROPOSTO (2026-11-09) — sostituisce il piano AAOS-only ritirato; decisioni chiuse (via AAOS, durata, invalidazione albero, tetto 50, messaggi d'errore, Cast documentato), verifica in auto differita (niente DHU) |
+| 010 | Modulo `:wear` (Wear OS, Compose): app standalone, libreria Subsonic (+ cartelle) e file locali, download, playback watch/BT, sideload | — (nuovi moduli; tocca il build root per il bump Kotlin) | PROPOSTO (2026-11-30) — decisioni Q1–Q9 prese (`plans/010-wear-os-module.md` §5.0), design schermate in `docs/WEAR-SCREENS.md`, nessun file di codice toccato |
+| 011 | Bump Kotlin 1.8 → 2.2.x (prerequisito Compose): unica finestra compatibile con AGP 8.8/Gradle 8.10.2, rischi per i 3 flavor, rollback | `build.gradle`, `app/build.gradle` | PROPOSTO (2026-11-30) — analisi statica, nessuna build eseguita |
+| 012 | Import file locali su `:wear` (adb/SAF): pipeline, tag, `localId`/deduplica, rimozione, sweep | `:wear` (Fase 3b), `docs/WEAR-SCREENS.md` | PROPOSTO (2026-11-30) — nessun codice scritto |
 
 ## Regole trasversali per ogni executor
 

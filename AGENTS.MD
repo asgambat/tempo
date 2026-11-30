@@ -8,8 +8,9 @@
 
 ## 1. Il progetto in 30 secondi
 
-- **Andropausa** — client musicale open source (GPLv3) per server **Subsonic / OpenSubsonic**, nativo Android, UI *View-based* (niente Jetpack Compose), single-activity + Fragment + ViewBinding.
+- **Andropausa** — client musicale open source (GPLv3) per server **Subsonic / OpenSubsonic**, nativo Android, UI *View-based* (niente Jetpack Compose **in `:app`**), single-activity + Fragment + ViewBinding.
 - Single module `:app`, namespace `com.cappielloantonio.tempo`. La versione corrente non va duplicata qui: l'unica fonte di verità è `versionCode`/`versionName` in `app/build.gradle`.
+- **`:wear` e `:core` — pianificati, non ancora nel repo.** App Wear OS **standalone** (applicationId proprio, nessun flavor), UI **Compose Material3 per Wear**, `minSdk 34`, solo `arm64-v8a`, nessuna dipendenza GMS; companion opzionale solo in Fase 5. Il client REST `subsonic/` andrà estratto in un modulo **`:core`** con package invariati (`:app` passa a `implementation project(':core')`). Piano e decisioni prese: [`plans/010-wear-os-module.md`](plans/010-wear-os-module.md) §5.0; architettura prevista: [`docs/WEAR.md`](docs/WEAR.md). Finché la Fase 0 del piano non è chiusa, **tutte le regole di questo file valgono solo per `:app`**.
 - **Nessun framework DI** (niente Hilt/Dagger), **nessuna coroutine/RxJava**: si usano singleton espliciti (`App`, `AppDatabase`), `LiveData`/`MutableLiveData`, Retrofit in enqueue. Le scritture Room passano da un `ExecutorService` a thread singolo in `QueueRepository`; gli altri repository usano `Thread` espliciti per le letture sincrone.
 - Server remoto: branch `main` (stabile) e `develop` (lavoro corrente).
 - Il client REST per GitHub (check aggiornamenti) è separato, nel package `github/`.
@@ -33,6 +34,8 @@
 
 ⚠️ Non aggiornare dipendenze/SDK/target come effetto collaterale di un task: in questo repo gli upgrade sono deliberati e committati con prefisso `gradle:`.
 
+**`:wear` (pianificato)** ha una toolchain propria — Compose Material3 per Wear, Kotlin 2.x con il plugin `org.jetbrains.kotlin.plugin.compose`, `jvmTarget 11`, `minSdk 34`, solo `arm64-v8a` — ma il plugin Kotlin è unico nel classpath: il bump Kotlin è **condiviso con `:app`** e va in un commit `gradle:` dedicato, verificato sui 3 flavor. Dettagli in [`docs/WEAR.md`](docs/WEAR.md) §2.
+
 ## 3. Comandi essenziali e verifica
 
 ```bash
@@ -41,6 +44,10 @@
 ./gradlew assemblePlayDebug         # flavor Play Store
 ./gradlew installTempoDebug         # installazione su device/emulatore
 ./gradlew :app:compileTempoDebugJavaWithJavac   # verifica di compilazione rapida
+
+# modulo :wear (quando esisterà)
+./gradlew :wear:compileDebugKotlin               # verifica rapida
+./gradlew :wear:assembleDebug                    # APK di sideload (adb install -r)
 ```
 
 - **Non esistono test** (nessun source set `test`/`androidTest`): la verifica minima e obbligatoria di ogni modifica è la **compilazione riuscita di ogni flavor toccato**.
@@ -104,7 +111,7 @@ Mappa dei package sotto `app/src/main/java/com/cappielloantonio/tempo/`:
 
 ## 5. Convenzioni irrinunciabili
 
-1. **Java vs Kotlin**: il core legacy è Java (UI, ViewModel, repository, DAO, client REST). Il Kotlin recente vive in: modelli (`subsonic/models/`, `model/`), `util/Constants.kt`, `util/Preferences.kt`, `RetrofitClient.kt`, servizi di flavor (`MediaService.kt`) e dell'albero auto condiviso (`MediaBrowserTree.kt`, `MediaLibraryServiceCallback.kt`). Quando modifichi un file, resta nel suo linguaggio; per file nuovi segui il dominio di pertinenza (modelli/utility nuove → Kotlin ammesso; UI/ViewModel/repo → Java).
+1. **Java vs Kotlin**: il core legacy è Java (UI, ViewModel, repository, DAO, client REST). Il Kotlin recente vive in: modelli (`subsonic/models/`, `model/`), `util/Constants.kt`, `util/Preferences.kt`, `RetrofitClient.kt`, servizi di flavor (`MediaService.kt`) e dell'albero auto condiviso (`MediaBrowserTree.kt`, `MediaLibraryServiceCallback.kt`). Quando modifichi un file, resta nel suo linguaggio; per file nuovi segui il dominio di pertinenza (modelli/utility nuove → Kotlin ammesso; UI/ViewModel/repo → Java). Nel modulo `:wear` (pianificato) le regole si invertono: tutto Kotlin + Compose, con coroutine/`StateFlow` ammesse perché il modulo è nuovo e isolato (v. [`docs/WEAR.md`](docs/WEAR.md)).
 2. **ViewBinding**: nei fragment il binding si chiama sempre `bind`, viene azzerato in `onDestroyView()` (`bind = null`) e ogni callback asincrona lo null-checka (`if (bind != null)`). Non introdurre DataBinding né Compose.
 3. **Repository**: pattern canonico = creare `MutableLiveData`, chiamare `App.getSubsonicClientInstance(false).getXClient().metodo().enqueue(new Callback<ApiResponse>() {...})`, valorizzare in `onResponse` con i null-check a cascata. Metodi "fire and forget" (scrobble, rating, savePlayQueue) restituiscono `void`.
 4. **Room**: scritture bloccanti tramite `Thread` + `Runnable` interno + `thread.join()` (v. `QueueRepository`); letture reattive via `LiveData` dal DAO. Non eseguire mai query non-LiveData sul main thread.
@@ -186,7 +193,7 @@ Mappa dei package sotto `app/src/main/java/com/cappielloantonio/tempo/`:
 
 ## 9. Cosa NON fare
 
-- ❌ Non introdurre: Compose, Hilt/Dagger, RxJava/Coroutines, KSP/kapt (il progetto usa `annotationProcessor`), multidex extra, altri DB.
+- ❌ Non introdurre **in `:app`**: Compose, Hilt/Dagger, RxJava/Coroutines, KSP/kapt (il progetto usa `annotationProcessor`), multidex extra, altri DB. L'unica eccezione prevista è il modulo `:wear` pianificato ([`docs/WEAR.md`](docs/WEAR.md)), che è un modulo separato e non tocca `:app`.
 - ❌ Non convertire in massa Java→Kotlin: revisioni illeggibili e conflitti a monte.
 - ❌ Non toccare `main` direttamente: si lavora su branch (remoto attivo: `develop`).
 - ❌ Non cambiare `applicationId`, `versionCode` o firmare release senza richiesta esplicita.
@@ -205,4 +212,6 @@ Mappa dei package sotto `app/src/main/java/com/cappielloantonio/tempo/`:
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Layer, flussi, playback, client Subsonic, database, download/offline, Android Auto |
 | [`docs/CONVENTIONS.md`](docs/CONVENTIONS.md) | Convenzioni di codice, naming, pattern con esempi, risorse, commit |
 | [`docs/BUILD.md`](docs/BUILD.md) | Prerequisiti, varianti, firma, CI e checklist di release |
+| [`docs/WEAR.md`](docs/WEAR.md) | Modulo `:wear` (Wear OS, Compose) **pianificato**: stack, architettura, playback, download, sideload, limiti |
+| [`docs/WEAR-SCREENS.md`](docs/WEAR-SCREENS.md) | Design delle schermate Compose per schermo tondo (Home, Library, Cartelle, Player): misure, stati, accessibilità |
 | [`README.md`](README.md) | Presentazione pubblica dell'app (features, screenshot, licenza) |

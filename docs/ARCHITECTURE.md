@@ -4,7 +4,7 @@
 
 ## 1. Panoramica
 
-App Android **single-module** (`:app`), UI View-based, nessuna DI. Ogni dominio (album, artisti, playlist, podcast, radio, download…) segue lo stesso schema a strati:
+App Android **single-module** (`:app`), UI View-based, nessuna DI. Il modulo **`:wear`** (Wear OS, Compose, app standalone) è **pianificato ma non ancora presente**: v. [`WEAR.md`](WEAR.md) e [`../plans/010-wear-os-module.md`](../plans/010-wear-os-module.md). Ogni dominio (album, artisti, playlist, podcast, radio, download…) segue lo stesso schema a strati:
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
@@ -140,3 +140,22 @@ public MutableLiveData<List<Child>> getStarredSongs(boolean random, int size) {
 
 - `android:allowBackup="false"`, `usesCleartextTraffic="true"` + `network_security_config` (necessario per server HTTP self-hosted).
 - Autenticazione Subsonic preferenzialmente token+salt; credenziali in SharedPreferences (scelta di progetto, non cifrate).
+
+## 14. Wear OS (`:wear`, pianificato)
+
+Modulo separato, non ancora nel repo; stato e domande aperte in
+[`../plans/010-wear-os-module.md`](../plans/010-wear-os-module.md), dettagli in [`WEAR.md`](WEAR.md).
+In sintesi, la direzione prevista:
+
+- **App standalone** (`com.cappielloantonio.tempo.wear`, `minSdk 34`, solo `arm64-v8a`, senza GMS):
+  credenziali, database e download propri, nessuna dipendenza dal telefono. Il companion via
+  Wearable Data Layer è una fase successiva opzionale.
+- **UI Compose Material3 per Wear**: unica activity + navigation Wear, schermate Home, Library,
+  Search, Downloads, Player, Settings. La UI View-based di `:app` non viene riusata.
+- **Layer dati condiviso con `:app`** tramite estrazione del package `subsonic/` in un modulo
+  `:core` (package invariati): la parte riusabile è il client REST, non la UI.
+- **Playback** con `MediaSessionService` + `OngoingActivity`; uscita audio su speaker del watch o
+  cuffie Bluetooth gestita dal sistema (A2DP), pausa alla disconnessione (`handleAudioBecomingNoisy`).
+- **Download** con `DownloadManager` Media3, con tetto di spazio e sfratto LRU (a differenza del
+  telefono, che usa `NoOpCacheEvictor`).
+- **Distribuzione Fase 1**: solo sideload (`adb install -r`), nessun flavor, nessuna pubblicazione.

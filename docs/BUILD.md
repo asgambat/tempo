@@ -101,6 +101,17 @@ mobile. Non esiste quindi un artefatto AAOS Play; l'eventuale distribuzione AAOS
 richiederebbe un APK/track separato con `required="true"`. `com.google.android.gms.car.application`
 (Android Auto su telefono) resta nel manifest `main` per tutti i flavor. Nessun permesso aggiuntivo.
 
+### 2.1.2 Modulo `:wear` (pianificato)
+
+Il modulo `:wear` **non esiste ancora**: piano in [`../plans/010-wear-os-module.md`](../plans/010-wear-os-module.md) (decisioni in §5.0), architettura prevista in [`WEAR.md`](WEAR.md). Quando sarà creato avrà un `applicationId` proprio (`com.cappielloantonio.tempo.wear`), `minSdk 34`, solo `arm64-v8a`, nessun flavor e nessuna dipendenza da Google Play Services: è un'app **indipendente** da `:app`, pensata per il sideload sul watch. Nella stessa Fase 0 il client Subsonic di `:app` viene estratto nel modulo **`:core`** (package invariati), quindi `settings.gradle` includerà `':app'`, `':core'` e `':wear'`.
+
+```bash
+bash ./gradlew :wear:assembleDebug
+adb install -r wear/build/outputs/apk/debug/wear-debug.apk
+```
+
+Il bump Kotlin necessario a Compose è **condiviso** con `:app` (plugin unico nel classpath): va in un commit `gradle:` dedicato e verificato sui 3 flavor (v. §3). Procedura di debug wireless e checklist in [`WEAR.md`](WEAR.md) §8.
+
 ### 2.2 Build types
 
 - `debug`: default.
@@ -122,6 +133,10 @@ richiederebbe un APK/track separato con `required="true"`. `com.google.android.g
 
 # Compilazione rapida (verifica minima in assenza di test)
 ./gradlew :app:compileTempoDebugJavaWithJavac
+
+# Modulo :wear (quando esisterà)
+./gradlew :wear:compileDebugKotlin
+./gradlew :wear:assembleDebug
 ```
 
 Verifica minima di ogni modifica: **compilare ogni flavor toccato** (se tocchi codice per-flavor, tutti e tre). Non esistono unit test né lint configurati.
