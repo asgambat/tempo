@@ -77,6 +77,7 @@ MainActivity (AppScaffold, TimeText, un solo NavHost)
     │             ├── favorites
     │             ├── downloads ── download/{albumId} ── manage
     │             └── search
+    ├── settings ── settings/{audio,download,account,companion,about}
     └── player   (apribile anche da notifica/ongoing activity)
 ```
 
@@ -138,7 +139,7 @@ hanno bisogno di un design separato.
 
 ### 6.1 Menu
 
-Menu, non contenuto: 7 righe da 52 dp, icona 24 dp, label 14 sp, chevron opzionale.
+Menu, non contenuto: 8 righe da 52 dp, icona 24 dp, label 14 sp, chevron opzionale.
 
 ```
         ╭───────────────────╮
@@ -150,11 +151,12 @@ Menu, non contenuto: 7 righe da 52 dp, icona 24 dp, label 14 sp, chevron opziona
         │ ★ Preferiti    ›  │
         │ ⤓ Download     ›  │  → schermata Locale (§13)
         │ ⌕ Cerca        ›  │
+        │ ⚙ Impostazioni ›  │  → §15
         ╰───────────────────╯
 ```
 
-- `TransformingLazyColumn` con `contentPadding` dal `ScreenScaffold`; 7 item non stanno tutti a 192 dp
-  (7×52 = 364 dp), quindi la lista scorre: è normale e il `ScrollIndicator` segnala la posizione.
+- `TransformingLazyColumn` con `contentPadding` dal `ScreenScaffold`; 8 item non stanno tutti a 192 dp
+  (8×52 = 416 dp), quindi la lista scorre: è normale e il `ScrollIndicator` segnala la posizione.
 - Ogni riga è cliccabile per intero (48 dp di altezza minima garantita dalla `Card`), con
   `contentDescription` che include il nome del ramo.
 - Le voci che richiedono rete restano visibili ma mostrano "Offline" quando non c'è connessione;
@@ -448,10 +450,57 @@ coda moltiplicherebbe gli stati da riconciliare con i download.
 - **Repeat** ciclico OFF → ALL → ONE con una chip; default OFF. Con coda di un solo brano, ONE e ALL
   coincidono.
 - **Coda visibile** (chip "coda" nel Player): lista con il brano corrente evidenziato, tap per
-  saltare. Nessuna rimozione nella v1: lo swipe è riservato al back e un gesto distruttivo nascosto
-  su 48 dp non è accettabile.
+  saltare; riordino e rimozione passano dalla modalità **Modifica** (v. sotto), non da gesti nascosti.
 - **Fine coda**: con repeat OFF il player resta in pausa sull'ultimo brano (non torna all'inizio, non
   chiude il servizio immediatamente).
+
+#### 8.4.1 Modifica della coda
+
+Il player resta la schermata principale; la coda si apre col chip e si modifica solo dopo aver scelto
+"Modifica". Nessun drag-and-drop: su 192 dp un handle da 48 dp si sovrappone al rotore e allo scroll,
+e un gesto distruttivo non dichiarato è peggio di due tap espliciti.
+
+```
+        ╭───────────────────╮
+        │  Coda · 12   Fine │  pill a destra
+        │ ▶ 03 Kid A        │
+        │   4:44  ↑   ↓   ✕ │  riga 72 dp in modifica
+        │   04 Treefingers  │
+        │   3:31  ↑   ↓   ✕ │
+        │   05 Optimistic   │
+        ╰───────────────────╯
+```
+
+| Azione | Comportamento |
+|---|---|
+| Pill **Modifica** | appare solo con almeno 2 brani; sostituisce il tap-per-saltare con i controlli |
+| **↑ / ↓** | `MediaController.moveMediaItem(from, to)`; primo rigo senza ↑, ultimo senza ↓; il brano in riproduzione continua senza interruzioni |
+| **✕** | `removeMediaItem(index)`; se era il corrente parte il successivo, se era l'ultimo resta il precedente in pausa |
+| **Annulla** | chip per 5 s dopo una rimozione: reinserisce l'item nella posizione originale (`addMediaItem(index, item)`); una nuova modifica sostituisce l'undo |
+| **Svuota** | solo in modifica, con conferma: rimuove i brani **successivi** al corrente, che continua |
+| Tap su un rigo in modifica | nessun salto: si modificano solo i controlli |
+| Tap su un rigo fuori modifica | salta al brano |
+
+**Vincoli**
+
+- **Shuffle attivo = modifica disabilitata**: Media3 tiene l'ordine originale e una permutazione
+  separata, quindi spostare un rigo mostrato non corrisponderebbe all'ordine reale. La schermata
+  mostra "Disattiva casuale per riordinare" con l'azione che spegne lo shuffle; nessun ordine
+  parallelo inventato dal client.
+- **Cap invariato**: si può solo rimuovere e spostare, non aggiungere; la coda resta ≤ 100 brani.
+- **Il brano corrente è spostabile e rimovibile**: la riproduzione non si interrompe per uno
+  spostamento; per una rimozione vale la regola della tabella.
+- **I download non c'entrano**: rimuovere un brano dalla coda non cancella il file scaricato né
+  annulla un download in corso (sono entità separate, §13).
+- **Persistenza**: ogni modifica aggiorna la coda in Room con debounce 5 s; al riavvio si riprende
+  dallo stesso ordine. Nessuna chiamata `savePlayQueue` al server nella v1 (era rimandata al
+  companion, piano 014): il server non vede l'ordine del watch.
+- **Coda vuota**: dopo l'ultima rimozione la schermata mostra "Coda vuota" con "Vai alla libreria"
+  e il servizio si ferma; nessun player fantasma nella Home.
+- **Accessibilità**: ogni rigo espone le azioni custom TalkBack "Sposta su", "Sposta giù", "Rimuovi"
+  anche fuori dalla modalità Modifica; i bottoni hanno 36 dp visivi ma area di tocco 48 dp.
+- **Code lunghe**: `LazyColumn` normale, nessun calcolo dell'indice a ogni frame; il salto all'indice
+  corrente avviene solo all'apertura.
 
 ### 8.5 Sorgente audio: prima il locale, poi il remoto
 
@@ -534,9 +583,13 @@ Parità col telefono nella forma, non nel comportamento:
 | Componente | Specifica | Usato da |
 |---|---|---|
 | `TrackRow` | variante **indexed** 52 dp (numero 20 dp, titolo 14 sp 1 riga, durata 10 sp) e **detailed** 64 dp (titolo + artista 12 sp); slot "scaricato" (14 dp) e "in riproduzione" | album, Preferiti, Cartelle, Coda, Playlist, Ricerca |
+| `QueueEditRow` | 72 dp in modalità Modifica: titolo 1 riga + tre azioni 36 dp (↑ ↓ ✕) con area 48 dp; variante normale 52 dp | Coda |
 | `PlaylistRow` | 52 dp; avatar circolare a nota 32 dp, nome 14 sp, "N brani · durata" 12 sp | Playlist |
 | `SearchField` | 48 dp; `TextField` a tutta larghezza + chip microfono 40 dp, placeholder "Artisti, album, brani" | Ricerca |
 | `RecentSearchChip` | chip 40 dp con la query, massimo 5 visibili | Ricerca |
+| `SettingsRow` | 52 dp; label 14 sp, valore 12 sp o chevron a destra; `enabled` per le righe informative | Impostazioni |
+| `SettingsToggleRow` | 52 dp; label + `Switch`, stato letto da TalkBack | Impostazioni |
+| `CompanionStatusRow` | 52 dp; icona di stato + testo + eventuale azione | Impostazioni |
 | `AlbumRow` | 64 dp; artwork 40 dp, titolo 14 sp, "Artista · anno" 12 sp, 1 riga | Album, Preferiti, Home, artista |
 | `ArtistRow` | 52 dp; avatar circolare 32 dp con iniziale, nome 14 sp, 1 riga | Artisti, Preferiti |
 | `FolderRow` | 52 dp; icona `Folder` 24 dp, nome 14 sp, chevron | Cartelle |
@@ -1257,12 +1310,202 @@ fun SearchScreen(state: SearchUiState, actions: SearchActions) {
 }
 ```
 
-## 15. Verifica manuale (watch reale)
+## 15. Impostazioni
+
+### 15.1 Ingresso e struttura
+
+Una schermata a gruppi, senza tab e senza pulsante "Salva": ogni modifica è immediata e persistita.
+Ingressi: ultima riga del menu Library, e alla fine del wizard di setup (§12).
+
+```
+        ╭───────────────────╮
+        │  Impostazioni     │
+        │  Account          │
+        │  music.example.com│  12 sp, ellissi
+        │  utente · online  │  10 sp
+        │  Audio            │
+        │  Originale · BT   │
+        │  Download         │
+        │  8 GB · Wi-Fi off │
+        │  Spazio           │
+        │  4,2 / 32 GB      │
+        │  Companion        │
+        │  Collegato        │
+        │  Info             │
+        │  4.1.0 · API 1.15 │
+        ╰───────────────────╯
+```
+
+- `SectionHeader` per categoria, `SettingsRow` da 52 dp: label 14 sp a sinistra, valore/chevron 12 sp a
+  destra, oppure `Switch` a destra. Tap sulla riga con chevron → sottoschermata con 2–4 scelte
+  (`RadioButton` Wear) e una spiegazione di una riga.
+- Le sottoschermate sono `settings/audio`, `settings/download`, `settings/account`,
+  `settings/companion`, `settings/about`; lo swipe-to-dismiss torna alle Impostazioni.
+- I valori nella riga sono **stato reale**, non l'ultima scelta salvata: se il server è offline,
+  Account dice "offline" anche se l'URL è corretto.
+
+### 15.2 Account
+
+| Riga | Contenuto | Azione |
+|---|---|---|
+| Server | host (mai URL con parametri) + stato online/offline | tap → dettaglio con "Verifica connessione" (ping, timeout 8/10 s) |
+| Utente | username | tap → wizard in sola modifica utente/password |
+| Cambia server | — | conferma: i download restano legati al vecchio `serverId` (v. §12.9) |
+| Esci | — | dialogo con checkbox "Elimina anche i download (X GB)" spenta |
+
+- Token e salt non si mostrano mai, nemmeno mascherati.
+- "Verifica connessione" mostra esito e versione API; in caso di errore usa i messaggi di §12.5, senza
+  duplicare stringhe.
+- Se non c'è account (setup interrotto) il gruppo mostra "Nessun account" e una riga "Configura".
+
+### 15.3 Audio
+
+| Riga | Tipo | Default | Note |
+|---|---|---|---|
+| Qualità streaming | informativa | **Originale** | nessuna transcodifica: è una decisione di progetto (Q7), non modificabile qui |
+| Uscita audio | informativa | speaker / cuffie BT | letto dal sistema; nessun routing custom |
+| Pausa alla disconnessione delle cuffie | switch | **on** | equivale a `handleAudioBecomingNoisy`; se off, la musica continua dallo speaker |
+| Riprendi alla riconnessione | switch | **off** | default off per non ripartire da soli in riunione |
+| Streaming solo Wi-Fi | switch | off | su LTE evita consumo dati; se attivo e non c'è Wi-Fi, il remoto diventa "Non disponibile offline" |
+
+- Niente volume (è del sistema), niente equalizzatore, niente ReplayGain nella v1: righe informative
+  invece di controlli finti.
+- Quando l'uscita è lo speaker e "Riprendi" è off, la card del Player mostra "Cuffie disconnesse"
+  invece di ripartire.
+
+### 15.4 Download
+
+| Riga | Tipo | Default | Note |
+|---|---|---|---|
+| Tetto spazio | scelta 2 / 4 / 6 / 8 GB | **8 GB** | applicato al prossimo download; se il nuovo tetto è sotto l'uso attuale, nessuno sfratto immediato, solo avviso |
+| Solo Wi-Fi | switch | off | i download in coda su LTE si mettono in pausa |
+| Sfratto automatico | switch | on | regole di §13.4 (mai import, mai coda/pin) |
+| Pausa sotto il 15% di batteria | switch | on | riprende quando cambia la condizione |
+| Svuota cache streaming | azione | — | mostra quanto libera, conferma |
+
+### 15.5 Spazio
+
+- Riga unica con usato / totale e una barra sottile; tap → `manage` (§13.5).
+- Sotto, quattro righe informative da 10 sp: **Download**, **Import**, **Cache**, **Sistema**; i numeri
+  vengono dalle fonti di §13.8, non da un contatore.
+- Se lo spazio è sotto la soglia gialla, la riga Spazio mostra l'avviso e "Libera spazio" diventa
+  l'azione primaria della schermata.
+- "Svuota cache" e "Libera spazio" non toccano mai i download senza conferma esplicita.
+
+### 15.6 Companion
+
+Il companion è opzionale (§1 del piano 014): questa sezione deve rendere lo stato comprensibile senza
+far pensare che manchi qualcosa.
+
+| Stato | Cosa mostra | Azione |
+|---|---|---|
+| GMS assente | "Companion non disponibile su questo watch" | nessuna: riga informativa, il resto dell'app funziona |
+| App telefono assente / non aggiornata | "Nessun telefono collegato" | "Come configurare a mano" → wizard §12 |
+| Collegato | nome del telefono + ultima sincronizzazione | "Dimentica companion" |
+| Errore di versione | "Aggiorna l'app sul watch" | riga informativa |
+
+- Switch **"Consenti invio dal telefono"** (default on): se off, il watch ignora credenziali,
+  impostazioni e richieste; l'account esistente resta.
+- "Dimentica companion" cancella richieste pendenti e stato di sincronizzazione, **non** l'account né
+  i download.
+- Le tre impostazioni sincronizzabili (tetto, solo Wi-Fi, sfratto) mostrano "dal telefono" quando
+  l'ultimo valore è arrivato da lì; una modifica locale le rende di nuovo locali.
+
+### 15.7 Info
+
+- Versione app e build, versione API del server, badge **OpenSubsonic** se disponibile, licenza
+  GPLv3 come riga informativa.
+- Nessun link a siti esterni dal watch: il browser non c'è e aprirebbe il telefono.
+- "Ripristina impostazioni predefinite" in fondo: conferma esplicita, non tocca account, download o
+  import.
+
+### 15.8 Persistenza e sincronizzazione
+
+Chiavi in `SharedPreferences` del modulo `:wear` (separate da quelle di `:app`):
+
+| Chiave | Tipo | Default |
+|---|---|---|
+| `stream_wifi_only` | bool | false |
+| `pause_on_headset_disconnect` | bool | true |
+| `resume_on_headset_reconnect` | bool | false |
+| `download_cap_gb` | int (2/4/6/8) | 8 |
+| `wifi_only_downloads` | bool | false |
+| `auto_evict` | bool | true |
+| `pause_downloads_low_battery` | bool | true |
+| `allow_companion` | bool | true |
+| `companion_last_sync` | long | 0 |
+
+- Le chiavi `download_cap_gb`, `wifi_only_downloads`, `auto_evict` sono quelle che il companion può
+  sovrascrivere (piano 014 §7); le altre restano locali e nessun invio dal telefono le tocca.
+- Nessuna migrazione da `:app`: il watch parte con i default, non eredita le preferenze del telefono.
+
+### 15.9 Stati e accessibilità
+
+| Stato | UI |
+|---|---|
+| Normale | gruppi con valori reali |
+| Offline | Account "offline"; Download/Spazio restano modificabili |
+| Companion assente | riga informativa, nessun errore rosso |
+| Spazio critico | Spazio in evidenza, azione primaria "Libera spazio" |
+
+- Ogni riga con `Switch` ha `semantics { toggleableState }` e il valore letto da TalkBack
+  ("Sfratto automatico, attivo").
+- Le righe con chevron hanno `contentDescription` che include il valore corrente.
+- Font scaling: label a 1 riga con ellissi, valore che può sparire prima del testo principale.
+
+### 15.10 Schizzo Compose (non compilato)
+
+```kotlin
+// SettingsScreen.kt — gruppi + righe, nessun pulsante Salva
+@Composable
+fun SettingsScreen(state: SettingsUiState, actions: SettingsActions) {
+    val listState = rememberTransformingLazyColumnState()
+    ScreenScaffold(scrollState = listState) { padding ->
+        TransformingLazyColumn(state = listState, contentPadding = padding) {
+            item { SectionHeader("Account") }
+            item {
+                SettingsRow(
+                    label = state.serverHost,
+                    value = state.accountStatus,      // "utente · online"
+                    onClick = actions::openAccount,
+                )
+            }
+            item { SectionHeader("Audio") }
+            item {
+                SettingsRow(
+                    label = "Qualità streaming",
+                    value = "Originale",
+                    enabled = false,
+                )
+            }
+            item {
+                SettingsToggleRow(
+                    label = "Pausa alla disconnessione",
+                    checked = state.pauseOnHeadsetDisconnect,
+                    onCheckedChange = actions::setPauseOnHeadsetDisconnect,
+                )
+            }
+            item { SectionHeader("Spazio") }
+            item {
+                SettingsRow(
+                    label = "4,2 GB di 32 GB",
+                    value = "Gestisci",
+                    onClick = actions::openManage,
+                )
+            }
+            item { SectionHeader("Companion") }
+            item { CompanionStatusRow(state.companion, actions) }
+        }
+    }
+}
+```
+
+## 16. Verifica manuale (watch reale)
 
 - [ ] A 192 dp equivalente (o sul watch più piccolo disponibile) nessun testo toccato dal bordo curvo.
 - [ ] Font di sistema al massimo: titoli a 1 riga, nessun controllo sotto la EdgeButton.
 - [ ] Home: "Riprendi" corretto dopo un riavvio; offline mostra i download e non chiama il server.
-- [ ] Library: tutte e 7 le voci raggiungibili col rotore; "Download" apre Locale e "Cerca" la ricerca.
+- [ ] Library: tutte e 8 le voci raggiungibili col rotore; "Download" apre Locale, "Impostazioni" apre §15.
 - [ ] Artisti: header di iniziale corretti, avatar con l'iniziale, tap → album dell'artista.
 - [ ] Album: chip Recenti/A-Z/Casuale cambiano l'ordine e restano dopo il riavvio; "Carica altri" non duplica righe.
 - [ ] Dettaglio album: "Riproduci" parte dall'inizio, tap su un brano parte da lì; album multi-disco mostra i separatori.
@@ -1273,6 +1516,13 @@ fun SearchScreen(state: SearchUiState, actions: SearchActions) {
 - [ ] Player: ALAC → messaggio chiaro, nessun crash; brano scaricato → "Offline" e riproduzione.
 - [ ] Coda: album da 12 brani → "Riproduci" parte da 1, tap sul 5 parte dal 5; "Casuale" mescola e disattivarlo ripristina l'ordine.
 - [ ] Coda: album da 150 brani → troncamento a 100 con avviso, taglio dal brano toccato.
+- [ ] Coda: "Modifica" → sposta il brano 4 in cima, la riproduzione non si interrompe, ordine persistito dopo riavvio.
+- [ ] Coda: rimuovi il brano corrente → parte il successivo; rimuovi l'ultimo → resta il precedente in pausa.
+- [ ] Coda: rimozione + "Annulla" entro 5 s → brano reinserito nella posizione esatta.
+- [ ] Coda: "Svuota" con 8 brani successivi → restano corrente e precedenti, conferma rispettata.
+- [ ] Coda: shuffle attivo → modifica disabilitata con messaggio; "Disattiva casuale" riabilita il riordino.
+- [ ] Coda: rimuovere un brano scaricato non cancella il download e non ferma un download in corso.
+- [ ] Coda: ultima rimozione → "Coda vuota" con "Vai alla libreria", servizio fermato.
 - [ ] Riavvio del watch con coda e brano a metà: Player in pausa sulla posizione salvata, nessun autoplay.
 - [ ] Modalità aereo con coda mista (scaricati + remoti): si ferma sul remoto con "Salta al prossimo disponibile"; nessun crash.
 - [ ] Rete disattivata a metà brano in streaming: pausa con posizione conservata, "Riprova" riprende.
@@ -1283,16 +1533,33 @@ fun SearchScreen(state: SearchUiState, actions: SearchActions) {
 - [ ] Ricerca offline: risultati locali solo da download/import, caption "Risultati locali", nessun timeout.
 - [ ] Playlist: lista con nome e conteggio; dettaglio con "Riproduci" che parte dal primo brano e "Casuale" che mescola.
 - [ ] Playlist offline: lista non disponibile con azione verso Locale; dettaglio in cache con badge sui brani scaricati.
+- [ ] Impostazioni: tetto download 8→4 GB senza download in corso → persiste dopo riavvio; con download attivo → avviso, nessuno sfratto immediato.
+- [ ] Impostazioni: "Pausa alla disconnessione" off → la musica continua dallo speaker dopo aver spento le cuffie.
+- [ ] Impostazioni: "Consenti invio dal telefono" off → un invio dal companion viene ignorato, account e download intatti.
+- [ ] Impostazioni: companion non disponibile (GMS assente) → riga informativa, nessun errore, app utilizzabile.
+- [ ] Impostazioni: i numeri di Spazio coincidono con quelli della schermata Locale.
 - [ ] Ricerca: query con apici/caratteri accentati non rompe il campo né i risultati; rotore scorre i risultati.
 - [ ] Swipe-to-dismiss da Player e Cartelle torna alla schermata giusta, non a Home.
 
-## 16. Diario
+## 17. Diario
+
+**2026-11-30 — Coda modificabile.** §8.4 non è più in sola lettura: modalità Modifica esplicita
+(niente drag su 192 dp), righe 72 dp con ↑/↓/✕, `moveMediaItem`/`removeMediaItem`, undo 5 s,
+"Svuota" solo sui successivi, modifica disabilitata con shuffle attivo, download non toccati dalle
+rimozioni, persistenza in Room con debounce e nessun `savePlayQueue` al server. Aggiunte le voci
+alla checklist (§16) e `QueueEditRow` a §9.
+
+**2026-11-30 — Impostazioni.** Aggiunto §15: schermata a gruppi (Account, Audio, Download, Spazio,
+Companion, Info) con righe 52 dp e sottoschermate di scelta, modifiche immediate senza "Salva",
+chiavi `SharedPreferences` del watch (nessuna eredità da `:app`), companion mostrato come opzionale
+con stato esplicito quando GMS o telefono mancano, tre sole chiavi sovrascrivibili dal telefono.
+Ingresso come ottava riga del menu Library; aggiunte le voci alla checklist (§16).
 
 **2026-11-30 — Ricerca e Playlist.** Aggiunto §14: ricerca con campo Wear + voce via
 `RecognizerIntent` (nessun permesso `RECORD_AUDIO`), debounce 400 ms con token anti-risposta-fuori-ordine,
 sezioni Artisti/Album/Brani con limiti `search3` (5/10/20), recenti in Room, ricerca **locale** offline
 su download e import; playlist in sola lettura con `PlaylistRow`, dettaglio con `TrackRow` a due righe,
-`EdgeButton` Riproduci, download di playlist fuori v1. Aggiornata la checklist (§15).
+`EdgeButton` Riproduci, download di playlist fuori v1. Aggiornata la checklist (§16).
 
 **2026-11-30 — Locale e gestione dello spazio.** Aggiunto §13: schermata Locale con In corso /
 Scaricati / Importati e riepilogo usato-libero, Gestisci con ordinamenti e cestino, budget di spazio
@@ -1307,18 +1574,18 @@ Ingressi aggiornati (riga Download nel menu, chip Locale in Home, route `downloa
 parte. Nessun file di codice: il modulo `:wear` non esiste; questo documento accompagna il piano 010.
 
 **2026-11-30 — Coda e offline nel Player.** Aggiunto §8.4–8.9: coda unica con cap 100 e taglio dal
-brano toccato, shuffle/repeat delegati a Media3 con flag persistito, `QueueScreen` in sola lettura;
+brano toccato, shuffle/repeat delegati a Media3 con flag persistito, `QueueScreen` allora in sola lettura (poi resa modificabile, voce sopra);
 risoluzione della sorgente locale-prima-del-remoto (download, import, streaming originale), due
 `SimpleCache` separate (download 8 GB LRU, streaming 256 MB), comportamento su rete che cade (un
 retry, pausa, posizione conservata), `WAKE_MODE` per tipo di sorgente, niente autoplay al riavvio né
 a riconnessione BT, `savePlayQueue` al server rimandata al companion, scrobble solo online. Aggiunte
-le voci corrispondenti alla checklist §15.
+le voci corrispondenti alla checklist §16.
 
 **2026-11-30 — Elenchi della Library.** Ampliato §6 con Artisti (header di iniziale, avatar
 letterale, niente indice alfabetico), Album (chip Recenti/A-Z/Casuale, paginazione esplicita),
 dettaglio album (header 96 dp, chip casuale/scarica/preferito, `EdgeButton` Riproduci, separatori di
 disco) e Preferiti (tre sezioni in una lista). Riscritto §9 con i componenti condivisi, `UiState` e
-le regole di cache/errore/offline comuni; aggiunte le voci alla checklist §15. Scelta esplicita:
+le regole di cache/errore/offline comuni; aggiunte le voci alla checklist §16. Scelta esplicita:
 nessun long-press, le azioni stanno nelle chip di dettaglio o nel Player.
 
 **2026-11-30 — Login e offline.** Aggiunto §12: wizard in 4 passi a un campo per schermata (tastiera

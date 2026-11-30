@@ -56,7 +56,7 @@ Schermate Fase 1: **Home** (continua, recenti, casuale), **Library** (artisti �
 playlist in sola lettura, preferiti, **cartelle**), **Search** (testo + voce), **Downloads**,
 **Impostazioni di import**, **Player**, **Settings/Login**. Fuori: podcast, radio, generi, editing
 playlist, Cast. Layout, misure per schermo tondo, stati e schizzi Compose delle schermate principali
-(più ricerca, playlist, Locale e login) sono in [`WEAR-SCREENS.md`](WEAR-SCREENS.md).
+(più ricerca, playlist, Locale, login e impostazioni) sono in [`WEAR-SCREENS.md`](WEAR-SCREENS.md).
 
 ## 4. Dati e autenticazione
 

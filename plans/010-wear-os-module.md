@@ -445,6 +445,10 @@ Checklist manuale (watch reale, `adb` in modalità wireless):
   import mai sfrattati, cache 256/100/20 MB, riserva sistema), soglie e sfratto LRU con pin.
 - Aggiunto §14: ricerca (campo Wear + voce, debounce 400 ms, ricerca locale offline) e playlist in
   sola lettura, riusando i componenti di §9.
+- Aggiunto §15 Impostazioni: gruppi Account/Audio/Download/Spazio/Companion/Info, modifiche immediate,
+  chiavi `SharedPreferences` del watch, companion mostrato come opzionale se GMS o telefono mancano.
+- Coda non più in sola lettura (§8.4.1): modalità Modifica con ↑/↓/✕, undo 5 s, "Svuota" sui successivi,
+  riordino disabilitato con shuffle attivo, download indipendenti dalle rimozioni.
 - Creato [`014-wear-companion.md`](014-wear-companion.md): Data Layer per intenzioni (credenziali via
   `MessageClient`, impostazioni e richieste download via `DataItem` con ack), `:companion` solo nei
   flavor con GMS, bridge in `main`; companion opzionale, app standalone senza GMS (piano 014 §1).

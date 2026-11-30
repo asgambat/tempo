@@ -335,4 +335,4 @@ Checklist manuale:
   sistema, con fallback documentato.
 - Stop del foreground service dopo 5 minuti di pausa, wake mode per sorgente, un solo retry sugli
   errori di rete.
-- Nessuna build né prova su device: la checklist §15 di `WEAR-SCREENS.md` resta da eseguire.
+- Nessuna build né prova su device: la checklist §16 di `WEAR-SCREENS.md` resta da eseguire.
