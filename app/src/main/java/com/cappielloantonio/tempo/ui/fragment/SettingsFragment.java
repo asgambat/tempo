@@ -7,12 +7,14 @@ import android.media.audiofx.AudioEffect;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
+import android.text.format.DateFormat;
 import android.view.LayoutInflater;
 import android.provider.Settings;
 import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
+import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -26,7 +28,9 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.media3.common.util.UnstableApi;
 import androidx.preference.ListPreference;
 import androidx.preference.Preference;
+import androidx.preference.PreferenceCategory;
 import androidx.preference.PreferenceFragmentCompat;
+import androidx.preference.SwitchPreference;
 
 import com.cappielloantonio.tempo.BuildConfig;
 import com.cappielloantonio.tempo.R;
@@ -41,8 +45,13 @@ import com.cappielloantonio.tempo.ui.dialog.StreamingCacheStorageDialog;
 import com.cappielloantonio.tempo.util.DownloadUtil;
 import com.cappielloantonio.tempo.util.Preferences;
 import com.cappielloantonio.tempo.util.UIUtil;
+import com.cappielloantonio.tempo.util.WearBridgeUi;
+import com.cappielloantonio.tempo.weartransfer.WearTransfer;
+import com.cappielloantonio.tempo.weartransfer.WearTransferHolder;
 import com.cappielloantonio.tempo.viewmodel.SettingViewModel;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
+import java.util.Date;
 import java.util.Locale;
 import java.util.Map;
 
@@ -97,6 +106,7 @@ public class SettingsFragment extends PreferenceFragmentCompat {
         setStreamingCacheSize();
         setAppLanguage();
         setVersion();
+        refreshWearStatus();
 
         actionLogout();
         actionScan();
@@ -125,6 +135,131 @@ public class SettingsFragment extends PreferenceFragmentCompat {
                         ThemeHelper.applyTheme(themeOption);
                         return true;
                     });
+        }
+
+        initWearCategory();
+    }
+
+    /**
+     * Categoria Wear OS (piano 014 §10): senza bridge registrato (notquitemy o Play Services
+     * assenti) la categoria sparisce del tutto, nessuna voce morta.
+     */
+    private void initWearCategory() {
+        PreferenceCategory category = findPreference("wear_category");
+
+        if (category == null) return;
+
+        if (!WearTransferHolder.isAvailable(requireContext())) {
+            getPreferenceScreen().removePreference(category);
+            return;
+        }
+
+        Preference sendSettings = findPreference("wear_send_settings");
+        if (sendSettings != null) {
+            sendSettings.setOnPreferenceClickListener(preference -> {
+                sendWearSettings();
+                return true;
+            });
+        }
+
+        Preference revoke = findPreference("wear_revoke");
+        if (revoke != null) {
+            revoke.setOnPreferenceClickListener(preference -> {
+                confirmWearRevoke();
+                return true;
+            });
+        }
+    }
+
+    private void sendWearSettings() {
+        WearTransfer transfer = WearTransferHolder.get();
+
+        if (transfer == null) return;
+
+        ListPreference limit = findPreference("wear_download_limit");
+        SwitchPreference wifiOnly = findPreference("wear_wifi_only");
+        SwitchPreference autoEvict = findPreference("wear_auto_evict");
+
+        int limitGb = 8;
+        try {
+            limitGb = Integer.parseInt(limit != null && limit.getValue() != null ? limit.getValue() : "8");
+        } catch (NumberFormatException exception) {
+            Log.e(TAG, "Invalid wear download limit", exception);
+        }
+
+        transfer.sendSettings(
+                requireContext(),
+                limitGb,
+                wifiOnly != null && wifiOnly.isChecked(),
+                autoEvict == null || autoEvict.isChecked(),
+                result -> requireActivity().runOnUiThread(() ->
+                        Toast.makeText(requireContext(), WearBridgeUi.resultMessage(result), Toast.LENGTH_SHORT).show()));
+    }
+
+    private void confirmWearRevoke() {
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.settings_wear_revoke)
+                .setMessage(R.string.settings_wear_revoke_confirm)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.settings_wear_revoke, (dialog, which) -> revokeWearWatch())
+                .show();
+    }
+
+    private void revokeWearWatch() {
+        WearTransfer transfer = WearTransferHolder.get();
+
+        if (transfer == null) return;
+
+        transfer.revoke(requireContext(), result -> requireActivity().runOnUiThread(() ->
+                Toast.makeText(requireContext(), WearBridgeUi.resultMessage(result), Toast.LENGTH_SHORT).show()));
+    }
+
+    private void refreshWearStatus() {
+        WearTransfer transfer = WearTransferHolder.get();
+        Preference status = findPreference("wear_status");
+
+        if (transfer == null || status == null) return;
+
+        transfer.fetchStatus(requireContext(), companionStatus -> {
+            if (!isAdded()) return;
+
+            requireActivity().runOnUiThread(() -> {
+                Preference preference = findPreference("wear_status");
+                if (!isAdded() || preference == null) return;
+
+                if (companionStatus == null) {
+                    preference.setSummary(R.string.settings_wear_status_unknown);
+                    return;
+                }
+
+                String time = DateFormat.getTimeFormat(requireContext())
+                        .format(new Date(companionStatus.updatedAt));
+                preference.setSummary(getString(
+                        R.string.settings_wear_status_summary,
+                        describeWearState(companionStatus.state),
+                        time));
+            });
+        });
+    }
+
+    private String describeWearState(String state) {
+        if (state == null) return getString(R.string.settings_wear_state_unknown);
+
+        switch (state) {
+            case "applied":
+                return getString(R.string.settings_wear_state_applied);
+            case "needs_confirmation":
+                return getString(R.string.settings_wear_state_confirm);
+            case "rejected":
+                return getString(R.string.settings_wear_state_rejected);
+            case "queued":
+                return getString(R.string.settings_wear_state_queued);
+            case "no_space":
+                return getString(R.string.settings_wear_state_no_space);
+            case "revoked":
+                return getString(R.string.settings_wear_state_revoked);
+            default:
+                return getString(R.string.settings_wear_state_unknown);
         }
     }
 

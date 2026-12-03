@@ -21,11 +21,14 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import com.cappielloantonio.tempo.R;
 import com.cappielloantonio.tempo.databinding.FragmentDownloadBinding;
 import com.cappielloantonio.tempo.interfaces.ClickCallback;
+import com.cappielloantonio.tempo.interfaces.DownloadProgressCallback;
+import com.cappielloantonio.tempo.model.DownloadProgress;
 import com.cappielloantonio.tempo.model.DownloadStack;
 import com.cappielloantonio.tempo.service.MediaManager;
 import com.cappielloantonio.tempo.service.MediaService;
 import com.cappielloantonio.tempo.subsonic.models.Child;
 import com.cappielloantonio.tempo.ui.activity.MainActivity;
+import com.cappielloantonio.tempo.ui.adapter.ActiveDownloadAdapter;
 import com.cappielloantonio.tempo.ui.adapter.DownloadHorizontalAdapter;
 import com.cappielloantonio.tempo.util.Constants;
 import com.cappielloantonio.tempo.util.Preferences;
@@ -37,7 +40,7 @@ import java.util.Collections;
 import java.util.List;
 
 @UnstableApi
-public class DownloadFragment extends Fragment implements ClickCallback {
+public class DownloadFragment extends Fragment implements ClickCallback, DownloadProgressCallback {
     private static final String TAG = "DownloadFragment";
 
     private FragmentDownloadBinding bind;
@@ -45,6 +48,10 @@ public class DownloadFragment extends Fragment implements ClickCallback {
     private DownloadViewModel downloadViewModel;
 
     private DownloadHorizontalAdapter downloadHorizontalAdapter;
+    private ActiveDownloadAdapter activeDownloadAdapter;
+
+    private List<Child> downloadedSongs = Collections.emptyList();
+    private List<DownloadProgress> activeDownloads = Collections.emptyList();
 
     private ListenableFuture<MediaBrowser> mediaBrowserListenableFuture;
 
@@ -107,31 +114,55 @@ public class DownloadFragment extends Fragment implements ClickCallback {
         bind.downloadedRecyclerView.setAdapter(downloadHorizontalAdapter);
 
         downloadViewModel.getDownloadedTracks(getViewLifecycleOwner()).observe(getViewLifecycleOwner(), songs -> {
-            if (songs != null) {
-                if (songs.isEmpty()) {
-                    if (bind != null) {
-                        bind.emptyDownloadLayout.setVisibility(View.VISIBLE);
-                        bind.fragmentDownloadNestedScrollView.setVisibility(View.GONE);
-                        bind.downloadDownloadedSector.setVisibility(View.GONE);
-                        bind.downloadedGroupByImageView.setVisibility(View.GONE);
-                    }
-                } else {
-                    if (bind != null) {
-                        bind.emptyDownloadLayout.setVisibility(View.GONE);
-                        bind.fragmentDownloadNestedScrollView.setVisibility(View.VISIBLE);
-                        bind.downloadDownloadedSector.setVisibility(View.VISIBLE);
-                        bind.downloadedGroupByImageView.setVisibility(View.VISIBLE);
+            if (songs == null) return;
 
-                        finishDownloadView(songs);
-                    }
-                }
+            downloadedSongs = songs;
+            if (!songs.isEmpty()) finishDownloadView(songs);
 
-                if (bind != null) bind.loadingProgressBar.setVisibility(View.GONE);
-            }
+            refreshDownloadVisibility();
+        });
+
+        activeDownloadAdapter = new ActiveDownloadAdapter(this);
+        bind.activeDownloadRecyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
+        bind.activeDownloadRecyclerView.setAdapter(activeDownloadAdapter);
+
+        downloadViewModel.getActiveDownloads().observe(getViewLifecycleOwner(), active -> {
+            activeDownloads = active != null ? active : Collections.emptyList();
+            activeDownloadAdapter.setItems(activeDownloads);
+
+            refreshDownloadVisibility();
         });
 
         bind.downloadedGroupByImageView.setOnClickListener(view -> showPopupMenu(view, R.menu.download_popup_menu));
         bind.downloadedGoBackImageView.setOnClickListener(view -> downloadViewModel.popViewStack());
+    }
+
+    /**
+     * La schermata non è più "vuota" solo perché non ci sono download completati: se qualcosa è in
+     * corso o è fallito la sezione "In corso" va mostrata lo stesso.
+     */
+    private void refreshDownloadVisibility() {
+        if (bind == null) return;
+
+        boolean hasActive = !activeDownloads.isEmpty();
+        boolean hasDownloaded = !downloadedSongs.isEmpty();
+
+        bind.emptyDownloadLayout.setVisibility(hasActive || hasDownloaded ? View.GONE : View.VISIBLE);
+        bind.fragmentDownloadNestedScrollView.setVisibility(hasActive || hasDownloaded ? View.VISIBLE : View.GONE);
+        bind.activeDownloadSector.setVisibility(hasActive ? View.VISIBLE : View.GONE);
+        bind.downloadDownloadedSector.setVisibility(hasDownloaded ? View.VISIBLE : View.GONE);
+        bind.downloadedGroupByImageView.setVisibility(hasDownloaded ? View.VISIBLE : View.GONE);
+        bind.loadingProgressBar.setVisibility(View.GONE);
+    }
+
+    @Override
+    public void onDownloadRetry(String mediaId) {
+        downloadViewModel.retryActiveDownload(mediaId);
+    }
+
+    @Override
+    public void onDownloadCancel(String mediaId) {
+        downloadViewModel.cancelActiveDownload(mediaId);
     }
 
     private void finishDownloadView(List<Child> songs) {

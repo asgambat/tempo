@@ -1,7 +1,7 @@
 # Plan 011 — Bump Kotlin 2.x (prerequisito Compose per `:wear`)
 
 **Base commit:** `develop` @ 2026-11-30 · **Categoria:** toolchain (`gradle:`) · **Sforzo:** S (mezza giornata + una build di release) · **Rischio:** medio
-**Stato:** PROPOSTO — nessun file di codice o di build toccato; analisi statica, nessuna build eseguita su questo host
+**Stato:** ESEGUITO (2026-11-30) — Kotlin 2.2.0 nel build root; `:app` (tempo) e `:core` compilano, release R8 ancora da verificare
 
 ## Risposta breve
 
@@ -30,7 +30,7 @@ release con R8** e la verifica dei flavor che la CI non costruisce (`notquitemy`
 
 | Elemento | Valore | Nota |
 |---|---|---|
-| Kotlin Gradle plugin | **1.8.0** (`build.gradle` root, `buildscript.classpath`) | unica versione nel classpath |
+| Kotlin Gradle plugin | **2.2.0** (`build.gradle` root, `buildscript.classpath`) | era 1.8.0 prima della Fase 0; unica versione nel classpath |
 | AGP / Gradle / JDK | 8.8.0 / 8.10.2 / 17 (CI zulu 17) | AGP 8.8 richiede almeno Gradle 8.10.2 |
 | Plugin applicati | `kotlin-android`, `kotlin-parcelize` | nessun `kapt`, nessun `ksp`, nessun Compose |
 | File Kotlin | **105** (102 in `main`, 1 per flavor `MediaService.kt`) | 228 file Java in `main` |
@@ -209,6 +209,15 @@ una proprietà sintetica sostituita dal getter), non tutto il build. Il bump res
 - Compose compiler con Kotlin 2.x: <https://developer.android.com/develop/ui/compose/compiler>
 
 ## 9. Diario
+
+**2026-11-30 — Eseguito (Fase 0 del piano 010).**
+- `build.gradle` root: Kotlin **2.2.0**, `compose-compiler-gradle-plugin` 2.2.0, KSP 2.2.0-2.0.2.
+- `jvmTarget` resta 1.8 in `:app`/`:core`; `:wear` usa 11 come previsto.
+- Emerso un vincolo non previsto dall'analisi: Room 2.6.1 e Glide 4.16 leggono metadati Kotlin fino
+  a 2.0.0 e `javac` falliva con "maximum supported version is 2.0.0". Risolto generando metadati
+  2.0.0 (`-Xmetadata-version=2.0.0`) nei due moduli, senza toccare le versioni delle librerie.
+- Verifica eseguita solo su `tempo` e `:core` (debug): release R8 e gli altri flavor restano i punti
+  aperti del piano.
 
 **2026-11-30 — Analisi.**
 - Verificato lo stato del repo: Kotlin 1.8.0, AGP 8.8.0, Gradle 8.10.2, 105 file Kotlin, 27

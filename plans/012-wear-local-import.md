@@ -1,7 +1,7 @@
 # Plan 012 — Import di file locali su `:wear` (adb/SAF)
 
 **Base commit:** `develop` @ 2026-11-30 · **Categoria:** feature (modulo `:wear`, Fase 3b del piano 010) · **Sforzo:** M (5–7 giorni) · **Rischio:** medio
-**Stato:** PROPOSTO — nessun codice scritto; dipende dal piano 010 (Fase 0–3) e dal piano 011 (Kotlin 2.x)
+**Stato:** IMPLEMENTATO (2026-12-01) — Fase 3b del piano 010; scostamenti nella sezione in testa a §1
 
 ## Risposta breve
 
@@ -15,6 +15,16 @@ Regola di base: **l'app tocca solo copie che ha creato lei**. I file originali d
 mai spostati né cancellati, nemmeno quando si rimuove un import.
 
 ## 1. Perimetro
+
+> **Stato dell'implementazione (2026-12-01).** Pipeline, `LocalFileEntity` (Room v2 con migrazione
+> manuale), riproduzione `file://` e sweep sono in `wear/.../local/`. Scostamenti dal piano:
+> - la SAF usa `ActivityResultContracts.OpenMultipleDocuments` (file multipli) invece di
+>   `OpenDocumentTree` + `DocumentFile`: nessuna dipendenza nuova, niente enumerazione di alberi;
+> - l'ingresso all'import è la schermata **Download** (sezione *Importati*), non Impostazioni;
+> - niente schermata "Gestisci file locali": rimozione per album con conferma e "rimuovi tutti gli
+>   import" nella stessa lista;
+> - l'import non verifica la batteria e non mostra i motivi per singolo file (solo il conteggio
+>   degli scartati).
 
 **Dentro**
 
@@ -294,6 +304,19 @@ Checklist manuale:
 - Design delle schermate: [`../docs/WEAR-SCREENS.md`](../docs/WEAR-SCREENS.md)
 
 ## 16. Diario
+
+**2026-12-01 — Implementato.**
+- `local/LocalImporter`: scan `getExternalFilesDir("import")`, staging SAF, fingerprint SHA-256
+  (primi 64 KiB + size), tag `MediaMetadataRetriever` con fallback su nome file, copia atomica
+  `.tmp` → rename, artwork 512 px / JPEG 85, sweep di tmp vecchi, righe orfane e file senza riga
+  (quarantena).
+- `local/LocalRepository`: import sequenziale con progresso e riepilogo, elenco, rimozione per album
+  e totale, coda `QueueTrack` con `localPath`.
+- Room v2: `local_file` (indici su `fingerprint` e `(artist, album)`) e `local_path`/
+  `local_artwork_path` su `queue_item`, con `Migration(1, 2)` scritta a mano perché lo schema non è
+  esportato.
+- UI in `ui/DownloadsScreen.kt` (sezione Importati · N) e azioni in `viewmodel/DownloadsViewModel.kt`.
+- Verifica: `:wear:compileDebugKotlin` verde; nessuna prova su watch.
 
 **2026-11-30 — Piano proposto.**
 - Percorso principale `adb push` in `getExternalFilesDir("import")` (nessun permesso, nessun root),

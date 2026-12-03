@@ -6,7 +6,7 @@
 
 Due client OkHttp nel progetto loggano a livello `BODY` **sempre** (anche in release):
 
-- `app/src/main/java/com/cappielloantonio/tempo/subsonic/RetrofitClient.kt:50-52`:
+- `core/src/main/java/com/cappielloantonio/tempo/subsonic/RetrofitClient.kt:50-52`:
   ```kotlin
   private fun getHttpLoggingInterceptor(): HttpLoggingInterceptor {
       val loggingInterceptor = HttpLoggingInterceptor()

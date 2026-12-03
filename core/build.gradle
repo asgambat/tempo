@@ -1,0 +1,35 @@
+apply plugin: 'com.android.library'
+apply plugin: 'kotlin-android'
+apply plugin: 'kotlin-parcelize'
+
+android {
+    namespace 'com.cappielloantonio.tempo.core'
+    compileSdk 35
+    buildToolsVersion = '35.0.0'
+
+    defaultConfig {
+        minSdkVersion 24
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    kotlinOptions {
+        jvmTarget = "1.8"
+        // Consumatori (Room/Glide in :app) leggono metadati fino a 2.0.0.
+        freeCompilerArgs += ["-Xmetadata-version=2.0.0"]
+    }
+}
+
+dependencies {
+    // Esposte con `api`: i consumatori usano i tipi Retrofit/Gson/Room del client.
+    api 'androidx.room:room-runtime:2.6.1'
+    api 'com.google.code.gson:gson:2.11.0'
+    api 'com.squareup.retrofit2:retrofit:2.11.0'
+    api 'com.squareup.retrofit2:converter-gson:2.11.0'
+    api 'com.squareup.okhttp3:logging-interceptor:5.0.0-alpha.14'
+
+    implementation 'androidx.annotation:annotation:1.9.1'
+}

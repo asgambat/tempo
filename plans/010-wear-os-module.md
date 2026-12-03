@@ -1,7 +1,7 @@
 # Plan 010 — Modulo `:wear` (Wear OS, Compose)
 
 **Base commit:** `develop` @ 2026-11-30 · **Categoria:** feature (nuovo modulo) · **Sforzo:** L (6–8 settimane part-time) · **Rischio:** medio-alto
-**Stato:** PROPOSTO (2026-11-30) — nessun file di codice toccato; decisioni Q1–Q9 raccolte (§5.0)
+**Stato:** IN CORSO — **Fasi 0–5 implementate** (2026-12-01) e **Fase 6** sul telefono (gestione download, v. [`015-phone-download-management.md`](015-phone-download-management.md)); restano la misura batteria e la verifica su watch/telefono reali
 
 ## Risposta breve
 
@@ -31,7 +31,7 @@ watch reale (qui non c'è emulatore).
 | Riproduzione locale e remota | Media3 `ExoPlayer` con `CacheDataSource` sopra i download, `file://` per i file importati, `DefaultHttpDataSource` per lo streaming |
 | Download remoto → offline | `DownloadManager`/`DownloadService` Media3 (stesso schema del telefono), **file originali senza transcodifica**, tetto 8 GB e LRU |
 | Audio dal watch **o** cuffie Bluetooth | `AudioAttributes` + audio focus: il routing A2DP è di sistema. `handleAudioBecomingNoisy` per la pausa alla disconnessione |
-| Solo watch recenti (Pixel Watch 3/4/5 e simili) | `minSdk 34` (Wear OS 5), `abiFilters 'arm64-v8a'`, nessun 32-bit, nessuna compatibilità Wear OS 2/3 |
+| Watch con Wear OS 5+ (Pixel Watch e simili) | `minSdk 34` (Wear OS 5), `abiFilters 'armeabi-v7a', 'arm64-v8a'` (molti watch hanno userspace 32-bit), nessuna compatibilità Wear OS 2/3 |
 
 ## 2. Perimetro
 
@@ -53,6 +53,28 @@ watch reale (qui non c'è emulatore).
 - Pubblicazione su Play (richiede companion + track dedicato): l'architettura la lascia aperta, la release no.
 - Transcodifica lato server e tetto di bitrate: si usano gli originali (Q7).
 - Ambient mode "always on" con UI dedicata (si usa il comportamento di sistema).
+
+### 2.1 Design: allineamento al centro per lo schermo tondo
+
+**Regola.** Dove è possibile e sensato, i testi delle schermate `:wear` sono allineati al **centro**
+orizzontale: sul quadrante circolare il centro è la zona con la larghezza utile maggiore, quindi il
+testo centrato usa meglio lo spazio ed è molto meno esposto al taglio dei bordi curvi di una colonna
+tutta a sinistra. Le eccezioni non sono estetiche ma funzionali: nelle righe di lista (artwork,
+numero del brano, icona a sinistra) il centro spezzerebbe la colonna e la scansione verticale; nei
+campi di testo il cursore e la selezione vanno ancorati a sinistra.
+
+| Contesto | Allineamento |
+|---|---|
+| Player: titolo, artista, stato/errore (i tempi restano agli estremi della barra di progresso) | centro |
+| Titoli di schermata e header di dettaglio (album, artista) | centro |
+| Stati vuoti, card di errore, card del setup | centro |
+| Righe di lista (`TrackRow`, `AlbumRow`, `ArtistRow`, menu Library) | sinistra |
+| Campi di testo (setup, ricerca) | sinistra |
+| Testi lunghi su più righe | nessuno: restano a una riga con ellissi (regola di [`../docs/WEAR-SCREENS.md`](../docs/WEAR-SCREENS.md) §2) |
+
+Applicazione: le schermate già scritte (Player, Setup, Impostazioni, stati vuoti ed errori) seguono
+già la regola; in Fase 4 si verifica schermata per schermata che non ci siano testi centrati dentro
+righe di lista o campi, e che i titoli brevi non siano rimasti a sinistra.
 
 ## 3. Architettura proposta
 
@@ -193,7 +215,7 @@ deve comunque essere configurabile da solo: il companion è una comodità, non u
 | Q6 | Libreria locale | **Anche file via `adb`/MTP** | Import in Fase 3b: scansione cartella, tag, `LocalFileEntity` |
 | Q7 | Audio | **Nessuna transcodifica, originali** | Streaming e download a piena qualità; ALAC non riproducibile senza FFmpeg |
 | Q8 | Distribuzione | **Sideload ora, Play in futuro** | Niente companion obbligatorio, ma architettura Play-compatibile |
-| Q9 | Identità | **Confermato** | `minSdk 34`, `arm64-v8a`, `com.cappielloantonio.tempo.wear`, senza GMS |
+| Q9 | Identità | **Confermato** | `minSdk 34`, `com.cappielloantonio.tempo.wear`, senza GMS; ABI estese a 32-bit dopo il primo sideload (v. diario 2026-11-30) |
 
 Le due decisioni che alzano il rischio sono Q7 e Q6: gli originali tolgono la leva del bitrate
 (consumo dati e batteria in streaming, download più pesanti) e l'import file aggiunge un modello di
@@ -282,6 +304,11 @@ watch, ma la v1 non richiede né GMS né companion.
 
 ### Fase 2 — Player e sessione (1 settimana)
 
+**Implementata (2026-11-30).** Scostamenti dal piano 013: `onPlaybackResumption` a due parametri
+(Media3 1.5.1 non ha ancora `isForPlayback`), notifica di default senza provider/channel custom,
+ongoing activity lasciata al sistema, seek con barra a tap e pulsanti ±10 s invece dell'anello
+circolare, artwork della notifica via `WearArtworkProvider` (`content://`, nessuna credenziale).
+
 Piano dettagliato: [`013-wear-playback-service.md`](013-wear-playback-service.md).
 
 - `WearMediaService : MediaSessionService` (niente browse tree) + `MediaSession` + notifica media;
@@ -294,6 +321,22 @@ Piano dettagliato: [`013-wear-playback-service.md`](013-wear-playback-service.md
 
 ### Fase 3 — Download e offline (1 settimana)
 
+**Implementata (2026-12-01).** `WearDownloadService : DownloadService` (`dataSync`, notifica di
+avanzamento, nessuno scheduler, un download alla volta), `DownloadRepository` con l'indice Media3
+come unica fonte di verità, tetto 2/4/6/8 GB (`WearPreferences`, default 8) con riserva di sistema,
+sfratto LRU oltre il tetto che protegge album in coda e con pin, due cache (`filesDir/downloads`
+senza eviction + `cacheDir/streaming_cache` 256 MB) e **chiave di cache = `id` del brano** (gli URL
+contengono `u`/`t`/`s` e cambiano a ogni token). Metadati per l'offline in `DownloadRequest.data`
+(`DownloadMeta`), quindi nessuna entità Room nuova e nessuna migrazione. UI: schermata Download
+(spazio, in corso, scaricati riproducibili offline da lì, rimozione con conferma), chip
+Scarica/Rimuovi/Mantieni e badge ⤓ nel dettaglio album, spazio e tetto in Impostazioni.
+
+Scostamenti dal design §13: una sola schermata invece di Locale + Gestisci (niente ordinamenti né
+strumenti di gestione separati), tap sull'album scaricato = riproduci offline (il dettaglio album
+richiede rete), niente pin multipli né log di sfratto in UI, nessun avviso su rete a consumo e
+nessuna pausa sotto il 15% di batteria (Fase 4). Il fallback silenzioso alla libreria locale è
+parziale: Download funziona senza rete, Home/Library mostrano la card di errore del server.
+
 Design della schermata e del modello di spazio: [`../docs/WEAR-SCREENS.md`](../docs/WEAR-SCREENS.md) §13.
 
 - `WearDownloadService` + `DownloadManager` sui **file originali**, tetto 8 GB configurabile,
@@ -305,6 +348,22 @@ Design della schermata e del modello di spazio: [`../docs/WEAR-SCREENS.md`](../d
 - Verifica: modalità aereo → download riproducibili, UI senza errori.
 
 ### Fase 3b — Import file locali (circa 1 settimana, Q6)
+
+**Implementata (2026-12-01).** `local/LocalImporter`: scan di `getExternalFilesDir("import")`,
+staging per gli URI SAF, fingerprint SHA-256 dei primi 64 KiB + size, tag con
+`MediaMetadataRetriever`, copia atomica `.tmp` → rename in `filesDir/local`, artwork ridotta a 512 px,
+sweep di tmp vecchi, righe orfane e file senza riga (in `quarantine/`, mai cancellati).
+`local/LocalRepository`: un import alla volta, riepilogo importati/già presenti/scartati, elenco,
+rimozione per album o totale. `LocalFileEntity` + `LocalFileDao` in Room **versione 2 con migrazione
+manuale** (colonne `local_path`/`local_artwork_path` aggiunte a `queue_item`). `QueueTrack` esteso con
+`localPath`/`localArtworkPath`, persistiti anche nella coda. UI: sezione **Importati · N** nella
+schermata Download, "Scansiona cartella adb" e "Scegli file" (SAF multi-file), barra di progresso e
+riepilogo; tap su un album importato = coda `file://` riproducibile in modalità aereo.
+
+Scostamenti dal piano 012: la SAF usa `OpenMultipleDocuments` (niente `DocumentFile` né albero di
+cartelle, per non aggiungere una dipendenza); l'ingresso all'import è la schermata Download, non le
+Impostazioni; non c'è una schermata "Gestisci file locali" separata (rimozione per album con conferma
+e "rimuovi tutti gli import" nella stessa lista); nessuna deduplica contro i download (come da piano).
 
 Piano dettagliato: [`012-wear-local-import.md`](012-wear-local-import.md).
 
@@ -320,14 +379,35 @@ Piano dettagliato: [`012-wear-local-import.md`](012-wear-local-import.md).
 
 ### Fase 4 — Rifiniture e sideload (3–5 giorni)
 
+**Implementata (2026-12-01), tranne le misure che richiedono il dispositivo.** `download/DeviceConditions`
+(network capabilities + sticky battery broadcast) e i controlli in `DownloadRepository`: download
+bloccato senza rete, con "Solo Wi-Fi" attivo su rete a consumo, con batteria sotto il 15% e non in
+carica (in questo caso i download in coda si mettono in **pausa** all'avvio, mai annullati); avviso
+sopra i 200 MB stimati su rete a consumo con "Scarica comunque" (`confirmMeteredDownload`).
+Impostazioni: switch **Solo Wi-Fi** e tetto 2/4/6/8 GB. Contabilità di spazio riconciliata: la
+schermata Download somma download + import + cache di streaming dal `SimpleCache`. Accessibilità:
+`contentDescription` sui controlli emoji del Player e sui cestini ✕. Documentazione consolidata
+(`AGENTS.MD`, `docs/ARCHITECTURE.md`, `docs/BUILD.md`, `docs/WEAR.md`).
+
+Restano da fare **sul watch**: misura batteria 30 min streaming + 30 min offline, verifica del
+controllo sotto il 15% con scaricatore reale, taratura della cache di streaming.
+
 - Batteria: misura del consumo in streaming a piena qualità (30 min) e offline (30 min); **senza
   tetto di bitrate** la leva resta la cache e l'assenza di prefetch (v. rischi); `SimpleCache`
   streaming dimensionata.
 - Accessibilità/testi (font scalati), stringhe `values` + `values-it`.
+- Allineamento al centro (§2.1) verificato schermata per schermata: titoli, header, Player e stati
+  vuoti centrati; righe di lista e campi di testo a sinistra.
+- Download: avviso sopra i 200 MB su rete a consumo, opzione "Solo Wi-Fi", pausa sotto il 15% di
+  batteria non in carica, contatore di spazio riconciliato con le fonti di §13.8.
 - Procedura di sideload in `docs/BUILD.md` (§2.1.2, §3) e `docs/WEAR.md`.
 - `plans/README.md` aggiornato (stato DONE), `AGENTS.MD` §1/§2/§5.1/§9/§11 consolidati.
 
-### Fase 5 — Companion (prevista, Q1=c)
+### Fase 5 — Companion (implementata, Q1=c)
+
+**Implementata (2026-12-01), non provata su dispositivi.** Bridge in `:core`, modulo `:companion`,
+listener e conferme sul watch, voci nei menu del telefono; dettagli e scostamenti in
+[`014-wear-companion.md`](014-wear-companion.md) §16.
 
 Piano dettagliato: [`014-wear-companion.md`](014-wear-companion.md).
 
@@ -449,6 +529,22 @@ Checklist manuale (watch reale, `adb` in modalità wireless):
   chiavi `SharedPreferences` del watch, companion mostrato come opzionale se GMS o telefono mancano.
 - Coda non più in sola lettura (§8.4.1): modalità Modifica con ↑/↓/✕, undo 5 s, "Svuota" sui successivi,
   riordino disabilitato con shuffle attivo, download indipendenti dalle rimozioni.
+
+**2026-11-30 — Fase 0 implementata.**
+- `settings.gradle`: inclusi `:core` e `:wear`; `:core` contiene `subsonic/` con package invariati (108
+  file spostati con `git mv`), `:app` lo include con `implementation project(':core')`.
+- Accoppiamenti ad `App` recisi: nuovo `SubsonicEnvironment` (cache dir, debuggable, application
+  context) inizializzato in `App.onCreate`; `RetrofitClient` non importa più `App`, `CacheUtil` legge
+  il context da lì (senza context assume rete disponibile, non forza la cache).
+- Kotlin portato a **2.2.0** nel build root con plugin Compose 2.2.0 e KSP 2.2.0-2.0.2. Room 2.6.1 e
+  Glide 4.16 leggono metadati fino a 2.0.0: `:app` e `:core` compilano con `-Xmetadata-version=2.0.0`.
+- `:wear`: application + Compose Wear Material3 **1.6.2** (la 1.7.2 richiede AGP 9.1/compileSdk 37),
+  `minSdk 34`, `targetSdk 35`, `jvmTarget 11`, `abiFilters` 32/64-bit, Room+KSP pronti, manifest con
+  feature watch/standalone e permessi, tema e icona adattiva propri, `MainActivity` di prova.
+- Verifiche: `:core:compileDebugKotlin` + `:app:compileTempoDebugJavaWithJavac` verdi;
+  `:wear:assembleDebug` verde (APK 26 MB, ABI 32/64-bit dopo il fix del sideload); `notquitemy`/`play` in corso di verifica.
+- Build su RPi: daemon ucciso per OOM durante il dexing; superato con `--no-daemon`,
+  `-Xmx1400m`, Kotlin in-process. Documentato in `docs/BUILD.md` §2.1.2.
 - Creato [`014-wear-companion.md`](014-wear-companion.md): Data Layer per intenzioni (credenziali via
   `MessageClient`, impostazioni e richieste download via `DataItem` con ack), `:companion` solo nei
   flavor con GMS, bridge in `main`; companion opzionale, app standalone senza GMS (piano 014 §1).
@@ -458,3 +554,121 @@ un campo per schermata per la tastiera Wear, normalizzazione/validazione URL, ve
 timeout 8/10 s e salvataggio solo a esito positivo, tabella errori (401/403/404/TLS/offline),
 persistenza allineata a `SubsonicPreferences` (`p/t/s` riletti dalla request, `enc:hex` per i server
 `low_security`), offline come stato di prima classe e logout con scelta sui download.
+
+**2026-11-30 — Fase 1 implementata (dati, schermate, player minimo).**
+- Data layer in `:wear`: `SessionStore` (SharedPreferences con token+salt, `enc:` per la bassa
+  sicurezza, `allowBackup=false`), normalizzazione URL (`ServerUrl`), `WearSubsonic` (client di
+  sessione + URL `stream`/`getCoverArt` con credenziali mai loggate) e `MusicRepository` (callback
+  Retrofit → coroutine, cache in memoria, errori tipizzati, ping di verifica con timeout 8/10 s).
+- ViewModel uno per schermata con `WearViewModelFactory` manuale: Setup, Home, Artists, Albums,
+  ArtistDetail, AlbumDetail, Folders, Playlists, PlaylistDetail, Favorites, Search, Settings, Player.
+- Schermate Compose: wizard di setup a 4 passi con precompilazione da intent (`--es server/--es user`),
+  Home, menu Library, Artisti → album, Album con ordinamento e "Carica altri", dettaglio album con
+  coda, Cartelle ricorsive, Playlist, Preferiti, Ricerca con debounce 400 ms e voce, Impostazioni
+  (verifica connessione, versione API, logout), Player minimo.
+- Riproduzione: `WearPlaybackService : MediaSessionService` + `ExoPlayer` e `PlaybackController`
+  (`MediaController` connesso in `onStart`, rilasciato in `onStop`); coda = album/playlist dal brano
+  toccato, controlli play/pause/next/prev. Notifica media di sistema; seek e ongoing activity
+  restano alla Fase 2.
+- Dipendenze aggiunte al solo `:wear`: Wear compose-navigation 1.6.2 + navigation-compose 2.8.5,
+  lifecycle 2.8.7, Coil 2.7.0, Media3 1.5.1.
+- Scostamenti dal design, da recuperare in Fase 4: `BasicTextField` perché Wear Material3 1.6.2 non
+  espone `TextField`; `LazyColumn` standard invece di `TransformingLazyColumn`/`ScreenScaffold`;
+  ricerche recenti in SharedPreferences invece di Room; sezioni Audio/Download/Spazio/Companion
+  delle impostazioni non ancora presenti.
+- Verifiche: `:wear:compileDebugKotlin` e `:wear:assembleDebug` verdi (APK 38 MB, ABI 32/64-bit);
+  nessuna prova su watch in questa sessione (setup, browse, audio e batteria restano da validare).
+
+**2026-11-30 — Fase 2 implementata (player e sessione).**
+- `WearPlaybackService` riscritto: `sessionActivity` verso il Player (extra `open-player` gestito in
+  `onNewIntent`), callback `onPlaybackResumption` con coda e posizione da Room, flush su
+  transizione/pausa/stop, `stopSelf` dopo 5 minuti di pausa, wake mode per sorgente
+  (`NETWORK` per i remoti, `LOCAL` per i locali), buffer ridotti (30/60 s, 1,5/3 s).
+- `PlaybackStateStore` + Room (`queue_item`, `playback_state`, `recent_play`): snapshot del player
+  sul thread main e scrittura su IO con debounce 2 s; la coda si ripristina **in pausa** al primo
+  collegamento del `MediaController`.
+- `ListeningEvents`: "ascoltati di recente" locali (Home, 5 voci) e scrobble `submission=false`
+  all'avvio + `submission=true` a metà brano o 4 minuti, una volta per brano, solo online.
+- `QueueItemResolver`: `QueueTrack` unico per DTO/Room, `MediaItem` con artwork `content://` e
+  `extras` (cover id, durata, `remote`); nessun URL con `u`/`t`/`s` nei metadati né in coda.
+- `WearArtworkProvider` (read-only, cache su disco 300 px) per la copertina di notifica e ongoing
+  activity; `MediaButtonReceiver` dichiarato per la ripresa dopo `force-stop`/riavvio.
+- Player Compose: artwork, titolo/artista, barra di progresso a tap, pulsanti ±10 s, prev/play/next,
+  shuffle e repeat con stato, card di errore mappata (`rete`, `formato`, `file`, `danneggiato`).
+- Toolchain: KSP in modalità 1 (`ksp.useKSP2=false` in `gradle.properties`) perché Room 2.6.1 non
+  supporta KSP2, più `androidx.room:room-ktx` nel solo `:wear` per i DAO `suspend`.
+- Verifiche: `:wear:compileDebugKotlin` e `:wear:assembleDebug` verdi. Nessuna prova su watch in
+  questa sessione: notifica, artwork, ripresa, tasti BT e scrobble restano da validare sul device.
+
+**2026-12-01 — Feedback immediato del download album.**
+- Segnalato dall'utente: il download partiva ma non c'era conferma. `AlbumDetailViewModel` ora espone
+  `pendingDownloads` (album accodati nella sessione) e `downloadNotice`: il pulsante dell'album passa
+  subito a "In coda", poi a percentuale/in pausa, e mostra l'errore con "Scarica comunque" o
+  "Download non riuscito, tocca per riprovare". Prima il pulsante restava "Scarica album" fino al
+  completamento e un blocco (rete, batteria, spazio, Solo Wi-Fi) era invisibile.
+- `DownloadRepository`: log dei blocchi (`Download blocked: …`) e dei download falliti con
+  `finalException`; `DownloadError.messageRes()` reso `internal` per riuso in `BrowseScreens`.
+
+**2026-12-01 — Fase 5 implementata (companion opzionale).**
+- `:companion` + bridge in `:core`; `tempo`/`play` registrano `WearCompanionClient` da `Flavors`,
+  `notquitemy` resta senza GMS nel classpath.
+- Credenziali (messaggio, con conferma se il watch ha un altro account), impostazioni di download e
+  richieste album (data item) con stato in `/tempo/status` e notifiche azionabili sul watch.
+- Doc: piano 014 (stato, §16 scostamenti, diario), questo piano, `plans/README.md`, `docs/WEAR.md`,
+  `docs/ARCHITECTURE.md`, `AGENTS.MD`, `docs/BUILD.md`.
+
+**2026-12-01 — Fase 4 implementata (rifiniture, rete/batteria, sideload, docs).**
+- `DeviceConditions` + controlli in `DownloadRepository`: niente download senza rete, con "Solo
+  Wi-Fi" su rete a consumo, con batteria < 15% e non in carica; avviso sopra i 200 MB su rete a
+  consumo con "Scarica comunque"; pausa dei download in coda all'avvio a batteria bassa.
+- `WearPreferences.wifiOnly` e switch in Impostazioni; riepilogo spazio con import e cache di
+  streaming (`cacheBytes` dal `SimpleCache`).
+- Accessibilità: `contentDescription` sui controlli del Player (emoji) e sui cestini ✕; testi già in
+  `sp` e a una riga con ellissi, allineamento verificato (§2.1).
+- Documentazione consolidata: `AGENTS.MD` (§1, §2, §5.1, §9, §11), `docs/ARCHITECTURE.md`,
+  `docs/BUILD.md` §2.1.2, `docs/WEAR.md`, questo piano e `plans/README.md`.
+- Verifiche: `:wear:compileDebugKotlin` e `:wear:assembleDebug` verdi. Misure batteria e prove su
+  watch restano da eseguire sul dispositivo.
+
+**2026-12-01 — Fase 3b implementata (import file locali).**
+- `LocalImporter`: cartella di ingresso `getExternalFilesDir("import")` per `adb push`, staging per i
+  file SAF, `localId = "local:" + SHA-256(primi 64 KiB + size)`, tag da `MediaMetadataRetriever`,
+  copia atomica in `filesDir/local`, artwork 512 px in `filesDir/local-artwork`, sweep con quarantena.
+- Room **v2** con migrazione manuale (`local_file` + due colonne sulla coda): i dati utente restano,
+  niente `fallbackToDestructiveMigration`.
+- Riproduzione: `QueueTrack.localPath`/`localArtworkPath` e `QueueItemEntity` aggiornato, così la coda
+  di file locali sopravvive al riavvio e suona senza rete (`file://`).
+- UI: sezione Importati nella schermata Download con progresso, riepilogo e rimozione; SAF multi-file
+  senza `DocumentFile`.
+- Verifiche: `:wear:compileDebugKotlin` verde. Nessuna prova su watch: import via `adb push`, SAF,
+  re-scan idempotente e riproduzione offline restano da validare sul dispositivo.
+
+**2026-12-01 — Fase 3 implementata (download e offline).**
+- Layer `download/`: `WearDownloadUtil` (cache download senza eviction + cache streaming LRU 256 MB,
+  chiave di cache = `id` del brano, `DownloadManager` con un solo download parallelo),
+  `DownloadRepository` (indice Media3 come fonte di verità, `StateFlow` per la UI, stima e controllo
+  spazio, sfratto LRU oltre il tetto con protezione di coda e pin), `WearDownloadService`
+  (`dataSync`, notifica `DownloadNotificationHelper`, nessuno scheduler), `DownloadMeta` in
+  `DownloadRequest.data` (album, titolo, artista, copertina, durata, indice).
+- Player: `setMediaSourceFactory` con la catena download → streaming → rete, `markPlayed` e
+  `evictIfNeeded` al cambio brano; un album scaricato si riproduce in modalità aereo.
+- UI: schermata Download (spazio usato/libero, in corso con percentuale, scaricati con dimensione e
+  riproduzione offline, rimozione con conferma, rimozione totale), chip Scarica/Rimuovi/Mantieni e
+  badge ⤓ nel dettaglio album, spazio usato e tetto 2/4/6/8 GB in Impostazioni, voce Download nel
+  menu Library. Titoli di schermata centrati secondo §2.1.
+- Metadati in `DownloadRequest.data` invece di una nuova entità Room: nessuna migrazione.
+- Verifiche: `:wear:compileDebugKotlin` e `:wear:assembleDebug` verdi. Nessuna prova su watch: in
+  modalità aereo, sfratti e notifica di avanzamento restano da validare sul dispositivo.
+
+**2026-12-01 — Indicazione di design: allineamento al centro.**
+- Aggiunto §2.1: sul quadrante tondo i testi vanno centrati dove è possibile e sensato (Player,
+  titoli, header di dettaglio, stati vuoti ed errori, setup); restano a sinistra le righe di lista e
+  i campi di testo. La verifica schermata per schermata è in Fase 4.
+- Allineata [`../docs/WEAR-SCREENS.md`](../docs/WEAR-SCREENS.md) §2: nuova riga *Allineamento testo*
+  nella tabella delle regole e divieto ristretto ai soli testi centrati lunghi su più righe.
+
+**2026-11-30 — ABI 32-bit (fix sideload).** Il primo `pm install` su watch reale è fallito con
+`INSTALL_FAILED_NO_MATCHING_ABIS` (res=-113): il dispositivo ha userspace 32-bit. `:wear` ora
+pacchetta `armeabi-v7a` + `arm64-v8a`; l'unica libreria nativa del modulo è
+`libandroidx.graphics.path.so`, presente per entrambe le ABI. Resta `minSdk 34`. L'AAR FFmpeg di
+`:app` è solo arm64 e quindi non utilizzabile sui watch 32-bit.

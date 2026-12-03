@@ -1,10 +1,16 @@
-# Wear OS — design delle schermate Compose (pianificato)
+# Wear OS — design delle schermate Compose
 
-> **Stato: PROPOSTO, non implementato.** Documento di design per il modulo `:wear`; non esiste ancora
-> codice Compose nel repository. Architettura e vincoli: [`WEAR.md`](WEAR.md); piano esecutivo:
+> **Stato: Fasi 1, 2 e 3 implementate (2026-12-01), design parzialmente applicato.** Setup (§12), Home
+> (§5, con "ascoltati di recente"), Library con Artisti/Album/Cartelle/Playlist/Preferiti (§6–7),
+> Ricerca (§14), Impostazioni (§15, solo Account/Info) e Player (§8) esistono in `:wear`. Scostamenti
+> rispetto al design, da recuperare in Fase 4: `LazyColumn` standard invece di
+> `TransformingLazyColumn`/`ScreenScaffold`, `BasicTextField` con decorazione propria (Wear Material3
+> 1.6.2 non espone `TextField`), nessuna chip orizzontale (l'ordinamento album è un unico pulsante
+> ciclico), impostazioni audio/spazio non ancora presenti, logout senza l'opzione "elimina anche i
+> download". Nel Player: niente
+> anello circolare attorno all'artwork (barra a tap + pulsanti ±10 s); le azioni secondarie sono tre
+> icone (casuale, ripetizione, coda con il numero di brani centrato sotto). Architettura e vincoli: [`WEAR.md`](WEAR.md); piano esecutivo:
 > [`../plans/010-wear-os-module.md`](../plans/010-wear-os-module.md).
-> Le firme API citate vanno confermate in Fase 0 contro la versione di `androidx.wear.compose`
-> fissata nel build: Wear Material3 è cambiata più volte (v. §3).
 
 ## 1. Perimetro
 
@@ -19,7 +25,8 @@ Quattro schermate e una shell comune:
 
 Fuori da questo documento: login/settings (§12), ricerca, liste di album/artisti (§6), import file
 locali (piano [`../plans/012-wear-local-import.md`](../plans/012-wear-local-import.md)), download UI
-(Fase 3).
+(Fase 3) e il **tile del quadrante** ([`WEAR.md`](WEAR.md) §10, piano
+[`../plans/016-wear-tile.md`](../plans/016-wear-tile.md)).
 
 ## 2. Regole dello schermo tondo
 
@@ -39,10 +46,11 @@ larghezza (emulatori Wear e watch piccoli), il breakpoint tra piccolo e grande �
 | Righe di testo | titolo 1 riga, sottotitolo 1 riga, ellissi | niente paragrafi né titoli a capo su 192 dp |
 | Colore | schema Material3 + dynamic color del quadrante | coerenza col sistema, nessun colore hardcoded |
 | Un'azione primaria | al massimo un `EdgeButton` per schermata | sulla ghiera ogni elemento in più toglie spazio a un tap |
+| Allineamento testo | **centro** per titoli, header, Player, stati vuoti/errore e setup; **sinistra** per righe di lista e campi di testo | il centro è la zona più larga del cerchio; nelle righe con artwork/numero/icona a sinistra il centro spezzerebbe la colonna |
 
 **Mai su schermo tondo**: bottom navigation, tab bar, griglie a 2 colonne, liste orizzontali di
 contenuti (le chip orizzontali sono ammesse solo per azioni secondarie), testo centrato su più righe
-lunghi. La navigazione è verticale + swipe-to-dismiss; il rotore scorre la lista.
+e lungo (i titoli brevi sono invece centrati: v. riga *Allineamento testo*). La navigazione è verticale + swipe-to-dismiss; il rotore scorre la lista.
 
 ## 3. Shell e API Compose
 
@@ -139,7 +147,7 @@ hanno bisogno di un design separato.
 
 ### 6.1 Menu
 
-Menu, non contenuto: 8 righe da 52 dp, icona 24 dp, label 14 sp, chevron opzionale.
+Menu, non contenuto: 6 righe da 52 dp, icona 24 dp, label 14 sp, chevron opzionale.
 
 ```
         ╭───────────────────╮
@@ -150,13 +158,14 @@ Menu, non contenuto: 8 righe da 52 dp, icona 24 dp, label 14 sp, chevron opziona
         │ ☰ Playlist     ›  │
         │ ★ Preferiti    ›  │
         │ ⤓ Download     ›  │  → schermata Locale (§13)
-        │ ⌕ Cerca        ›  │
-        │ ⚙ Impostazioni ›  │  → §15
         ╰───────────────────╯
 ```
 
-- `TransformingLazyColumn` con `contentPadding` dal `ScreenScaffold`; 8 item non stanno tutti a 192 dp
-  (8×52 = 416 dp), quindi la lista scorre: è normale e il `ScrollIndicator` segnala la posizione.
+- **Cerca e Impostazioni non sono qui**: vivono solo a livello Home (le stesse voci nella Library
+  sarebbero una seconda copia degli stessi accessi). La ricerca resta raggiungibile dalla Home e
+  dalla scorciatoia del tile.
+- `TransformingLazyColumn` con `contentPadding` dal `ScreenScaffold`; 6 item non stanno tutti a 192 dp
+  (6×52 = 312 dp), quindi la lista scorre: è normale e il `ScrollIndicator` segnala la posizione.
 - Ogni riga è cliccabile per intero (48 dp di altezza minima garantita dalla `Card`), con
   `contentDescription` che include il nome del ramo.
 - Le voci che richiedono rete restano visibili ma mostrano "Offline" quando non c'è connessione;
@@ -392,6 +401,19 @@ Non c'è spazio per cinque controlli in una riga. La `EdgeButton` è play/pause 
 `IconButton` da 48 dp affiancati (prev/next) nella stessa area inferiore: 48 + 8 + 56 + 8 + 48 = 168 dp,
 ci sta anche a 192. Se la versione di Wear M3 non permette tre elementi nello slot `edgeButton`,
 prev/next diventano chip nella lista e la EdgeButton resta play/pause.
+
+> **Implementato (2026-12-01):** niente `EdgeButton`; riga unica a piena larghezza con
+> prev/play-pausa/next (`TextButton` da 52 dp, quindi non si può restringere la riga senza
+> sovrapporre), riga ±10 s e riga con le tre icone azione. I glifi prev/next sono spostati di 8 dp
+> verso il centro perché sul bordo curvo del quadrante la barra verticale veniva tagliata. Casuale e
+> ripetizione sono `IconToggleButton` (attivo = contenitore primario, spento = tonale: lo stato si
+> legge a colpo d'occhio), la coda è un `TextButton` con il numero di brani centrato sotto l'icona.
+> La copertina ha i **due comandi volume** (basso a sinistra, alto a destra): la dimensione
+> dell'artwork è calcolata sulla larghezza disponibile meno i due pulsanti (e scalata all'85%),
+> così la riga non sborda né a 192 né a 227 dp. Il **tile non ha volume**: una riga in più non ci
+> sta (vedi §10). Artista e album sono su una sola riga (`artista - album`) con marquee che si ferma
+> **3 secondi** a ogni estremo; i tre controlli (54 dp) stanno **sopra** la barra, che è al 70% della
+> larghezza e centrata per non finire nella parte curva del quadrante.
 
 ### 8.2 Seek
 
@@ -905,13 +927,20 @@ un errore rosso: è uno stato, quindi colore neutro e testo esplicito.
 ### 12.9 Logout e cambio server
 
 - In Impostazioni → **Account**: server, utente, spazio download usato.
-- **Esci**: dialog con conferma; checkbox **"Elimina anche i download (X GB)"** spenta di default.
+- **Disconnetti**: dialog con conferma; checkbox **"Elimina anche i download (X GB)"** spenta di
+  default.
   Se resta spenta, i download diventano orfani (badge "Account rimosso") e non riproducibili finché
   non si riconfigura lo stesso server.
 - Al logout: cancellazione di token/salt/password, svuotamento della cache HTTP, `startDestination =
   setup`, back stack ripulito, `MediaController` rilasciato e coda fermata.
 - Cambio di URL con lo stesso utente: avviso che i download sono legati al vecchio server (la chiave
   include il `serverId`); la pulizia resta manuale.
+
+> **Implementato (2026-12-01):** il logout è il bottone **"Disconnetti"** in fondo alle
+> Impostazioni; al tocco compare una card con il nome del server e due azioni, **Conferma** e
+> **Annulla** (niente casella "elimina anche i download"). Confermando si cancellano credenziali,
+> cache libreria/artwork, snapshot del player e si riconfigura il tile; **download e file importati
+> restano sul watch**. L'app torna al wizard di setup.
 
 ### 12.10 Schizzo Compose (non compilato)
 
@@ -980,6 +1009,22 @@ private fun UrlField(state: SetupUiState, actions: SetupActions) {
   appena si scrive.
 
 ## 13. Download, Locale e gestione dello spazio
+
+> **Implementato in Fase 3 (2026-12-01) in forma ridotta**: una sola schermata **Download**
+> (riepilogo spazio, in corso con percentuale, scaricati con dimensione e rimozione con conferma,
+> rimozione totale con conferma). Il tap su un album scaricato lo **riproduce offline** da lì, perché
+> il dettaglio album richiede rete. Non esistono ancora la schermata **Gestisci** (§13.5) con
+> ordinamenti e pin multipli, gli avvisi su rete a consumo, la pausa sotto il 15% di batteria né il
+> log degli sfratti: restano in Fase 4. Dalla **Fase 3b** la stessa schermata ha anche la sezione
+> **Importati · N** (album raggruppati, tap = riproduzione `file://`, rimozione con conferma,
+> rimozione totale con conferma) e i pulsanti "Scansiona cartella adb" / "Scegli file": la Locale
+> unisce quindi download e import, ma senza badge di sorgente per riga. **"Scegli file" compare solo
+> se il watch ha davvero una DocumentsUI** (`com.android.documentsui` o
+> `com.google.android.documentsui`) **con un'attività per `ACTION_OPEN_DOCUMENT`**, esclusi i
+> resolver di sistema (`android`, `com.android.intentresolver`): `resolveActivity` da solo rispondeva
+> con il resolver, quindi il tap finiva su "nessuna applicazione è in grado di gestire questa
+> azione". Senza queste condizioni il bottone non viene disegnato; l'import via adb resta
+> disponibile. Il resto del capitolo è il design di riferimento, non lo stato attuale.
 
 ### 13.1 Ruolo
 
@@ -1150,8 +1195,8 @@ Entrambe riusano i componenti di §9: nessun nuovo tipo di riga, solo due compos
 
 ### 14.1 Ricerca — ingresso e struttura
 
-Ingressi: voce **Cerca** nel menu Library e chip **Cerca** in Home. La schermata è una sola, con il
-campo in alto e i risultati sotto.
+Ingressi: voce **Cerca** in Home e scorciatoia **Cerca** del tile (il menu Library non la ripete).
+La schermata è una sola, con il campo in alto e i risultati sotto.
 
 ```
         ╭───────────────────╮
@@ -1175,14 +1220,14 @@ campo in alto e i risultati sotto.
 
 - **Campo**: `TextField` a tutta larghezza (48 dp), `KeyboardType.Text`, `ImeAction.Search`,
   correzione automatica disattivata; placeholder "Artisti, album, brani". Tap → tastiera Wear a
-  schermo intero; Invio → chiude la tastiera e cerca.
-- **Voce**: chip microfono accanto al campo che lancia `RecognizerIntent.ACTION_RECOGNIZE_SPEECH`
+  schermo intero; Invio (la lente della tastiera) → nasconde la tastiera, toglie il focus e cerca.
+- **Voce**: bottone centrato sotto il campo che lancia `RecognizerIntent.ACTION_RECOGNIZE_SPEECH`
   tramite `ActivityResultContracts.StartActivityForResult`. Si usa l'activity di sistema, non
   `SpeechRecognizer` diretto, così non serve `RECORD_AUDIO` nell'app; il risultato riempie il campo e
   avvia la ricerca.
 - **Recenti**: massimo 5 chip con le ultime query (Room `RecentSearchEntity`: query, `lastUsedAt`,
-  tetto 10 righe), tap per rieseguire, chip "Cancella" per svuotare. Non si sincronizzano col
-  telefono.
+  tetto 10 righe), tap per rieseguire; i bottoni delle recenti sono centrati, e "Cancella recenti"
+  (anch'esso centrato) è staccato dalla lista da una linea sottile. Non si sincronizzano col telefono.
 - **Debounce 400 ms** e minimo 2 caratteri: ogni nuova query invalida la precedente (token di
   richiesta), così una risposta lenta non sovrascrive una ricerca più recente.
 
@@ -1315,7 +1360,7 @@ fun SearchScreen(state: SearchUiState, actions: SearchActions) {
 ### 15.1 Ingresso e struttura
 
 Una schermata a gruppi, senza tab e senza pulsante "Salva": ogni modifica è immediata e persistita.
-Ingressi: ultima riga del menu Library, e alla fine del wizard di setup (§12).
+Ingressi: voce **Impostazioni** in Home (non più nel menu Library) e fine del wizard di setup (§12).
 
 ```
         ╭───────────────────╮
@@ -1351,7 +1396,7 @@ Ingressi: ultima riga del menu Library, e alla fine del wizard di setup (§12).
 | Server | host (mai URL con parametri) + stato online/offline | tap → dettaglio con "Verifica connessione" (ping, timeout 8/10 s) |
 | Utente | username | tap → wizard in sola modifica utente/password |
 | Cambia server | — | conferma: i download restano legati al vecchio `serverId` (v. §12.9) |
-| Esci | — | dialogo con checkbox "Elimina anche i download (X GB)" spenta |
+| Disconnetti | — | dialogo con checkbox "Elimina anche i download (X GB)" spenta |
 
 - Token e salt non si mostrano mai, nemmeno mascherati.
 - "Verifica connessione" mostra esito e versione API; in caso di errore usa i messaggi di §12.5, senza

@@ -254,4 +254,16 @@
         <item>3</item>
         <item>4</item>
     </string-array>
+    <string-array name="wear_download_limit_titles">
+        <item>2 GB</item>
+        <item>4 GB</item>
+        <item>6 GB</item>
+        <item>8 GB</item>
+    </string-array>
+    <string-array name="wear_download_limit_values">
+        <item>2</item>
+        <item>4</item>
+        <item>6</item>
+        <item>8</item>
+    </string-array>
 </resources>

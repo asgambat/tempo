@@ -1,0 +1,251 @@
+<resources>
+    <string name="app_name">Tempo</string>
+
+    <!-- Setup -->
+    <string name="setup_step">Step %1$d of 4</string>
+    <string name="setup_server_title">Server</string>
+    <string name="setup_server_hint">https://music.example.com</string>
+    <string name="setup_server_helper">The Subsonic server address</string>
+    <string name="setup_server_preview">Will use: %1$s</string>
+    <string name="setup_user_title">User</string>
+    <string name="setup_user_hint">username</string>
+    <string name="setup_user_helper">The name you log in with</string>
+    <string name="setup_password_title">Password</string>
+    <string name="setup_password_hint">password</string>
+    <string name="setup_low_security">Low security</string>
+    <string name="setup_low_security_helper">Only for old servers without token authentication</string>
+    <string name="setup_next">Next</string>
+    <string name="setup_connect">Connect</string>
+    <string name="setup_back">Back</string>
+    <string name="setup_verify_title">Connecting</string>
+    <string name="setup_connecting">Connecting…</string>
+    <string name="setup_success">Connected</string>
+    <string name="setup_open_subsonic">OpenSubsonic</string>
+    <string name="setup_edit">Edit</string>
+    <string name="setup_finish">Done</string>
+    <string name="setup_insecure_title">Unencrypted connection</string>
+    <string name="setup_insecure_message">The password travels over the network in clear text.</string>
+    <string name="setup_insecure_confirm">Continue anyway</string>
+
+    <!-- Errors -->
+    <string name="error_empty_server">Server address required</string>
+    <string name="error_empty_user">Username required</string>
+    <string name="error_empty_password">Password required</string>
+    <string name="error_invalid_url">Invalid address</string>
+    <string name="error_unsupported_scheme">Only http and https are supported</string>
+    <string name="error_query_fragment">Remove query string and fragment from the address</string>
+    <string name="error_auth">Wrong username or password</string>
+    <string name="error_forbidden">User not authorized</string>
+    <string name="error_not_found">Address not found: check the path</string>
+    <string name="error_network">Server unreachable</string>
+    <string name="error_tls">Invalid certificate</string>
+    <string name="error_server">Server error</string>
+    <string name="error_unknown">Something went wrong</string>
+
+    <!-- Home -->
+    <string name="home_greeting_morning">Good morning</string>
+    <string name="home_greeting_afternoon">Good afternoon</string>
+    <string name="home_greeting_evening">Good evening</string>
+    <string name="home_resume">Resume</string>
+    <string name="home_recent">Recently added</string>
+    <string name="home_recent_plays">Recently played</string>
+    <string name="home_library">Library</string>
+    <string name="home_search">Search</string>
+    <string name="home_settings">Settings</string>
+    <string name="home_setup">Set up the server</string>
+
+    <!-- Library -->
+    <string name="library_title">Library</string>
+    <string name="library_artists">Artists</string>
+    <string name="library_albums">Albums</string>
+    <string name="library_folders">Folders</string>
+    <string name="library_playlists">Playlists</string>
+    <string name="library_favorites">Favorites</string>
+    <string name="library_downloads">Downloads</string>
+
+    <!-- Lists -->
+    <string name="artists_title">Artists</string>
+    <string name="albums_title">Albums</string>
+    <string name="albums_recent">Recent</string>
+    <string name="albums_alphabetical">A-Z</string>
+    <string name="albums_random">Random</string>
+    <string name="albums_sort">Sort: %1$s</string>
+    <string name="albums_load_more">Load more</string>
+    <string name="album_play">Play</string>
+    <string name="album_track_count">%1$d tracks</string>
+    <string name="folders_title">Folders</string>
+    <string name="folder_up">Up</string>
+    <string name="favorites_title">Favorites</string>
+    <string name="favorites_songs">Songs</string>
+    <string name="favorites_albums">Albums</string>
+    <string name="favorites_artists">Artists</string>
+    <string name="playlists_title">Playlists</string>
+    <string name="playlists_count">%1$d tracks</string>
+
+    <!-- Search -->
+    <string name="search_title">Search</string>
+    <string name="search_hint">Artists, albums, songs</string>
+    <string name="search_recent">Recent</string>
+    <string name="search_voice">Voice</string>
+    <string name="search_clear">Clear</string>
+    <string name="search_clear_recent">Clear recent</string>
+    <string name="search_no_results">No results for “%1$s”</string>
+    <string name="search_prompt">Search artists, albums and songs</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_account">Account</string>
+    <string name="settings_server">Server</string>
+    <string name="settings_user">User</string>
+    <string name="settings_check">Check connection</string>
+    <string name="settings_checking">Checking…</string>
+    <string name="settings_online">online</string>
+    <string name="settings_offline">offline</string>
+    <string name="settings_logout">Disconnect</string>
+    <string name="settings_logout_confirm">Disconnect from %1$s?</string>
+    <string name="settings_info">Info</string>
+    <string name="settings_version">App version</string>
+    <string name="settings_api">Server API</string>
+    <string name="settings_license">License GPLv3</string>
+
+    <!-- Player -->
+    <string name="player_title">Now playing</string>
+    <string name="player_none">Nothing is playing</string>
+    <string name="player_previous">Previous</string>
+    <string name="player_play">Play</string>
+    <string name="player_pause">Pause</string>
+    <string name="player_next">Next</string>
+
+    <string name="player_seek_back">-10 s</string>
+    <string name="player_seek_forward">+10 s</string>
+    <string name="player_shuffle">Shuffle</string>
+    <string name="player_repeat_off">Repeat off</string>
+    <string name="player_repeat_all">Repeat all</string>
+    <string name="player_repeat_one">Repeat one</string>
+    <string name="player_audio_headphones">Bluetooth headphones</string>
+    <string name="player_queue_open">Queue (%1$d)</string>
+    <string name="player_volume_down">Volume down</string>
+    <string name="player_volume_up">Volume up</string>
+    <string name="queue_title">Queue</string>
+    <string name="queue_empty">The queue is empty</string>
+    <string name="queue_move_up">Move up</string>
+    <string name="queue_move_down">Move down</string>
+    <string name="queue_remove">Remove from queue</string>
+    <string name="offline_title">Available offline</string>
+    <string name="offline_server_unreachable">Server unreachable: showing offline content</string>
+    <string name="offline_track_count">%1$d tracks · offline</string>
+    <string name="offline_local_track_count">%1$d imported tracks</string>
+    <string name="offline_library_hint">Server unreachable: downloads and imported files still play</string>
+    <string name="player_error_network">Server unreachable</string>
+    <string name="player_error_unsupported">Format not supported</string>
+    <string name="player_error_missing_file">File no longer available</string>
+    <string name="player_error_corrupted">Damaged file</string>
+    <string name="player_error_unknown">Playback interrupted</string>
+
+    <!-- Downloads -->
+    <string name="download_title">Downloads</string>
+    <string name="download_summary">%1$s of %2$s used</string>
+    <string name="download_free">%1$s free</string>
+    <string name="download_active">In progress</string>
+    <string name="download_completed">Downloaded</string>
+    <string name="download_none">No downloads</string>
+    <string name="download_none_hint">Download an album from the library</string>
+    <string name="download_percent">%1$d%%</string>
+    <string name="download_state_paused">Paused</string>
+    <string name="download_state_failed">Error</string>
+    <string name="download_pause">Pause downloads</string>
+    <string name="download_resume">Resume downloads</string>
+    <string name="download_album_size">%1$d tracks · %2$s</string>
+    <string name="download_album_action">Download album</string>
+    <string name="download_album_remove">Remove download</string>
+    <string name="download_album_queued">Queued for download</string>
+    <string name="download_album_progress">Downloading… %1$d%%</string>
+    <string name="download_album_paused">Paused · %1$d%%</string>
+    <string name="download_album_retry">Download failed, tap to retry</string>
+    <string name="download_keep">Keep</string>
+    <string name="download_unpin">Stop keeping</string>
+    <string name="download_remove">Remove</string>
+    <string name="download_remove_confirm">Remove this album from the watch?</string>
+    <string name="download_remove_all">Remove all downloads</string>
+    <string name="download_remove_all_confirm">Remove all downloads from the watch?</string>
+    <string name="download_error_no_space">Not enough space</string>
+    <string name="download_error_no_session">Configure the server first</string>
+    <string name="download_error_no_tracks">Nothing to download</string>
+    <string name="download_error_io">Could not start the download</string>
+    <string name="download_error_no_network">No network connection</string>
+    <string name="download_error_wifi_only">Wi-Fi only is on</string>
+    <string name="download_error_low_battery">Battery too low: charge the watch</string>
+    <string name="download_error_mobile">Large download on mobile data</string>
+    <string name="download_confirm_mobile">Download anyway</string>
+    <string name="download_storage_breakdown">Imported %1$s · cache %2$s</string>
+    <string name="download_channel_name">Downloads</string>
+
+    <!-- Local import -->
+    <string name="local_imported">Imported · %1$d</string>
+    <string name="local_import_scan">Scan adb folder</string>
+    <string name="local_import_pick">Pick files</string>
+    <string name="local_importing">Importing %1$d/%2$d</string>
+    <string name="local_import_summary">Imported %1$d · already present %2$d · rejected %3$d</string>
+    <string name="local_import_remove_confirm">Remove this album from the watch?</string>
+    <string name="local_import_remove_all">Remove all imported files</string>
+    <string name="local_import_remove_all_confirm">Remove all imported files? The originals are not touched.</string>
+    <string name="local_import_unknown_artist">Unknown artist</string>
+    <string name="local_import_unknown_album">Unknown album</string>
+    <string name="local_import_error_extension">No supported audio file in the import folder</string>
+    <string name="local_import_error_empty">The import folder is empty</string>
+    <string name="local_import_error_too_large">File too large</string>
+    <string name="local_import_error_unreadable">File not readable</string>
+    <string name="local_import_error_no_duration">Missing or invalid duration</string>
+    <string name="settings_downloads">Downloads</string>
+    <string name="settings_space">Space used</string>
+    <string name="settings_limit">Limit: %1$d GB</string>
+    <string name="settings_wifi_only">Wi-Fi only</string>
+
+    <!-- Common -->
+    <string name="common_retry">Retry</string>
+    <string name="common_cancel">Cancel</string>
+    <string name="common_confirm">Confirm</string>
+    <string name="common_offline">Offline</string>
+    <string name="common_empty">Nothing here yet</string>
+    <string name="common_loading">Loading…</string>
+    <string name="companion_section">From phone</string>
+    <string name="companion_status_label">Companion</string>
+    <string name="companion_none">No companion data</string>
+    <string name="companion_forget">Forget companion data</string>
+    <string name="companion_channel">Phone companion</string>
+    <string name="companion_watch">watch</string>
+    <string name="companion_applied">Account configured from the phone: %1$s</string>
+    <string name="companion_confirm">Replace the watch account with %1$s?</string>
+    <string name="companion_needs_confirmation">Confirmation needed on the watch for %1$s</string>
+    <string name="companion_ignored">Account kept, nothing changed</string>
+    <string name="companion_rejected">Update Tempo on the phone</string>
+    <string name="companion_invalid">Incomplete credentials</string>
+    <string name="companion_settings">Settings received from the phone</string>
+    <string name="companion_downloads">Downloads queued: %1$d</string>
+    <string name="companion_downloads_partial">Queued %1$d, could not queue %2$d</string>
+    <string name="companion_revoked">Companion unlinked</string>
+    <string name="companion_apply">Replace</string>
+    <string name="companion_ignore">Ignore</string>
+
+    <!-- Tile del quadrante (piano 016) -->
+    <string name="tile_label">Tempo</string>
+    <string name="tile_description">Playback and quick shortcuts</string>
+    <string name="tile_title">Tempo</string>
+    <string name="tile_open_app">Open Tempo</string>
+    <string name="tile_status_playing">Now playing</string>
+    <string name="tile_status_paused">Paused</string>
+    <string name="tile_idle_empty">Nothing playing</string>
+    <string name="tile_offline">Offline</string>
+    <string name="tile_offline_hint">Server unreachable</string>
+    <string name="tile_not_configured">Set up the server</string>
+    <string name="tile_configure">Set up</string>
+    <string name="tile_unknown_track">Tempo</string>
+    <string name="tile_previous">Previous</string>
+    <string name="tile_next">Next</string>
+    <string name="tile_play">Play</string>
+    <string name="tile_pause">Pause</string>
+    <string name="tile_resume">Resume</string>
+    <string name="tile_albums">Albums</string>
+    <string name="tile_search">Search</string>
+    <string name="tile_downloads">Downloads</string>
+</resources>

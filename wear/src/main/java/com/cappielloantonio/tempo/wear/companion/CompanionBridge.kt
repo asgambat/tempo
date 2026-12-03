@@ -1,0 +1,185 @@
+package com.cappielloantonio.tempo.wear.companion
+
+import android.content.Context
+import com.cappielloantonio.tempo.wear.R
+import com.cappielloantonio.tempo.wear.container
+import com.cappielloantonio.tempo.wear.data.SessionStore
+import com.cappielloantonio.tempo.wear.data.WearPreferences
+import com.google.android.gms.wearable.PutDataRequest
+import com.google.android.gms.wearable.Wearable
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.security.MessageDigest
+
+/**
+ * Riceve le intenzioni del telefono (piano 014). Il companion è opzionale: tutto quello che arriva
+ * qui è replicabile a mano dal watch, e nessuna funzione core dipende da questa classe.
+ */
+class CompanionBridge(private val context: Context) {
+
+    private val store = CompanionStore(context)
+    private val notifier = CompanionNotifier(context)
+    private val container = context.container()
+
+    fun handleAccount(bytes: ByteArray?) {
+        val account = CompanionPayloads.decode(bytes, CompanionPayloads.Account::class.java)
+
+        if (account == null || account.version > CompanionPayloads.PROTOCOL_VERSION) {
+            return status("rejected", context.getString(R.string.companion_rejected))
+        }
+
+        val incoming = toSession(account)
+            ?: return status("rejected", context.getString(R.string.companion_invalid))
+
+        val current = container.sessionStore.session()
+
+        when {
+            current == null || sameAccount(current, incoming) -> apply(account, incoming)
+            else -> {
+                store.setPending(account)
+                notifier.askConfirmation(incoming.displayName)
+                status(
+                    "needs_confirmation",
+                    context.getString(R.string.companion_needs_confirmation, incoming.displayName),
+                    hash(account),
+                )
+            }
+        }
+    }
+
+    /** "Sostituisci" dalla notifica: applica l'account in attesa. */
+    fun applyPending() {
+        val account = store.pending() ?: return
+        val session = toSession(account) ?: return status("rejected", context.getString(R.string.companion_invalid))
+
+        apply(account, session)
+    }
+
+    /** "Ignora": nessuna modifica all'account del watch. */
+    fun ignorePending() {
+        store.setPending(null)
+        status("rejected", context.getString(R.string.companion_ignored))
+    }
+
+    fun handleSettings(bytes: ByteArray?) {
+        val settings = CompanionPayloads.decode(bytes, CompanionPayloads.Settings::class.java) ?: return
+
+        if (settings.version > CompanionPayloads.PROTOCOL_VERSION) {
+            return status("rejected", context.getString(R.string.companion_rejected))
+        }
+
+        container.preferences.downloadLimitGb =
+            settings.limitGb.takeIf { it in WearPreferences.LIMIT_OPTIONS }
+                ?: container.preferences.downloadLimitGb
+        container.preferences.wifiOnly = settings.wifiOnly
+        container.preferences.autoEvict = settings.autoEvict
+        container.downloads.refresh()
+
+        val message = context.getString(R.string.companion_settings)
+        notifier.message(message)
+        status("applied", message)
+    }
+
+    suspend fun handleDownloads(bytes: ByteArray?) = withContext(Dispatchers.IO) {
+        val request = CompanionPayloads.decode(bytes, CompanionPayloads.DownloadRequest::class.java)
+            ?: return@withContext
+
+        if (request.version > CompanionPayloads.PROTOCOL_VERSION) {
+            return@withContext status("rejected", context.getString(R.string.companion_rejected))
+        }
+
+        var queued = 0
+        var failed = 0
+
+        for (albumId in request.albumIds.orEmpty().take(MAX_ALBUMS)) {
+            val album = runCatching { container.music.album(albumId) }.getOrNull()
+            if (album == null) {
+                failed++
+                continue
+            }
+
+            if (container.downloads.downloadAlbum(album, allowMetered = true) == null) queued++ else failed++
+        }
+
+        val message = if (failed == 0) {
+            context.getString(R.string.companion_downloads, queued)
+        } else {
+            context.getString(R.string.companion_downloads_partial, queued, failed)
+        }
+
+        notifier.message(message)
+        status(if (queued == 0 && failed > 0) "no_space" else "queued", message)
+    }
+
+    /** "Scollega" dal telefono: cancella il pending e lo stato, **non** l'account del watch. */
+    fun revoke() {
+        store.setPending(null)
+        val message = context.getString(R.string.companion_revoked)
+        notifier.message(message)
+        status("revoked", message)
+    }
+
+    private fun apply(account: CompanionPayloads.Account, session: SessionStore.Session) {
+        container.sessionStore.save(session)
+        container.refreshSession()
+        store.setPending(null)
+        notifier.applied(session.displayName)
+        status("applied", context.getString(R.string.companion_applied, session.displayName), hash(account))
+    }
+
+    private fun toSession(account: CompanionPayloads.Account): SessionStore.Session? {
+        val url = account.serverUrl?.takeIf { it.isNotBlank() } ?: return null
+        val user = account.username?.takeIf { it.isNotBlank() } ?: return null
+        val hasPassword = !account.password.isNullOrBlank()
+        if (!hasPassword && (account.token.isNullOrBlank() || account.salt.isNullOrBlank())) return null
+
+        return SessionStore.Session(
+            serverUrl = url,
+            username = user,
+            password = account.password,
+            token = account.token,
+            salt = account.salt,
+            lowSecurity = account.lowSecurity,
+            displayName = account.serverName?.takeIf { it.isNotBlank() } ?: SessionStore.hostOf(url),
+        )
+    }
+
+    /**
+     * Il watch non salva il `serverId`: l'identità dell'account è server + utente (scostamento
+     * documentato in `plans/014-wear-companion.md`).
+     */
+    private fun sameAccount(current: SessionStore.Session, incoming: SessionStore.Session): Boolean =
+        current.serverUrl == incoming.serverUrl && current.username == incoming.username
+
+    private fun hash(account: CompanionPayloads.Account): String = runCatching {
+        MessageDigest.getInstance("SHA-256")
+            .digest("${account.serverId.orEmpty()}${account.username.orEmpty()}".toByteArray())
+            .joinToString("") { "%02x".format(it) }
+    }.getOrDefault("")
+
+    private fun status(state: String, message: String, accountHash: String? = null) {
+        val status = CompanionPayloads.Status(
+            state = state,
+            message = message,
+            accountHash = accountHash,
+            limitGb = container.preferences.downloadLimitGb,
+            wifiOnly = container.preferences.wifiOnly,
+            autoEvict = container.preferences.autoEvict,
+            updatedAt = System.currentTimeMillis(),
+        )
+
+        store.saveStatus(status)
+
+        // Best effort: senza GMS o fuori rete lo stato resta solo locale.
+        runCatching {
+            Wearable.getDataClient(context).putDataItem(
+                PutDataRequest.create(CompanionPayloads.PATH_STATUS)
+                    .setData(CompanionPayloads.encode(status))
+            )
+        }
+    }
+
+    companion object {
+        private const val MAX_ALBUMS = 20
+    }
+}

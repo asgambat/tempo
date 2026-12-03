@@ -1,0 +1,26 @@
+apply plugin: 'com.android.library'
+
+android {
+    namespace 'com.cappielloantonio.tempo.companion'
+    compileSdk 35
+    buildToolsVersion = '35.0.0'
+
+    defaultConfig {
+        minSdkVersion 24
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+dependencies {
+    // Il bridge (`WearTransfer`, payload, stato) vive in `:core`: qui serve per implementarlo.
+    api project(':core')
+
+    // Solo qui: `:app` main e il flavor notquitemy non vedono mai GMS per il companion.
+    api 'com.google.android.gms:play-services-wearable:19.0.0'
+    implementation 'com.google.code.gson:gson:2.11.0'
+    implementation 'androidx.annotation:annotation:1.9.1'
+}

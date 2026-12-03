@@ -2,6 +2,10 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <item
+        android:id="@+id/action_send_to_watch"
+        android:title="@string/menu_send_to_watch"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/action_add"
         android:icon="@drawable/ic_add"
         android:iconTint="@color/titleTextColor"

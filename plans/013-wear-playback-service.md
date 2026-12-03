@@ -1,7 +1,7 @@
 # Plan 013 — Servizio di riproduzione del watch (MediaSessionService)
 
 **Base commit:** `develop` @ 2026-11-30 · **Categoria:** feature (modulo `:wear`, Fase 2 del piano 010) · **Sforzo:** M (4–6 giorni) · **Rischio:** medio
-**Stato:** PROPOSTO — nessun codice scritto; dipende da 010 (Fase 0–1) e 011 (Kotlin 2.x)
+**Stato:** IMPLEMENTATO (2026-11-30) — `:wear` con servizio, notifica, ripresa e coda persistita; prove su device da fare
 
 ## Risposta breve
 
@@ -325,6 +325,23 @@ Checklist manuale:
 - Design di coda e offline: [`../docs/WEAR-SCREENS.md`](../docs/WEAR-SCREENS.md) §8
 
 ## 17. Diario
+
+**2026-11-30 — Implementato.**
+- `WearPlaybackService` con `sessionActivity`, `MediaButtonReceiver` e `onPlaybackResumption` a
+  **due parametri**: in Media3 1.5.1 la variante con `isForPlayback` non esiste (arriva dopo), il
+  comportamento "riprendi e riproduci" è quindi l'unico disponibile.
+- Stato in Room: `queue_item` (ordine + metadati), `playback_state` (indice, posizione, shuffle,
+  repeat), `recent_play` (ascoltati di recente). Snapshot sul thread main, scrittura su IO con
+  debounce 2 s, flush bloccante (timeout 3 s) in `onDestroy`.
+- Notifica: provider **di default** di Media3 (canale e importanza li crea lui, LOW), niente channel
+  custom e niente `OngoingActivity` costruita a mano: la UI resta una sola notifica media con
+  artwork servito da `WearArtworkProvider` (`content://`, cache su disco, nessuna credenziale).
+- Seek: barra a tap + pulsanti ±10 s (`seekTo`, non `seekBack/seekForward`, così gli incrementi non
+  dipendono dalla sessione); shuffle e repeat con stato persistito.
+- Scrobble: `submission=false` al cambio brano, `submission=true` a metà brano o 4 minuti, una sola
+  volta; nessuna coda offline. "Ascoltati di recente" in Home (5 voci).
+- Verifiche: `:wear:compileDebugKotlin` e `:wear:assembleDebug` verdi su host aarch64; checklist §14
+  **non eseguita** (nessun device collegato in questa sessione).
 
 **2026-11-30 — Piano proposto.**
 - `MediaSessionService` (non `MediaLibraryService`): niente browse tree sul watch, UI via

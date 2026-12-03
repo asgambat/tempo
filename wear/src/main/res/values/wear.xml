@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Capability letta dal telefono per capire se il companion è installato e aggiornato. -->
+    <string-array name="android_wear_capabilities">
+        <item>tempo_wear_companion</item>
+    </string-array>
+</resources>

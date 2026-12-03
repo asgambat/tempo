@@ -73,15 +73,41 @@
             android:visibility="gone"
             tools:visibility="visible">
 
+            <LinearLayout
+                android:id="@+id/active_download_sector"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent">
+
+                <TextView
+                    android:id="@+id/active_download_title_text_view"
+                    style="@style/TitleLarge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/download_section_active" />
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/active_download_recycler_view"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:nestedScrollingEnabled="false"
+                    android:paddingTop="8dp" />
+            </LinearLayout>
+
             <TextView
                 android:id="@+id/downloaded_text_view_refreshable"
                 style="@style/TitleLarge"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
                 android:text="@string/download_title_section"
                 app:layout_constraintEnd_toStartOf="@+id/downloaded_go_back_image_view"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
+                app:layout_constraintTop_toBottomOf="@+id/active_download_sector" />
 
             <TextView
                 android:id="@+id/shuffle_downloaded_text_view_clickable"

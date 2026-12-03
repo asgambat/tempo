@@ -359,4 +359,43 @@
                 android:data="@string/undraw_url" />
         </Preference>
     </PreferenceCategory>
+
+    <!-- Companion watch (piano 014). La categoria viene rimossa a runtime se il bridge non è
+         registrato (notquitemy o Google Play Services assenti). -->
+    <PreferenceCategory
+        app:key="wear_category"
+        app:title="@string/settings_wear_title">
+
+        <Preference
+            android:key="wear_status"
+            android:selectable="false"
+            app:summary="@string/settings_wear_status_unknown"
+            app:title="@string/settings_wear_status_title" />
+
+        <ListPreference
+            android:defaultValue="8"
+            android:entries="@array/wear_download_limit_titles"
+            android:entryValues="@array/wear_download_limit_values"
+            android:key="wear_download_limit"
+            android:title="@string/settings_wear_limit"
+            app:useSimpleSummaryProvider="true" />
+
+        <SwitchPreference
+            android:defaultValue="false"
+            android:key="wear_wifi_only"
+            android:title="@string/settings_wear_wifi_only" />
+
+        <SwitchPreference
+            android:defaultValue="true"
+            android:key="wear_auto_evict"
+            android:title="@string/settings_wear_auto_evict" />
+
+        <Preference
+            android:key="wear_send_settings"
+            android:title="@string/settings_wear_send_settings" />
+
+        <Preference
+            android:key="wear_revoke"
+            android:title="@string/settings_wear_revoke" />
+    </PreferenceCategory>
 </PreferenceScreen>

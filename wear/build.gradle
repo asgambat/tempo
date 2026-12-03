@@ -1,0 +1,84 @@
+apply plugin: 'com.android.application'
+apply plugin: 'kotlin-android'
+apply plugin: 'org.jetbrains.kotlin.plugin.compose'
+apply plugin: 'com.google.devtools.ksp'
+
+android {
+    namespace 'com.cappielloantonio.tempo.wear'
+    compileSdk 35
+    buildToolsVersion = '35.0.0'
+
+    defaultConfig {
+        applicationId 'com.cappielloantonio.tempo.wear'
+        minSdkVersion 34
+        targetSdk 35
+
+        versionCode 1
+        versionName '0.1.0'
+
+        ndk {
+            // Wear OS 5 gira anche con userspace 32-bit (molti watch reali): servono entrambe le ABI.
+            abiFilters 'armeabi-v7a', 'arm64-v8a'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+
+    kotlinOptions {
+        jvmTarget = "11"
+    }
+
+    buildFeatures {
+        compose true
+    }
+
+    packaging {
+        resources.excludes += '/META-INF/{AL2.0,LGPL2.1}'
+    }
+}
+
+dependencies {
+    implementation project(':core')
+
+    implementation 'androidx.core:core-ktx:1.15.0'
+    implementation 'androidx.activity:activity-compose:1.9.3'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7'
+    implementation 'androidx.lifecycle:lifecycle-runtime-compose:2.8.7'
+
+    // Compose per Wear (Material3 + navigazione con swipe-to-dismiss)
+    implementation 'androidx.wear.compose:compose-material3:1.6.2'
+    implementation 'androidx.wear.compose:compose-navigation:1.6.2'
+    implementation 'androidx.navigation:navigation-compose:2.8.5'
+
+    // Tile del quadrante (piano 016): stessa release della Compose Wear, porta con sé
+    // protolayout 1.4.2 e protolayout-material3. minCompileSdk 35, nessun bump di SDK.
+    implementation 'androidx.wear.tiles:tiles:1.6.2'
+    // tiles dichiara material3 come runtime: per usare MaterialScope/PrimaryLayout serve esplicito.
+    implementation 'androidx.wear.protolayout:protolayout-material3:1.4.2'
+
+    // Artwork: Coil legge gli URL getCoverArt con le credenziali della sessione
+    implementation 'io.coil-kt:coil-compose:2.7.0'
+
+    // Player minimo di Fase 1 (ExoPlayer + MediaSessionService)
+    implementation 'androidx.media3:media3-exoplayer:1.5.1'
+    implementation 'androidx.media3:media3-session:1.5.1'
+
+    // Companion telefono → watch (piano 014): unica dipendenza GMS del modulo, usata solo dal
+    // listener opzionale. Senza Play Services il servizio non viene istanziato e l'app resta viva.
+    implementation 'com.google.android.gms:play-services-wearable:19.0.0'
+
+    // Room + KSP: solo nel modulo watch (eccezione documentata, piano 010 Q4).
+    // room-ktx serve per le funzioni suspend dei DAO (coda e stato del player).
+    implementation 'androidx.room:room-runtime:2.6.1'
+    implementation 'androidx.room:room-ktx:2.6.1'
+    ksp 'androidx.room:room-compiler:2.6.1'
+}

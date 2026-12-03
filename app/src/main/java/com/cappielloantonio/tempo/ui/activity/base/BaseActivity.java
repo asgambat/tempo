@@ -35,6 +35,7 @@ public class BaseActivity extends AppCompatActivity {
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         Flavors.initializeCastContext(this);
+        Flavors.initializeWearTransfer(this);
         initializeDownloader();
         checkBatteryOptimization();
         checkPermission();

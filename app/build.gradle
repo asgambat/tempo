@@ -60,6 +60,8 @@ android {
 
     kotlinOptions {
         jvmTarget = "1.8"
+        // Room 2.6.1 e Glide 4.16 leggono i metadati Kotlin solo fino a 2.0.0.
+        freeCompilerArgs += ["-Xmetadata-version=2.0.0"]
     }
 
     buildFeatures {
@@ -71,6 +73,8 @@ android {
 }
 
 dependencies {
+    implementation project(':core')
+
     implementation files('../libs/lib-decoder-ffmpeg-release.aar')
 
     // AndroidX
@@ -99,6 +103,11 @@ dependencies {
     implementation 'androidx.media3:media3-exoplayer-hls:1.5.1'
     tempoImplementation 'androidx.media3:media3-cast:1.5.1'
     playImplementation 'androidx.media3:media3-cast:1.5.1'
+
+    // Companion watch (piano 014): solo i flavor con Google Play Services. `notquitemy` non ha
+    // `play-services-wearable` nel classpath.
+    tempoImplementation project(':companion')
+    playImplementation project(':companion')
 
     annotationProcessor 'com.github.bumptech.glide:compiler:4.16.0'
     annotationProcessor 'androidx.room:room-compiler:2.6.1'

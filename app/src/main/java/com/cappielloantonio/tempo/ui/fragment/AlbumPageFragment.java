@@ -30,16 +30,23 @@ import com.cappielloantonio.tempo.model.Download;
 import com.cappielloantonio.tempo.service.MediaManager;
 import com.cappielloantonio.tempo.service.MediaService;
 import com.cappielloantonio.tempo.subsonic.models.AlbumID3;
+import com.cappielloantonio.tempo.subsonic.models.Child;
 import com.cappielloantonio.tempo.ui.activity.MainActivity;
 import com.cappielloantonio.tempo.ui.adapter.SongHorizontalAdapter;
 import com.cappielloantonio.tempo.util.Constants;
 import com.cappielloantonio.tempo.util.DownloadUtil;
 import com.cappielloantonio.tempo.util.MappingUtil;
 import com.cappielloantonio.tempo.util.MusicUtil;
+import com.cappielloantonio.tempo.util.WearBridgeUi;
+import com.cappielloantonio.tempo.weartransfer.WearTransfer;
+import com.cappielloantonio.tempo.weartransfer.WearTransferHolder;
 import com.cappielloantonio.tempo.viewmodel.AlbumPageViewModel;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.common.util.concurrent.ListenableFuture;
 
 import java.util.Collections;
+import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
@@ -61,6 +68,14 @@ public class AlbumPageFragment extends Fragment implements ClickCallback {
     public void onCreateOptionsMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
         super.onCreateOptionsMenu(menu, inflater);
         inflater.inflate(R.menu.album_page_menu, menu);
+    }
+
+    @Override
+    public void onPrepareOptionsMenu(@NonNull Menu menu) {
+        super.onPrepareOptionsMenu(menu);
+
+        MenuItem sendToWatch = menu.findItem(R.id.action_send_album_to_watch);
+        if (sendToWatch != null) sendToWatch.setVisible(WearTransferHolder.isAvailable(requireContext()));
     }
 
     @Override
@@ -103,16 +118,75 @@ public class AlbumPageFragment extends Fragment implements ClickCallback {
 
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (item.getItemId() == R.id.action_send_album_to_watch) {
+            confirmSendAlbumToWatch();
+            return true;
+        }
+
         if (item.getItemId() == R.id.action_download_album) {
             albumPageViewModel.getAlbumSongLiveList().observe(getViewLifecycleOwner(), songs -> {
-                if (songs != null) {
-                    DownloadUtil.getDownloadTracker(requireContext()).download(MappingUtil.mapDownloads(songs), songs.stream().map(Download::new).collect(Collectors.toList()));
+                if (songs == null || songs.isEmpty()) {
+                    Toast.makeText(requireContext(), R.string.download_album_empty, Toast.LENGTH_SHORT).show();
+                    return;
                 }
+
+                DownloadUtil.getDownloadTracker(requireContext()).download(MappingUtil.mapDownloads(songs), songs.stream().map(Download::new).collect(Collectors.toList()));
+                Toast.makeText(requireContext(), getString(R.string.download_album_queued_toast, songs.size()), Toast.LENGTH_SHORT).show();
             });
             return true;
         }
 
         return false;
+    }
+
+    /** Richiesta di download sul watch: i file li scarica il watch dal server (piano 014 §8). */
+    private void confirmSendAlbumToWatch() {
+        AlbumID3 album = requireArguments().getParcelable(Constants.ALBUM_OBJECT);
+
+        if (album == null || album.getId() == null) return;
+
+        albumPageViewModel.getAlbumSongLiveList().observe(getViewLifecycleOwner(), songs -> {
+            if (songs == null || songs.isEmpty()) return;
+
+            long estimate = estimateBytes(songs);
+            String size = String.format(Locale.getDefault(), "%.0f MB", estimate / (1024.0 * 1024.0));
+
+            new MaterialAlertDialogBuilder(requireContext())
+                    .setTitle(R.string.menu_send_to_watch)
+                    .setMessage(getString(R.string.wear_send_album_confirm, album.getName(), size))
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .setPositiveButton(R.string.menu_send_to_watch, (dialog, which) -> sendAlbumToWatch(album, songs, estimate))
+                    .show();
+        });
+    }
+
+    private long estimateBytes(List<Child> songs) {
+        long total = 0L;
+
+        for (Child song : songs) {
+            if (song.getSize() != null && song.getSize() > 0L) {
+                total += song.getSize();
+            } else if (song.getDuration() != null) {
+                // Fallback: 320 kbps dichiarati = 40 KB/s, come la stima del piano 014 §8.
+                total += song.getDuration() * 40_000L;
+            }
+        }
+
+        return total;
+    }
+
+    private void sendAlbumToWatch(AlbumID3 album, List<Child> songs, long estimate) {
+        WearTransfer transfer = WearTransferHolder.get();
+
+        if (transfer == null) return;
+
+        transfer.sendDownloadRequest(
+                requireContext(),
+                Collections.singletonList(album.getId()),
+                Collections.singletonList(album.getName()),
+                estimate,
+                result -> requireActivity().runOnUiThread(() ->
+                        Toast.makeText(requireContext(), WearBridgeUi.resultMessage(result), Toast.LENGTH_SHORT).show()));
     }
 
     private void init() {

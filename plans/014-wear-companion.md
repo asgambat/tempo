@@ -1,7 +1,7 @@
 # Plan 014 — Companion telefono ⇄ watch (Wearable Data Layer)
 
 **Base commit:** `develop` @ 2026-11-30 · **Categoria:** feature (Fase 5 del piano 010) · **Sforzo:** M (≈2 settimane) · **Rischio:** medio-alto
-**Stato:** PROPOSTO — nessun codice scritto; **requisito: companion opzionale, app standalone** (§1)
+**Stato:** IMPLEMENTATO (2026-12-01) — fasi 5.0–5.4 scritte e compilate (`:companion`, `:wear`), **non verificate su dispositivi**; scostamenti in §16; **requisito: companion opzionale, app standalone** (§1)
 
 ## Risposta breve
 
@@ -272,7 +272,48 @@ Non c'è emulatore Wear in questo ambiente: servono telefono + watch reali.
 - Piano del modulo watch: [`010-wear-os-module.md`](010-wear-os-module.md) §Fase 5
 - Design setup e account: [`../docs/WEAR-SCREENS.md`](../docs/WEAR-SCREENS.md) §12
 
+## 16. Implementazione: scostamenti dal piano
+
+1. **Bridge in `:core`, non in `:app` main.** `WearTransfer`, `WearTransferHolder`,`CompanionPayloads`
+   e `CompanionStatus` vivono in `core/.../weartransfer/`. Il piano li metteva in `:app` main, ma
+   `:companion` deve *implementare* l'interfaccia e non può dipendere da un'application: con il
+   bridge in `:core` il flavor `notquitemy` resta senza GMS e le due parti condividono i tipi.
+2. **Niente `HELLO`/`HELLO_ACK`.** L'handshake è la capability `tempo_wear_companion` dichiarata in
+   `wear/src/main/res/values/wear.xml`: il telefono vede il watch solo se l'app è installata, e un
+   `version` di protocollo maggiore della propria produce `rejected` con "Aggiorna Tempo sul
+   telefono".
+3. **Un solo canale di stato (`/tempo/status`) invece di `ACCOUNT_ACK`/`/tempo/ack/<id>`.** Il watch
+   scrive esito, messaggio e valori correnti di download in un data item che il telefono legge per
+   la riga "Stato del watch" della categoria Wear OS; le notifiche di esito arrivano sul watch.
+4. **Account confrontato per URL + utente, non per `serverId`**, che il watch non salva
+   (`SessionStore`). Il `serverId` viaggia comunque nel payload e finisce nell'`accountHash`.
+5. **Nessuna deduplica per `requestId`** lato watch: un data item riscritto è idempotente e i
+   download già presenti sono riconosciuti dal `DownloadManager`.
+6. **UI del telefono tutta in `:app`** (categoria Wear OS in `global_preferences.xml`, voci nei menu
+   login/album): `:companion` non dipende da AppCompat/Preference e resta una library di trasporto.
+7. **`play-services-wearable` 19.0.0**; listener dichiarato con l'action legacy
+   `com.google.android.gms.wearable.BIND_LISTENER`. Delle API 19.x si usano `MessageClient`,
+   `DataClient` e `CapabilityClient` (`getCapability(String, int)`).
+
+**Da verificare su device** (tutta §12): invio credenziali, conferma "Sostituisci/Ignora", setting
+sync, richiesta download, degradazione senza GMS o con watch offline.
+
 ## 15. Diario
+
+**2026-12-01 — Fase 5 implementata (compila, non provata su device).**
+- `:core`: `WearTransfer` + `WearTransferHolder` + `CompanionPayloads` (protocollo v1) +
+  `CompanionStatus`; `:companion` (library Java, `play-services-wearable 19.0.0`,
+  `WearCompanionClient`); `:app` registra il bridge in `Flavors.initializeWearTransfer` (chiamato da
+  `BaseActivity`), solo su `tempo`/`play`; `notquitemy` ha lo stub vuoto.
+- `:app` UI: categoria **Wear OS** (stato, tetto, solo Wi-Fi, sfratto, invia impostazioni, scollega)
+  nascosta se il bridge non c'è; "Invia al watch" nel menu server e nel menu album con conferma e
+  stima della dimensione; stringhe EN/IT.
+- `:wear`: `CompanionListenerService` (`BIND_LISTENER`), `CompanionBridge` (account con conferma,
+  impostazioni, richieste di download via `MusicRepository.album` + `DownloadRepository`), notifiche
+  con azioni `Sostituisci`/`Ignora`, `CompanionActionReceiver`, store locale e riga "Dal telefono"
+  in Impostazioni con "Dimentica dati companion".
+- Build: `:wear:compileDebugKotlin` e i tre flavor di `:app` (`tempo`, `notquitemy`, `play`)
+  compilano; nessuna prova su telefono/watch (nessun device collegato).
 
 **2026-11-30 — Piano proposto.**
 - Data Layer usato per **intenzioni**: credenziali via `MessageClient` (non persistite), impostazioni

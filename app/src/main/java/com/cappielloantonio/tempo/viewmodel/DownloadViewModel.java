@@ -9,7 +9,9 @@ import androidx.lifecycle.LifecycleOwner;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
+import com.cappielloantonio.tempo.model.DownloadProgress;
 import com.cappielloantonio.tempo.model.DownloadStack;
+import com.cappielloantonio.tempo.repository.DownloadProgressRepository;
 import com.cappielloantonio.tempo.repository.DownloadRepository;
 import com.cappielloantonio.tempo.subsonic.models.Child;
 import com.cappielloantonio.tempo.util.Preferences;
@@ -22,6 +24,7 @@ public class DownloadViewModel extends AndroidViewModel {
     private static final String TAG = "DownloadViewModel";
 
     private final DownloadRepository downloadRepository;
+    private final DownloadProgressRepository downloadProgressRepository;
 
     private final MutableLiveData<List<Child>> downloadedTrackSample = new MutableLiveData<>(null);
     private final MutableLiveData<ArrayList<DownloadStack>> viewStack = new MutableLiveData<>(null);
@@ -30,6 +33,7 @@ public class DownloadViewModel extends AndroidViewModel {
         super(application);
 
         downloadRepository = new DownloadRepository();
+        downloadProgressRepository = new DownloadProgressRepository(application.getApplicationContext());
 
         initViewStack(new DownloadStack(Preferences.getDefaultDownloadViewType(), null));
     }
@@ -37,6 +41,19 @@ public class DownloadViewModel extends AndroidViewModel {
     public LiveData<List<Child>> getDownloadedTracks(LifecycleOwner owner) {
         downloadRepository.getLiveDownload().observe(owner, downloads -> downloadedTrackSample.postValue(downloads.stream().map(download -> (Child) download).collect(Collectors.toList())));
         return downloadedTrackSample;
+    }
+
+    /** Download in corso o falliti, letti dal `DownloadManager` (la tabella Room ha solo i completati). */
+    public LiveData<List<DownloadProgress>> getActiveDownloads() {
+        return downloadProgressRepository.getLiveDownloads();
+    }
+
+    public void retryActiveDownload(String mediaId) {
+        downloadProgressRepository.retry(mediaId);
+    }
+
+    public void cancelActiveDownload(String mediaId) {
+        downloadProgressRepository.cancel(mediaId);
     }
 
     public LiveData<ArrayList<DownloadStack>> getViewStack() {

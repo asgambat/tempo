@@ -66,10 +66,21 @@ QEMU_LD_PREFIX=/usr/x86_64-linux-gnu bash gradlew --offline --console=plain \
   a `-Xmx1792m`.
 - Alternativa senza daemon Kotlin: `-Dkotlin.compiler.execution.strategy=in-process`, che però
   richiede almeno 2 GB di heap Gradle (non combinarlo con `-Xmx1536m`).
-- Dopo la verifica, `bash gradlew --stop` per rilasciare il daemon.
-- `task qemu:stop` ferma i daemon e libera subito la RAM che trattengono; `task compile` e
-  `task verify` esportano da soli il `QEMU_LD_PREFIX` su host aarch64 (`task QEMU_LD_PREFIX=/path ...`
-  per cambiare il path). I tetti di memoria restano invece per-comando: se `task compile` esce in
+- **Limiti applicati dai task**: i comandi del `Taskfile.yml` (`build`, `build:all`,
+  `build:release`, `install`, `compile`, `verify`, `deps:refresh`) aggiungono la variabile
+  `GRADLE_LIMITS`, il cui default è `-Dorg.gradle.workers.max=1 -Dorg.gradle.jvmargs=-Xmx1200m`:
+  un solo core e ~1.2 GB per JVM, cioè la configurazione pensata per il Pi 4. `task --dry <task>`
+  mostra la riga effettiva. Su hardware più capiente si alzano esplicitamente, p.es.
+  `task GRADLE_LIMITS="-Dorg.gradle.workers.max=4 -Dorg.gradle.jvmargs=-Xmx4g" build:all`. Le
+  chiamate dirette a `bash gradlew` non le ereditano: vanno passate a mano come negli esempi sopra.
+- **Pulizia a fine lavoro con `task cleanup`**: esegue `gradlew --stop` (senza fallire se non c'è
+  nessun daemon) e poi elenca gli eventuali processi `java`/`gradle`/`aapt2` ancora vivi, oppure
+  dichiara che non ne restano. Va lanciato **alla fine di ogni serie di build**: su 4 GB di RAM un
+  daemon da 1 GB sottrae memoria a tutto il resto. Uno zombie non è terminabile dall'utente (lo
+  raccoglie solo il parent): va segnalato, non forzato. `task qemu:stop` fa solo la prima metà
+  (`gradlew --stop`).
+- `task compile` e `task verify` esportano da soli il `QEMU_LD_PREFIX` su host aarch64
+  (`task QEMU_LD_PREFIX=/path ...` per cambiare il path); se `task compile` esce in
   `OutOfMemoryError`, usare la chiamata diretta a `bash gradlew` qui sopra con le `-D`/`-P`.
 
 ## 2. Configurazione
@@ -101,9 +112,24 @@ mobile. Non esiste quindi un artefatto AAOS Play; l'eventuale distribuzione AAOS
 richiederebbe un APK/track separato con `required="true"`. `com.google.android.gms.car.application`
 (Android Auto su telefono) resta nel manifest `main` per tutti i flavor. Nessun permesso aggiuntivo.
 
-### 2.1.2 Modulo `:wear` (pianificato)
+### 2.1.2 Modulo `:wear` (Fasi 0–4)
 
-Il modulo `:wear` **non esiste ancora**: piano in [`../plans/010-wear-os-module.md`](../plans/010-wear-os-module.md) (decisioni in §5.0), architettura prevista in [`WEAR.md`](WEAR.md). Quando sarà creato avrà un `applicationId` proprio (`com.cappielloantonio.tempo.wear`), `minSdk 34`, solo `arm64-v8a`, nessun flavor e nessuna dipendenza da Google Play Services: è un'app **indipendente** da `:app`, pensata per il sideload sul watch. Nella stessa Fase 0 il client Subsonic di `:app` viene estratto nel modulo **`:core`** (package invariati), quindi `settings.gradle` includerà `':app'`, `':core'` e `':wear'`.
+Il modulo `:wear` esiste dalla **Fase 0** come scheletro compilabile: `applicationId` proprio (`com.cappielloantonio.tempo.wear`), `minSdk 34`, ABI `armeabi-v7a` e `arm64-v8a`, nessun flavor e nessuna dipendenza da Google Play Services; è un'app **indipendente** da `:app`, pensata per il sideload sul watch. Il client Subsonic è stato estratto nel modulo **`:core`** (package invariati): `settings.gradle` include `':app'`, `':core'`, `':wear'` e `':companion'`. Su host aarch64 le build del watch sono più pesanti (dexing): se il daemon viene ucciso per OOM usare `--no-daemon --max-workers=1 -Dorg.gradle.workers.max=1 -Dorg.gradle.jvmargs=-Xmx1200m -Pkotlin.compiler.execution.strategy=in-process`.
+
+Sideload e prova rapida sul watch (debug wireless, `adb` dell'SDK sotto `QEMU_LD_PREFIX`):
+
+```bash
+export QEMU_LD_PREFIX=/usr/x86_64-linux-gnu
+adb connect <ip>:<porta>
+adb install -r wear/build/outputs/apk/debug/wear-debug.apk
+
+# musica per l'import locale (l'app la legge da getExternalFilesDir("import"))
+adb push ./test-audio/ /sdcard/Android/data/com.cappielloantonio.tempo.wear/files/import/
+```
+
+Sul watch: **Library → Download → Scansiona cartella adb**; i brani compaiono in *Importati* e si
+riproducono senza rete. Alternativa dall'app: dettaglio album → **Scarica album** (download offline
+con tetto configurabile).
 
 ```bash
 bash ./gradlew :wear:assembleDebug
@@ -134,9 +160,11 @@ Il bump Kotlin necessario a Compose è **condiviso** con `:app` (plugin unico ne
 # Compilazione rapida (verifica minima in assenza di test)
 ./gradlew :app:compileTempoDebugJavaWithJavac
 
-# Modulo :wear (quando esisterà)
+# Moduli :core e :wear
+./gradlew :core:compileDebugKotlin
 ./gradlew :wear:compileDebugKotlin
 ./gradlew :wear:assembleDebug
+./gradlew :companion:compileDebugJavaWithJavac   # trasporto GMS del companion
 ```
 
 Verifica minima di ogni modifica: **compilare ogni flavor toccato** (se tocchi codice per-flavor, tutti e tre). Non esistono unit test né lint configurati.

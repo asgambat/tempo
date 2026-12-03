@@ -28,7 +28,12 @@ import com.cappielloantonio.tempo.repository.SystemRepository;
 import com.cappielloantonio.tempo.ui.activity.MainActivity;
 import com.cappielloantonio.tempo.ui.dialog.ServerSignupDialog;
 import com.cappielloantonio.tempo.util.Preferences;
+import com.cappielloantonio.tempo.util.WearBridgeUi;
+import com.cappielloantonio.tempo.weartransfer.CompanionPayloads;
+import com.cappielloantonio.tempo.weartransfer.WearTransfer;
+import com.cappielloantonio.tempo.weartransfer.WearTransferHolder;
 import com.cappielloantonio.tempo.viewmodel.LoginViewModel;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 @UnstableApi
 public class LoginFragment extends Fragment implements ClickCallback {
@@ -50,6 +55,14 @@ public class LoginFragment extends Fragment implements ClickCallback {
     public void onCreateOptionsMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
         super.onCreateOptionsMenu(menu, inflater);
         inflater.inflate(R.menu.login_page_menu, menu);
+    }
+
+    @Override
+    public void onPrepareOptionsMenu(@NonNull Menu menu) {
+        super.onPrepareOptionsMenu(menu);
+
+        MenuItem sendToWatch = menu.findItem(R.id.action_send_to_watch);
+        if (sendToWatch != null) sendToWatch.setVisible(WearTransferHolder.isAvailable(requireContext()));
     }
 
     @Nullable
@@ -105,6 +118,11 @@ public class LoginFragment extends Fragment implements ClickCallback {
 
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (item.getItemId() == R.id.action_send_to_watch) {
+            confirmSendAccountToWatch();
+            return true;
+        }
+
         if (item.getItemId() == R.id.action_add) {
             ServerSignupDialog dialog = new ServerSignupDialog();
             dialog.show(activity.getSupportFragmentManager(), null);
@@ -112,6 +130,43 @@ public class LoginFragment extends Fragment implements ClickCallback {
         }
 
         return false;
+    }
+
+    /** Credenziali del server in uso: sempre con conferma, mai invio silenzioso (piano 014 §6). */
+    private void confirmSendAccountToWatch() {
+        String server = Preferences.getServer();
+        String user = Preferences.getUser();
+
+        if (server == null || user == null) {
+            Toast.makeText(requireContext(), R.string.wear_send_no_account, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.menu_send_to_watch)
+                .setMessage(getString(R.string.wear_send_account_confirm, user, server))
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.menu_send_to_watch, (dialog, which) -> sendAccountToWatch())
+                .show();
+    }
+
+    private void sendAccountToWatch() {
+        WearTransfer transfer = WearTransferHolder.get();
+
+        if (transfer == null) return;
+
+        CompanionPayloads.AccountPayload account = new CompanionPayloads.AccountPayload();
+        account.serverUrl = Preferences.getInUseServerAddress();
+        account.serverId = Preferences.getServerId();
+        account.username = Preferences.getUser();
+        account.password = Preferences.getPassword();
+        account.token = Preferences.getToken();
+        account.salt = Preferences.getSalt();
+        account.lowSecurity = Preferences.isLowScurity();
+        account.serverName = Preferences.getServer();
+
+        transfer.sendAccount(requireContext(), account, result -> requireActivity().runOnUiThread(() ->
+                Toast.makeText(requireContext(), WearBridgeUi.resultMessage(result), Toast.LENGTH_SHORT).show()));
     }
 
     @Override

@@ -4,7 +4,7 @@
 
 ## 1. Panoramica
 
-App Android **single-module** (`:app`), UI View-based, nessuna DI. Il modulo **`:wear`** (Wear OS, Compose, app standalone) è **pianificato ma non ancora presente**: v. [`WEAR.md`](WEAR.md) e [`../plans/010-wear-os-module.md`](../plans/010-wear-os-module.md). Ogni dominio (album, artisti, playlist, podcast, radio, download…) segue lo stesso schema a strati:
+L'app del telefono è il modulo `:app` (UI View-based, nessuna DI) e usa il client REST condiviso nel modulo **`:core`**, che ospita anche il bridge `weartransfer` verso il watch; il trasporto GMS vive nel modulo **`:companion`**, incluso solo dai flavor `tempo` e `play`. Il modulo **`:wear`** (Wear OS, Compose Material3 per Wear, app standalone) è presente con le Fasi 0–4: setup/login, libreria, player con sessione media, download offline e import di file locali. Nessuno dei due condivide la UI: v. [`WEAR.md`](WEAR.md) e [`../plans/010-wear-os-module.md`](../plans/010-wear-os-module.md). Ogni dominio (album, artisti, playlist, podcast, radio, download…) segue lo stesso schema a strati:
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
@@ -141,13 +141,13 @@ public MutableLiveData<List<Child>> getStarredSongs(boolean random, int size) {
 - `android:allowBackup="false"`, `usesCleartextTraffic="true"` + `network_security_config` (necessario per server HTTP self-hosted).
 - Autenticazione Subsonic preferenzialmente token+salt; credenziali in SharedPreferences (scelta di progetto, non cifrate).
 
-## 14. Wear OS (`:wear`, pianificato)
+## 14. Wear OS (`:wear`, Fasi 0–5)
 
 Modulo separato, non ancora nel repo; stato e domande aperte in
 [`../plans/010-wear-os-module.md`](../plans/010-wear-os-module.md), dettagli in [`WEAR.md`](WEAR.md).
 In sintesi, la direzione prevista:
 
-- **App standalone** (`com.cappielloantonio.tempo.wear`, `minSdk 34`, solo `arm64-v8a`, senza GMS):
+- **App standalone** (`com.cappielloantonio.tempo.wear`, `minSdk 34`, ABI `armeabi-v7a` + `arm64-v8a`, senza GMS):
   credenziali, database e download propri, nessuna dipendenza dal telefono. Il companion via
   Wearable Data Layer è una fase successiva opzionale.
 - **UI Compose Material3 per Wear**: unica activity + navigation Wear, schermate Home, Library,
