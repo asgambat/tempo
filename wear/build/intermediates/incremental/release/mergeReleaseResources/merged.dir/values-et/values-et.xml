@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:ns1="urn:oasis:names:tc:xliff:document:1.2">
+    <plurals formatted="false" msgid="7688673698789346225" name="wear_m3c_time_picker_hours_content_description">
+      <item quantity="other">%d tundi</item>
+      <item quantity="one">%d tund</item>
+    </plurals>
+    <plurals formatted="false" msgid="8268405448590438607" name="wear_m3c_time_picker_minutes_content_description">
+      <item quantity="other">%d minutit</item>
+      <item quantity="one">%d minut</item>
+    </plurals>
+    <plurals formatted="false" msgid="1073969431850983434" name="wear_m3c_time_picker_seconds_content_description">
+      <item quantity="other">%d sekundit</item>
+      <item quantity="one">%d sekund</item>
+    </plurals>
+    <string msgid="389117264260014992" name="autofill">"Automaattäide"</string>
+    <string msgid="881409763997275156" name="call_notification_answer_action">"Vasta"</string>
+    <string msgid="8793775615905189152" name="call_notification_answer_video_action">"Video"</string>
+    <string msgid="3229508546291798546" name="call_notification_decline_action">"Keeldu"</string>
+    <string msgid="2659457946726154263" name="call_notification_hang_up_action">"Lõpeta kõne"</string>
+    <string msgid="6107532579223922871" name="call_notification_incoming_text">"Sissetulev kõne"</string>
+    <string msgid="8623827134497363134" name="call_notification_ongoing_text">"Käimasolev kõne"</string>
+    <string msgid="59049573811482460" name="call_notification_screening_text">"Sissetuleva kõne filtreerimine"</string>
+    <string msgid="406453423630273620" name="close_drawer">"Sule navigeerimismenüü"</string>
+    <string msgid="7573152094250666567" name="close_sheet">"Sule leht"</string>
+    <string msgid="2523291102206661146" name="common_google_play_services_enable_button">Luba</string>
+    <string msgid="227660514972886228" name="common_google_play_services_enable_text">Rakendus %1$s töötab ainult siis, kui lubate Google Play teenused.</string>
+    <string msgid="5122002158466380389" name="common_google_play_services_enable_title">Google Play teenuste lubamine</string>
+    <string msgid="7153882981874058840" name="common_google_play_services_install_button">Installi</string>
+    <string name="common_google_play_services_install_text">Rakendus %1$s töötab ainult koos Google Play teenustega, mida teie seadmes pole.</string>
+    <string msgid="7215213145546190223" name="common_google_play_services_install_title">Google Play teenuste hankimine</string>
+    <string name="common_google_play_services_notification_channel_name">Google Play teenuste saadavalolek</string>
+    <string name="common_google_play_services_notification_ticker">Viga Google Play teenustes</string>
+    <string name="common_google_play_services_unknown_issue">Rakendusel %1$s on probleeme Google Play teenustega. Proovige uuesti.</string>
+    <string name="common_google_play_services_unsupported_text">Rakendus %1$s töötab ainult koos Google Play teenustega, mida teie seadmes ei toetata.</string>
+    <string msgid="6556509956452265614" name="common_google_play_services_update_button">Värskenda</string>
+    <string msgid="9053896323427875356" name="common_google_play_services_update_text">Rakenduse %1$s töötamiseks peate värskendama Google Play teenuseid.</string>
+    <string msgid="6006316683626838685" name="common_google_play_services_update_title">Google Play teenuste värskendamine</string>
+    <string name="common_google_play_services_updating_text">Rakendus %1$s töötab ainult koos Google Play teenustega, mida praegu värskendatakse.</string>
+    <string name="common_google_play_services_wear_update_text">Vajalik on Google Play teenuste uus versioon. See värskendab end peagi.</string>
+    <string name="common_open_on_phone">Ava telefonis</string>
+    <string name="common_signin_button_text">Logi sisse</string>
+    <string name="common_signin_button_text_long">Logi sisse Google\'i kontoga</string>
+    <string msgid="8038256446254964252" name="default_error_message">"Sobimatu sisend"</string>
+    <string name="default_notification_channel_name">Hetkel mängimas</string>
+    <string msgid="6312721426453364202" name="default_popup_window_title">"Hüpikaken"</string>
+    <string msgid="1890207353314751437" name="dropdown_menu">"Rippmenüü"</string>
+    <string name="error_message_authentication_expired">Selle rakenduse kasutamiseks logige sisse</string>
+    <string name="error_message_bad_value">Valed sisendandmed</string>
+    <string name="error_message_concurrent_stream_limit">Kuulatakse liiga paljudes seadmetes</string>
+    <string name="error_message_content_already_playing">Seda sisu juba esitatakse</string>
+    <string name="error_message_disconnected">Ühendus meediarakendusega on katkestatud</string>
+    <string name="error_message_end_of_playlist">Midagi muud pole järjekorras</string>
+    <string name="error_message_fallback">Midagi on valesti. Proovige hiljem.</string>
+    <string name="error_message_info_cancelled">Ei saanud lõpetada. Proovige uuesti.</string>
+    <string name="error_message_invalid_state">Seda ei saa praegu teha</string>
+    <string name="error_message_io">Sisendi/väljundi viga</string>
+    <string name="error_message_not_available_in_region">Seda sisu ei saa siin esitada</string>
+    <string name="error_message_not_supported">See rakendus ei saa seda teha</string>
+    <string name="error_message_parental_control_restricted">See sisu on blokeeritud</string>
+    <string name="error_message_permission_denied">Juurdepääs keelatud</string>
+    <string name="error_message_premium_account_required">Vaja on Premium-tasemel juurdepääsu</string>
+    <string name="error_message_setup_required">Seadistamine on nõutav</string>
+    <string name="error_message_skip_limit_reached">Rohkem lugusid ei saa vahele jätta</string>
+    <string name="exo_download_completed">Allalaadimine lõpetati</string>
+    <string name="exo_download_description">Allalaadimine</string>
+    <string name="exo_download_downloading">Allalaadimine</string>
+    <string name="exo_download_failed">Allalaadimine ebaõnnestus</string>
+    <string name="exo_download_notification_channel_name">Allalaadimised</string>
+    <string name="exo_download_paused">Allalaadimised peatati</string>
+    <string name="exo_download_paused_for_network">Allalaadimised on võrgu ootel</string>
+    <string name="exo_download_paused_for_wifi">Allalaadimised on WiFi-võrgu ootel</string>
+    <string name="exo_download_removing">Allalaadimiste eemaldamine</string>
+    <string msgid="6827826412747255547" name="in_progress">"Pooleli"</string>
+    <string msgid="7933458017204019916" name="indeterminate">"Osaliselt märgitud"</string>
+    <string name="media3_controls_pause_description">Peatamine</string>
+    <string name="media3_controls_play_description">Esitamine</string>
+    <string name="media3_controls_seek_back_description">Tagasikerimine</string>
+    <string name="media3_controls_seek_forward_description">Edasikerimine</string>
+    <string name="media3_controls_seek_to_next_description">Järgmise üksuse juurde liikumine</string>
+    <string name="media3_controls_seek_to_previous_description">Eelmise üksuse juurde liikumine</string>
+    <string msgid="542007171693138492" name="navigation_menu">"Navigeerimismenüü"</string>
+    <string msgid="6610465462668679431" name="not_selected">"Pole valitud"</string>
+    <string msgid="5941395253238309765" name="range_end">"Vahemiku lõpp"</string>
+    <string msgid="7097486360902471446" name="range_start">"Vahemiku algus"</string>
+    <string msgid="6043586758067023" name="selected">"Valitud"</string>
+    <string msgid="2792228137354697160" name="snackbar_pane_title">"Hoiatus"</string>
+    <string msgid="4139871816613051306" name="state_empty">"Tühi"</string>
+    <string msgid="5834637030682409883" name="state_off">"Väljas"</string>
+    <string msgid="1490883874751719580" name="state_on">"Sees"</string>
+    <string msgid="6277540029070332960" name="status_bar_notification_info_overflow">"999+"</string>
+    <string msgid="2561197295334830845" name="switch_role">"Lüliti"</string>
+    <string msgid="1672349317127674378" name="tab">"Vaheleht"</string>
+    <string msgid="5946805113151406391" name="template_percent">"<ns1:g id="PERCENTAGE">%1$d</ns1:g> protsenti."</string>
+    <string msgid="3765533235322692011" name="tooltip_description">"kohtspikker"</string>
+    <string msgid="3124740595719787496" name="tooltip_label">"kuva kohtspikker"</string>
+    <string msgid="7776845597891182382" name="wear_m3c_alert_dialog_content_description_confirm_button">"Kinnita"</string>
+    <string msgid="3572467833850785688" name="wear_m3c_alert_dialog_content_description_dismiss_button">"Loobu"</string>
+    <string msgid="8932770593644830235" name="wear_m3c_date_picker_day">"Päev"</string>
+    <string msgid="1824308273028674826" name="wear_m3c_date_picker_heading">"Kerige kuupäeva määramiseks"</string>
+    <string msgid="5962969526377479136" name="wear_m3c_date_picker_month">"Kuu"</string>
+    <string msgid="4697690064312147449" name="wear_m3c_date_picker_year">"Aasta"</string>
+    <string msgid="3200727397161392122" name="wear_m3c_open_on_phone">"Vt telefoni"</string>
+    <string msgid="5953380527505012363" name="wear_m3c_open_on_phone_icon_content_description">"Telefoni vaatamise ikooni"</string>
+    <string msgid="167976024035966099" name="wear_m3c_picker_click_to_adjust_hint">"Korrigeerige väärtust"</string>
+    <string msgid="7994498880084699884" name="wear_m3c_picker_click_to_select_hint">"Valige väärtus"</string>
+    <string msgid="8440144719909288057" name="wear_m3c_picker_confirm_button_content_description">"Kinnita"</string>
+    <string msgid="3346011303652897029" name="wear_m3c_picker_next_button_content_description">"Järgmine"</string>
+    <string msgid="8242572466064289486" name="wear_m3c_slider_decrease_content_description">"Vähenda"</string>
+    <string msgid="3329631766954416834" name="wear_m3c_slider_increase_content_description">"Suurenda"</string>
+    <string msgid="1741225633698384262" name="wear_m3c_time_picker_heading">"Kerige kellaaja määramiseks"</string>
+    <string msgid="5670838450714030035" name="wear_m3c_time_picker_hour">"Tunnid"</string>
+    <string msgid="2847700380677127030" name="wear_m3c_time_picker_minute">"Minutid"</string>
+    <string msgid="5567285614451063120" name="wear_m3c_time_picker_period">"Periood"</string>
+    <string msgid="5551916170669814925" name="wear_m3c_time_picker_second">"Sekund"</string>
+</resources>

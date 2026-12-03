@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:ns1="urn:oasis:names:tc:xliff:document:1.2">
+    <plurals formatted="false" msgid="7688673698789346225" name="wear_m3c_time_picker_hours_content_description">
+      <item quantity="other">%d மணிநேரம்</item>
+      <item quantity="one">%d மணிநேரம்</item>
+    </plurals>
+    <plurals formatted="false" msgid="8268405448590438607" name="wear_m3c_time_picker_minutes_content_description">
+      <item quantity="other">%d நிமிடங்கள்</item>
+      <item quantity="one">%d நிமிடம்</item>
+    </plurals>
+    <plurals formatted="false" msgid="1073969431850983434" name="wear_m3c_time_picker_seconds_content_description">
+      <item quantity="other">%d வினாடிகள்</item>
+      <item quantity="one">%d வினாடி</item>
+    </plurals>
+    <string msgid="389117264260014992" name="autofill">"தன்னிரப்பி"</string>
+    <string msgid="881409763997275156" name="call_notification_answer_action">"பதிலளி"</string>
+    <string msgid="8793775615905189152" name="call_notification_answer_video_action">"வீடியோ"</string>
+    <string msgid="3229508546291798546" name="call_notification_decline_action">"நிராகரி"</string>
+    <string msgid="2659457946726154263" name="call_notification_hang_up_action">"துண்டி"</string>
+    <string msgid="6107532579223922871" name="call_notification_incoming_text">"உள்வரும் அழைப்பு"</string>
+    <string msgid="8623827134497363134" name="call_notification_ongoing_text">"செயலில் இருக்கும் அழைப்பு"</string>
+    <string msgid="59049573811482460" name="call_notification_screening_text">"உள்வரும் அழைப்பை மதிப்பாய்வு செய்கிறது"</string>
+    <string msgid="406453423630273620" name="close_drawer">"வழிசெலுத்தல் மெனுவை மூடும்"</string>
+    <string msgid="7573152094250666567" name="close_sheet">"ஷீட்டை மூடும்"</string>
+    <string msgid="2523291102206661146" name="common_google_play_services_enable_button">இயக்கு</string>
+    <string msgid="227660514972886228" name="common_google_play_services_enable_text">Google Play சேவைகளை இயக்கினால் மட்டுமே, %1$s செயல்படும்.</string>
+    <string msgid="5122002158466380389" name="common_google_play_services_enable_title">Google Play சேவைகளை இயக்கவும்</string>
+    <string msgid="7153882981874058840" name="common_google_play_services_install_button">நிறுவு</string>
+    <string name="common_google_play_services_install_text">Google Play சேவைகள் இருந்தால் மட்டுமே, %1$s இயங்கும். அவை உங்கள் சாதனத்தில் இல்லை.</string>
+    <string msgid="7215213145546190223" name="common_google_play_services_install_title">Google Play சேவைகளைப் பெறவும்</string>
+    <string name="common_google_play_services_notification_channel_name">கிடைக்கும் Google Play சேவைகள்</string>
+    <string name="common_google_play_services_notification_ticker">Google Play சேவைகள் பிழை</string>
+    <string name="common_google_play_services_unknown_issue">Google Play சேவைகளில் சிக்கல் ஏற்பட்டதால், %1$s ஆப்ஸை அணுக முடியவில்லை. மீண்டும் முயலவும்.</string>
+    <string name="common_google_play_services_unsupported_text">Google Play சேவைகள் இருந்தால் மட்டுமே %1$s ஆப்ஸ் இயங்கும். ஆனால், உங்கள் சாதனத்தில் அவை ஆதரிக்கப்படவில்லை.</string>
+    <string msgid="6556509956452265614" name="common_google_play_services_update_button">புதுப்பி</string>
+    <string msgid="9053896323427875356" name="common_google_play_services_update_text">Google Play சேவைகளை இயக்கினால் மட்டுமே, %1$s செயல்படும்.</string>
+    <string msgid="6006316683626838685" name="common_google_play_services_update_title">Google Play சேவைகளைப் புதுப்பிக்கவும்</string>
+    <string name="common_google_play_services_updating_text">தற்போது புதுப்பிக்கப்படும், Google Play சேவைகள் இருந்தால் மட்டுமே, %1$s செயல்படும்.</string>
+    <string name="common_google_play_services_wear_update_text">Google Play சேவைகளின் புதிய பதிப்பு தேவை. அது விரைவில் தானாகவே புதுப்பிக்கப்படும்.</string>
+    <string name="common_open_on_phone">மொபைலில் திற</string>
+    <string name="common_signin_button_text">உள்நுழைக</string>
+    <string name="common_signin_button_text_long">Google மூலம் உள்நுழைக</string>
+    <string msgid="8038256446254964252" name="default_error_message">"தவறான உள்ளீடு"</string>
+    <string name="default_notification_channel_name">இப்போது பிளே ஆவது</string>
+    <string msgid="6312721426453364202" name="default_popup_window_title">"பாப்-அப் சாளரம்"</string>
+    <string msgid="1890207353314751437" name="dropdown_menu">"கீழ்த்தோன்றல் மெனு"</string>
+    <string name="error_message_authentication_expired">இந்த ஆப்ஸைப் பயன்படுத்த உள்நுழையவும்</string>
+    <string name="error_message_bad_value">தவறான உள்ளீட்டுத் தரவு</string>
+    <string name="error_message_concurrent_stream_limit">நிறைய சாதனங்களைக் கவனிக்கிறது</string>
+    <string name="error_message_content_already_playing">அந்த உள்ளடக்கம் ஏற்கெனவே பிளே செய்யப்பட்டுக் கொண்டிருக்கிறது</string>
+    <string name="error_message_disconnected">மீடியா ஆப்ஸில் இருந்து இணைப்பு துண்டிக்கப்பட்டது</string>
+    <string name="error_message_end_of_playlist">வேறு எதுவும் வரிசையில் இல்லை</string>
+    <string name="error_message_fallback">ஏதோ தவறாகிவிட்டது. மீண்டும் முயலவும்.</string>
+    <string name="error_message_info_cancelled">நிறைவடையவில்லை. மீண்டும் முயலவும்.</string>
+    <string name="error_message_invalid_state">தற்சமயம் இதைச் செய்ய முடியாது</string>
+    <string name="error_message_io">உள்ளீடு/வெளியீடு பிழை</string>
+    <string name="error_message_not_available_in_region">அந்த உள்ளடக்கத்தை இங்கே பெற முடியவில்லை</string>
+    <string name="error_message_not_supported">இந்த ஆப்ஸால் அதைச் செய்ய முடியாது</string>
+    <string name="error_message_parental_control_restricted">அந்த உள்ளடக்கம் தடுக்கப்பட்டுள்ளது</string>
+    <string name="error_message_permission_denied">அணுகல் மறுக்கப்பட்டது</string>
+    <string name="error_message_premium_account_required">Premium அணுகல் தேவை</string>
+    <string name="error_message_setup_required">அமைக்க வேண்டும்</string>
+    <string name="error_message_skip_limit_reached">இதற்கு மேல் டிராக்குகளைத் தவிர்க்க முடியாது</string>
+    <string name="exo_download_completed">பதிவிறக்கப்பட்டது</string>
+    <string name="exo_download_description">பதிவிறக்கும் பட்டன்</string>
+    <string name="exo_download_downloading">பதிவிறக்குகிறது</string>
+    <string name="exo_download_failed">பதிவிறக்க முடியவில்லை</string>
+    <string name="exo_download_notification_channel_name">பதிவிறக்கங்கள்</string>
+    <string name="exo_download_paused">பதிவிறக்கங்கள் இடைநிறுத்தப்பட்டன</string>
+    <string name="exo_download_paused_for_network">நெட்வொர்க்கிற்காகக் காத்திருக்கின்றன</string>
+    <string name="exo_download_paused_for_wifi">Wi-Fiகாகக் காத்திருக்கின்றன</string>
+    <string name="exo_download_removing">பதிவிறக்கங்கள் அகற்றப்படுகின்றன</string>
+    <string msgid="6827826412747255547" name="in_progress">"செயலிலுள்ளது"</string>
+    <string msgid="7933458017204019916" name="indeterminate">"சில மட்டுமே தேர்ந்தெடுக்கப்பட்டுள்ளன"</string>
+    <string name="media3_controls_pause_description">இடைநிறுத்தும்</string>
+    <string name="media3_controls_play_description">பிளே செய்யும்</string>
+    <string name="media3_controls_seek_back_description">பின்செல்லும்</string>
+    <string name="media3_controls_seek_forward_description">முன்செல்லும்</string>
+    <string name="media3_controls_seek_to_next_description">அடுத்ததற்குச் செல்லும்</string>
+    <string name="media3_controls_seek_to_previous_description">முந்தையதற்குச் செல்லும்</string>
+    <string msgid="542007171693138492" name="navigation_menu">"வழிசெலுத்தல் மெனு"</string>
+    <string msgid="6610465462668679431" name="not_selected">"தேர்ந்தெடுக்கப்படவில்லை"</string>
+    <string msgid="5941395253238309765" name="range_end">"வரம்பு முடிவு"</string>
+    <string msgid="7097486360902471446" name="range_start">"வரம்பு தொடக்கம்"</string>
+    <string msgid="6043586758067023" name="selected">"தேர்ந்தெடுக்கப்பட்டுள்ளது"</string>
+    <string msgid="2792228137354697160" name="snackbar_pane_title">"விழிப்பூட்டல்"</string>
+    <string msgid="4139871816613051306" name="state_empty">"காலியாக உள்ளது"</string>
+    <string msgid="5834637030682409883" name="state_off">"ஆஃப்"</string>
+    <string msgid="1490883874751719580" name="state_on">"ஆன்"</string>
+    <string msgid="6277540029070332960" name="status_bar_notification_info_overflow">"999+"</string>
+    <string msgid="2561197295334830845" name="switch_role">"மாற்றுதல்"</string>
+    <string msgid="1672349317127674378" name="tab">"பிரிவு"</string>
+    <string msgid="5946805113151406391" name="template_percent">"<ns1:g id="PERCENTAGE">%1$d</ns1:g> சதவீதம்."</string>
+    <string msgid="3765533235322692011" name="tooltip_description">"உதவிக்குறிப்பு"</string>
+    <string msgid="3124740595719787496" name="tooltip_label">"உதவிக்குறிப்பைக் காட்டும்"</string>
+    <string msgid="7776845597891182382" name="wear_m3c_alert_dialog_content_description_confirm_button">"உறுதிசெய்"</string>
+    <string msgid="3572467833850785688" name="wear_m3c_alert_dialog_content_description_dismiss_button">"மூடு"</string>
+    <string msgid="8932770593644830235" name="wear_m3c_date_picker_day">"நாள்"</string>
+    <string msgid="1824308273028674826" name="wear_m3c_date_picker_heading">"தேதியை அமைக்க ஸ்க்ரோல் செய்யவும்"</string>
+    <string msgid="5962969526377479136" name="wear_m3c_date_picker_month">"மாதம்"</string>
+    <string msgid="4697690064312147449" name="wear_m3c_date_picker_year">"ஆண்டு"</string>
+    <string msgid="3200727397161392122" name="wear_m3c_open_on_phone">"மொபைலைப் பாருங்கள்"</string>
+    <string msgid="5953380527505012363" name="wear_m3c_open_on_phone_icon_content_description">"மொபைலைப் பாருங்கள் ஐகான்"</string>
+    <string msgid="167976024035966099" name="wear_m3c_picker_click_to_adjust_hint">"மதிப்பைச் சரிசெய்யுங்கள்"</string>
+    <string msgid="7994498880084699884" name="wear_m3c_picker_click_to_select_hint">"மதிப்பைத் தேர்ந்தெடுங்கள்"</string>
+    <string msgid="8440144719909288057" name="wear_m3c_picker_confirm_button_content_description">"உறுதிசெய்யும்"</string>
+    <string msgid="3346011303652897029" name="wear_m3c_picker_next_button_content_description">"அடுத்ததற்குச் செல்லும்"</string>
+    <string msgid="8242572466064289486" name="wear_m3c_slider_decrease_content_description">"குறைக்கும்"</string>
+    <string msgid="3329631766954416834" name="wear_m3c_slider_increase_content_description">"அதிகரிக்கும்"</string>
+    <string msgid="1741225633698384262" name="wear_m3c_time_picker_heading">"நேரத்தை அமைக்க ஸ்க்ரோல் செய்யவும்"</string>
+    <string msgid="5670838450714030035" name="wear_m3c_time_picker_hour">"மணிநேரம்"</string>
+    <string msgid="2847700380677127030" name="wear_m3c_time_picker_minute">"நிமிடம்"</string>
+    <string msgid="5567285614451063120" name="wear_m3c_time_picker_period">"கால இடைவெளி"</string>
+    <string msgid="5551916170669814925" name="wear_m3c_time_picker_second">"வினாடி"</string>
+</resources>

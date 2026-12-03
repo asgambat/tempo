@@ -1,0 +1,74 @@
+[
+    {
+        "merged": "com.cappielloantonio.tempo.wear-release-64:/mipmap-anydpi-v26_ic_launcher_round.xml.flat",
+        "source": "com.cappielloantonio.tempo.wear-main-65:/mipmap-anydpi-v26/ic_launcher_round.xml"
+    },
+    {
+        "merged": "com.cappielloantonio.tempo.wear-release-64:/drawable_ic_tile_play.xml.flat",
+        "source": "com.cappielloantonio.tempo.wear-main-65:/drawable/ic_tile_play.xml"
+    },
+    {
+        "merged": "com.cappielloantonio.tempo.wear-release-64:/drawable_ic_player_repeat_one.xml.flat",
+        "source": "com.cappielloantonio.tempo.wear-main-65:/drawable/ic_player_repeat_one.xml"
+    },
+    {
+        "merged": "com.cappielloantonio.tempo.wear-release-64:/drawable_ic_tile_downloads.xml.flat",
+        "source": "com.cappielloantonio.tempo.wear-main-65:/drawable/ic_tile_downloads.xml"
+    },
+    {
+        "merged": "com.cappielloantonio.tempo.wear-release-64:/drawable_ic_player_volume_up.xml.flat",
+        "source": "com.cappielloantonio.tempo.wear-main-65:/drawable/ic_player_volume_up.xml"
+    },
+    {
+        "merged": "com.cappielloantonio.tempo.wear-release-64:/drawable_ic_player_queue.xml.flat",
+        "source": "com.cappielloantonio.tempo.wear-main-65:/drawable/ic_player_queue.xml"
+    },
+    {
+        "merged": "com.cappielloantonio.tempo.wear-release-64:/drawable_ic_player_volume_down.xml.flat",
+        "source": "com.cappielloantonio.tempo.wear-main-65:/drawable/ic_player_volume_down.xml"
+    },
+    {
+        "merged": "com.cappielloantonio.tempo.wear-release-64:/drawable_ic_tile_albums.xml.flat",
+        "source": "com.cappielloantonio.tempo.wear-main-65:/drawable/ic_tile_albums.xml"
+    },
+    {
+        "merged": "com.cappielloantonio.tempo.wear-release-64:/drawable_ic_wear_launcher_foreground.xml.flat",
+        "source": "com.cappielloantonio.tempo.wear-main-65:/drawable/ic_wear_launcher_foreground.xml"
+    },
+    {
+        "merged": "com.cappielloantonio.tempo.wear-release-64:/drawable_ic_tile_music.xml.flat",
+        "source": "com.cappielloantonio.tempo.wear-main-65:/drawable/ic_tile_music.xml"
+    },
+    {
+        "merged": "com.cappielloantonio.tempo.wear-release-64:/drawable_ic_player_shuffle.xml.flat",
+        "source": "com.cappielloantonio.tempo.wear-main-65:/drawable/ic_player_shuffle.xml"
+    },
+    {
+        "merged": "com.cappielloantonio.tempo.wear-release-64:/drawable_ic_download.xml.flat",
+        "source": "com.cappielloantonio.tempo.wear-main-65:/drawable/ic_download.xml"
+    },
+    {
+        "merged": "com.cappielloantonio.tempo.wear-release-64:/mipmap-anydpi-v26_ic_launcher.xml.flat",
+        "source": "com.cappielloantonio.tempo.wear-main-65:/mipmap-anydpi-v26/ic_launcher.xml"
+    },
+    {
+        "merged": "com.cappielloantonio.tempo.wear-release-64:/drawable_ic_tile_previous.xml.flat",
+        "source": "com.cappielloantonio.tempo.wear-main-65:/drawable/ic_tile_previous.xml"
+    },
+    {
+        "merged": "com.cappielloantonio.tempo.wear-release-64:/drawable_ic_tile_search.xml.flat",
+        "source": "com.cappielloantonio.tempo.wear-main-65:/drawable/ic_tile_search.xml"
+    },
+    {
+        "merged": "com.cappielloantonio.tempo.wear-release-64:/drawable_ic_player_repeat.xml.flat",
+        "source": "com.cappielloantonio.tempo.wear-main-65:/drawable/ic_player_repeat.xml"
+    },
+    {
+        "merged": "com.cappielloantonio.tempo.wear-release-64:/drawable_ic_tile_pause.xml.flat",
+        "source": "com.cappielloantonio.tempo.wear-main-65:/drawable/ic_tile_pause.xml"
+    },
+    {
+        "merged": "com.cappielloantonio.tempo.wear-release-64:/drawable_ic_tile_next.xml.flat",
+        "source": "com.cappielloantonio.tempo.wear-main-65:/drawable/ic_tile_next.xml"
+    }
+]

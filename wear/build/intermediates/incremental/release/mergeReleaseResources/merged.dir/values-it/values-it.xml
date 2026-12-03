@@ -1,0 +1,342 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:ns1="urn:oasis:names:tc:xliff:document:1.2">
+    <plurals formatted="false" msgid="7688673698789346225" name="wear_m3c_time_picker_hours_content_description">
+      <item quantity="many">%d di ore</item>
+      <item quantity="other">%d ore</item>
+      <item quantity="one">%d ora</item>
+    </plurals>
+    <plurals formatted="false" msgid="8268405448590438607" name="wear_m3c_time_picker_minutes_content_description">
+      <item quantity="many">%d di minuti</item>
+      <item quantity="other">%d minuti</item>
+      <item quantity="one">%d minuto</item>
+    </plurals>
+    <plurals formatted="false" msgid="1073969431850983434" name="wear_m3c_time_picker_seconds_content_description">
+      <item quantity="many">%d di secondi</item>
+      <item quantity="other">%d secondi</item>
+      <item quantity="one">%d secondo</item>
+    </plurals>
+    <string name="album_play">Riproduci</string>
+    <string name="album_track_count">%1$d brani</string>
+    <string name="albums_alphabetical">A-Z</string>
+    <string name="albums_load_more">Carica altri</string>
+    <string name="albums_random">Casuale</string>
+    <string name="albums_recent">Recenti</string>
+    <string name="albums_sort">Ordina: %1$s</string>
+    <string name="albums_title">Album</string>
+    <string name="app_name">Tempo</string>
+    <string name="artists_title">Artisti</string>
+    <string msgid="389117264260014992" name="autofill">"Compilazione automatica"</string>
+    <string msgid="881409763997275156" name="call_notification_answer_action">"Rispondi"</string>
+    <string msgid="8793775615905189152" name="call_notification_answer_video_action">"Video"</string>
+    <string msgid="3229508546291798546" name="call_notification_decline_action">"Rifiuta"</string>
+    <string msgid="2659457946726154263" name="call_notification_hang_up_action">"Riaggancia"</string>
+    <string msgid="6107532579223922871" name="call_notification_incoming_text">"Chiamata in arrivo"</string>
+    <string msgid="8623827134497363134" name="call_notification_ongoing_text">"Chiamata in corso"</string>
+    <string msgid="59049573811482460" name="call_notification_screening_text">"Applicazione filtro a chiamata in arrivo"</string>
+    <string msgid="406453423630273620" name="close_drawer">"Chiudi il menu di navigazione"</string>
+    <string msgid="7573152094250666567" name="close_sheet">"Chiudi il foglio"</string>
+    <string name="common_cancel">Annulla</string>
+    <string name="common_confirm">Conferma</string>
+    <string name="common_empty">Ancora niente qui</string>
+    <string msgid="2523291102206661146" name="common_google_play_services_enable_button">Attiva</string>
+    <string msgid="227660514972886228" name="common_google_play_services_enable_text">%1$s non funzionerà se non attivi Google Play Services.</string>
+    <string msgid="5122002158466380389" name="common_google_play_services_enable_title">Attiva Google Play Services</string>
+    <string msgid="7153882981874058840" name="common_google_play_services_install_button">Installa</string>
+    <string name="common_google_play_services_install_text">L\'app %1$s non funzionerà senza Google Play Services, non presente sul tuo dispositivo.</string>
+    <string msgid="7215213145546190223" name="common_google_play_services_install_title">Installa Google Play Services</string>
+    <string name="common_google_play_services_notification_channel_name">Disponibilità di Google Play Services</string>
+    <string name="common_google_play_services_notification_ticker">Errore Google Play Services</string>
+    <string name="common_google_play_services_unknown_issue">%1$s sta riscontrando problemi con Google Play Services. Riprova.</string>
+    <string name="common_google_play_services_unsupported_text">%1$s non funzionerà senza Google Play Services, non supportati dal tuo dispositivo.</string>
+    <string msgid="6556509956452265614" name="common_google_play_services_update_button">Aggiorna</string>
+    <string msgid="9053896323427875356" name="common_google_play_services_update_text">%1$s non funzionerà se non aggiorni Google Play Services.</string>
+    <string msgid="6006316683626838685" name="common_google_play_services_update_title">Aggiorna Google Play Services</string>
+    <string name="common_google_play_services_updating_text">%1$s non funzionerà senza Google Play Services, attualmente in fase di aggiornamento.</string>
+    <string name="common_google_play_services_wear_update_text">È richiesta una nuova versione di Google Play Services. L\'aggiornamento automatico verrà eseguito a breve.</string>
+    <string name="common_loading">Caricamento…</string>
+    <string name="common_offline">Offline</string>
+    <string name="common_open_on_phone">Apri sul telefono</string>
+    <string name="common_retry">Riprova</string>
+    <string name="common_signin_button_text">Accedi</string>
+    <string name="common_signin_button_text_long">Accedi con Google</string>
+    <string name="companion_applied">Account configurato dal telefono: %1$s</string>
+    <string name="companion_apply">Sostituisci</string>
+    <string name="companion_channel">Companion del telefono</string>
+    <string name="companion_confirm">Sostituire l\'account del watch con %1$s?</string>
+    <string name="companion_downloads">Download in coda: %1$d</string>
+    <string name="companion_downloads_partial">In coda %1$d, non accodati %2$d</string>
+    <string name="companion_forget">Dimentica dati companion</string>
+    <string name="companion_ignore">Ignora</string>
+    <string name="companion_ignored">Account invariato</string>
+    <string name="companion_invalid">Credenziali incomplete</string>
+    <string name="companion_needs_confirmation">Serve una conferma sul watch per %1$s</string>
+    <string name="companion_none">Nessun dato dal companion</string>
+    <string name="companion_rejected">Aggiorna Tempo sul telefono</string>
+    <string name="companion_revoked">Companion scollegato</string>
+    <string name="companion_section">Dal telefono</string>
+    <string name="companion_settings">Impostazioni ricevute dal telefono</string>
+    <string name="companion_status_label">Companion</string>
+    <string name="companion_watch">watch</string>
+    <string msgid="8038256446254964252" name="default_error_message">"Valore non valido"</string>
+    <string name="default_notification_channel_name">Ora in riproduzione</string>
+    <string msgid="6312721426453364202" name="default_popup_window_title">"Finestra popup"</string>
+    <string name="download_active">In corso</string>
+    <string name="download_album_action">Scarica album</string>
+    <string name="download_album_paused">In pausa · %1$d%%</string>
+    <string name="download_album_progress">Download… %1$d%%</string>
+    <string name="download_album_queued">In coda per il download</string>
+    <string name="download_album_remove">Rimuovi download</string>
+    <string name="download_album_retry">Download non riuscito, tocca per riprovare</string>
+    <string name="download_album_size">%1$d brani · %2$s</string>
+    <string name="download_channel_name">Download</string>
+    <string name="download_completed">Scaricati</string>
+    <string name="download_confirm_mobile">Scarica comunque</string>
+    <string name="download_error_io">Impossibile avviare il download</string>
+    <string name="download_error_low_battery">Batteria troppo bassa: metti in carica il watch</string>
+    <string name="download_error_mobile">Download grande su rete dati</string>
+    <string name="download_error_no_network">Nessuna connessione di rete</string>
+    <string name="download_error_no_session">Configura prima il server</string>
+    <string name="download_error_no_space">Spazio insufficiente</string>
+    <string name="download_error_no_tracks">Niente da scaricare</string>
+    <string name="download_error_wifi_only">"Solo Wi-Fi" è attivo</string>
+    <string name="download_free">%1$s liberi</string>
+    <string name="download_keep">Mantieni</string>
+    <string name="download_none">Nessun download</string>
+    <string name="download_none_hint">Scarica un album dalla libreria</string>
+    <string name="download_pause">Pausa download</string>
+    <string name="download_percent">%1$d%%</string>
+    <string name="download_remove">Rimuovi</string>
+    <string name="download_remove_all">Rimuovi tutti i download</string>
+    <string name="download_remove_all_confirm">Rimuovere tutti i download dal watch?</string>
+    <string name="download_remove_confirm">Rimuovere questo album dal watch?</string>
+    <string name="download_resume">Riprendi download</string>
+    <string name="download_state_failed">Errore</string>
+    <string name="download_state_paused">In pausa</string>
+    <string name="download_storage_breakdown">Importati %1$s · cache %2$s</string>
+    <string name="download_summary">%1$s di %2$s usati</string>
+    <string name="download_title">Download</string>
+    <string name="download_unpin">Non mantenere</string>
+    <string msgid="1890207353314751437" name="dropdown_menu">"Menu a discesa"</string>
+    <string name="error_auth">Utente o password non validi</string>
+    <string name="error_empty_password">Campo obbligatorio</string>
+    <string name="error_empty_server">Campo obbligatorio</string>
+    <string name="error_empty_user">Campo obbligatorio</string>
+    <string name="error_forbidden">Utente non autorizzato</string>
+    <string name="error_invalid_url">Indirizzo non valido</string>
+    <string name="error_message_authentication_expired">Accedi per usare questa app</string>
+    <string name="error_message_bad_value">Dati ingresso non corretti</string>
+    <string name="error_message_concurrent_stream_limit">Ascolto attivo su troppi dispositivi</string>
+    <string name="error_message_content_already_playing">Contenuti già in riproduzione</string>
+    <string name="error_message_disconnected">Disconnessione da app multimediale</string>
+    <string name="error_message_end_of_playlist">Nient\'altro in coda</string>
+    <string name="error_message_fallback">Si è verificato un problema. Prova più tardi.</string>
+    <string name="error_message_info_cancelled">Impossibile completare. Riprova.</string>
+    <string name="error_message_invalid_state">Al momento non è possibile svolgere l\'operazione</string>
+    <string name="error_message_io">Errore ingresso/uscita</string>
+    <string name="error_message_not_available_in_region">Qui non è possibile scaricare questi contenuti</string>
+    <string name="error_message_not_supported">Questa app non supporta l\'azione richiesta</string>
+    <string name="error_message_parental_control_restricted">Contenuti bloccati</string>
+    <string name="error_message_permission_denied">Accesso negato</string>
+    <string name="error_message_premium_account_required">È necessario l\'accesso Premium</string>
+    <string name="error_message_setup_required">È richiesta la configurazione</string>
+    <string name="error_message_skip_limit_reached">Impossibile saltare altre tracce</string>
+    <string name="error_network">Server non raggiungibile</string>
+    <string name="error_not_found">Indirizzo non valido: controlla il percorso</string>
+    <string name="error_query_fragment">Rimuovi query string e fragment dall\'indirizzo</string>
+    <string name="error_server">Errore del server</string>
+    <string name="error_tls">Certificato non valido</string>
+    <string name="error_unknown">Qualcosa è andato storto</string>
+    <string name="error_unsupported_scheme">Sono supportati solo http e https</string>
+    <string name="exo_download_completed">Download completato</string>
+    <string name="exo_download_description">Scarica</string>
+    <string name="exo_download_downloading">Download in corso…</string>
+    <string name="exo_download_failed">Download non riuscito</string>
+    <string name="exo_download_notification_channel_name">Download</string>
+    <string name="exo_download_paused">Download in pausa</string>
+    <string name="exo_download_paused_for_network">Download in attesa di rete</string>
+    <string name="exo_download_paused_for_wifi">Download in attesa di Wi-Fi</string>
+    <string name="exo_download_removing">Rimozione dei download…</string>
+    <string name="favorites_albums">Album</string>
+    <string name="favorites_artists">Artisti</string>
+    <string name="favorites_songs">Brani</string>
+    <string name="favorites_title">Preferiti</string>
+    <string name="folder_up">Su</string>
+    <string name="folders_title">Cartelle</string>
+    <string name="home_greeting_afternoon">Buon pomeriggio</string>
+    <string name="home_greeting_evening">Buonasera</string>
+    <string name="home_greeting_morning">Buongiorno</string>
+    <string name="home_library">Libreria</string>
+    <string name="home_recent">Aggiunti di recente</string>
+    <string name="home_recent_plays">Ascoltati di recente</string>
+    <string name="home_resume">Riprendi</string>
+    <string name="home_search">Cerca</string>
+    <string name="home_settings">Impostazioni</string>
+    <string name="home_setup">Configura il server</string>
+    <string msgid="6827826412747255547" name="in_progress">"In corso"</string>
+    <string msgid="7933458017204019916" name="indeterminate">"Elemento parzialmente selezionato"</string>
+    <string name="library_albums">Album</string>
+    <string name="library_artists">Artisti</string>
+    <string name="library_downloads">Download</string>
+    <string name="library_favorites">Preferiti</string>
+    <string name="library_folders">Cartelle</string>
+    <string name="library_playlists">Playlist</string>
+    <string name="library_title">Libreria</string>
+    <string name="local_import_error_empty">La cartella di import è vuota</string>
+    <string name="local_import_error_extension">Nessun file audio supportato nella cartella di import</string>
+    <string name="local_import_error_no_duration">Durata mancante o non valida</string>
+    <string name="local_import_error_too_large">File troppo grande</string>
+    <string name="local_import_error_unreadable">File non leggibile</string>
+    <string name="local_import_pick">Scegli file</string>
+    <string name="local_import_remove_all">Rimuovi tutti i file importati</string>
+    <string name="local_import_remove_all_confirm">Rimuovere tutti i file importati? Gli originali non vengono toccati.</string>
+    <string name="local_import_remove_confirm">Rimuovere questo album dal watch?</string>
+    <string name="local_import_scan">Scansiona cartella adb</string>
+    <string name="local_import_summary">Importati %1$d · già presenti %2$d · scartati %3$d</string>
+    <string name="local_import_unknown_album">Album sconosciuto</string>
+    <string name="local_import_unknown_artist">Artista sconosciuto</string>
+    <string name="local_imported">Importati · %1$d</string>
+    <string name="local_importing">Importazione %1$d/%2$d</string>
+    <string name="media3_controls_pause_description">Metti in pausa</string>
+    <string name="media3_controls_play_description">Riproduci</string>
+    <string name="media3_controls_seek_back_description">Vai indietro</string>
+    <string name="media3_controls_seek_forward_description">Vai avanti</string>
+    <string name="media3_controls_seek_to_next_description">Vai all\'elemento successivo</string>
+    <string name="media3_controls_seek_to_previous_description">Vai all\'elemento precedente</string>
+    <string msgid="542007171693138492" name="navigation_menu">"Menu di navigazione"</string>
+    <string msgid="6610465462668679431" name="not_selected">"Opzione non selezionata"</string>
+    <string name="offline_library_hint">Server non raggiungibile: download e file importati funzionano</string>
+    <string name="offline_local_track_count">%1$d brani importati</string>
+    <string name="offline_server_unreachable">Server non raggiungibile: contenuti offline</string>
+    <string name="offline_title">Disponibile offline</string>
+    <string name="offline_track_count">%1$d brani · offline</string>
+    <string name="player_audio_headphones">Cuffie Bluetooth</string>
+    <string name="player_error_corrupted">File danneggiato</string>
+    <string name="player_error_missing_file">File non più disponibile</string>
+    <string name="player_error_network">Server non raggiungibile</string>
+    <string name="player_error_unknown">Riproduzione interrotta</string>
+    <string name="player_error_unsupported">Formato non supportato</string>
+    <string name="player_next">Successivo</string>
+    <string name="player_none">Nessuna riproduzione in corso</string>
+    <string name="player_pause">Pausa</string>
+    <string name="player_play">Riproduci</string>
+    <string name="player_previous">Precedente</string>
+    <string name="player_queue_open">Coda (%1$d)</string>
+    <string name="player_repeat_all">Ripeti tutto</string>
+    <string name="player_repeat_off">Ripetizione off</string>
+    <string name="player_repeat_one">Ripeti brano</string>
+    <string name="player_seek_back">-10 s</string>
+    <string name="player_seek_forward">+10 s</string>
+    <string name="player_shuffle">Casuale</string>
+    <string name="player_title">In riproduzione</string>
+    <string name="player_volume_down">Abbassa il volume</string>
+    <string name="player_volume_up">Alza il volume</string>
+    <string name="playlists_count">%1$d brani</string>
+    <string name="playlists_title">Playlist</string>
+    <string name="queue_empty">Coda vuota</string>
+    <string name="queue_move_down">Sposta giu</string>
+    <string name="queue_move_up">Sposta su</string>
+    <string name="queue_remove">Togli dalla coda</string>
+    <string name="queue_title">Coda</string>
+    <string msgid="5941395253238309765" name="range_end">"Fine intervallo"</string>
+    <string msgid="7097486360902471446" name="range_start">"Inizio intervallo"</string>
+    <string name="search_clear">Cancella</string>
+    <string name="search_clear_recent">Cancella recenti</string>
+    <string name="search_hint">Artisti, album, brani</string>
+    <string name="search_no_results">Nessun risultato per “%1$s”</string>
+    <string name="search_prompt">Cerca artisti, album e brani</string>
+    <string name="search_recent">Recenti</string>
+    <string name="search_title">Cerca</string>
+    <string name="search_voice">Voce</string>
+    <string msgid="6043586758067023" name="selected">"Elemento selezionato"</string>
+    <string name="settings_account">Account</string>
+    <string name="settings_api">API server</string>
+    <string name="settings_check">Verifica connessione</string>
+    <string name="settings_checking">Verifica…</string>
+    <string name="settings_downloads">Download</string>
+    <string name="settings_info">Info</string>
+    <string name="settings_license">Licenza GPLv3</string>
+    <string name="settings_limit">Limite: %1$d GB</string>
+    <string name="settings_logout">Disconnetti</string>
+    <string name="settings_logout_confirm">Disconnettersi da %1$s?</string>
+    <string name="settings_offline">offline</string>
+    <string name="settings_online">online</string>
+    <string name="settings_server">Server</string>
+    <string name="settings_space">Spazio usato</string>
+    <string name="settings_title">Impostazioni</string>
+    <string name="settings_user">Utente</string>
+    <string name="settings_version">Versione app</string>
+    <string name="settings_wifi_only">Solo Wi-Fi</string>
+    <string name="setup_back">Indietro</string>
+    <string name="setup_connect">Connetti</string>
+    <string name="setup_connecting">Connessione…</string>
+    <string name="setup_edit">Modifica</string>
+    <string name="setup_finish">Fine</string>
+    <string name="setup_insecure_confirm">Continua comunque</string>
+    <string name="setup_insecure_message">La password viaggia sulla rete in chiaro.</string>
+    <string name="setup_insecure_title">Connessione non cifrata</string>
+    <string name="setup_low_security">Bassa sicurezza</string>
+    <string name="setup_low_security_helper">Solo per server vecchi senza autenticazione token</string>
+    <string name="setup_next">Avanti</string>
+    <string name="setup_open_subsonic">OpenSubsonic</string>
+    <string name="setup_password_hint">password</string>
+    <string name="setup_password_title">Password</string>
+    <string name="setup_server_helper">L\'indirizzo del server Subsonic</string>
+    <string name="setup_server_hint">https://musica.esempio.it</string>
+    <string name="setup_server_preview">Sarà usato: %1$s</string>
+    <string name="setup_server_title">Server</string>
+    <string name="setup_step">Passo %1$d di 4</string>
+    <string name="setup_success">Connesso</string>
+    <string name="setup_user_helper">Il nome con cui accedi al server</string>
+    <string name="setup_user_hint">nome utente</string>
+    <string name="setup_user_title">Utente</string>
+    <string name="setup_verify_title">Connessione</string>
+    <string msgid="2792228137354697160" name="snackbar_pane_title">"Avviso"</string>
+    <string msgid="4139871816613051306" name="state_empty">"Vuoto"</string>
+    <string msgid="5834637030682409883" name="state_off">"Off"</string>
+    <string msgid="1490883874751719580" name="state_on">"On"</string>
+    <string msgid="6277540029070332960" name="status_bar_notification_info_overflow">"999+"</string>
+    <string msgid="2561197295334830845" name="switch_role">"Opzione"</string>
+    <string msgid="1672349317127674378" name="tab">"Scheda"</string>
+    <string msgid="5946805113151406391" name="template_percent">"<ns1:g id="PERCENTAGE">%1$d</ns1:g> percento."</string>
+    <string name="tile_albums">Album</string>
+    <string name="tile_configure">Configura</string>
+    <string name="tile_description">Riproduzione e accessi rapidi</string>
+    <string name="tile_downloads">Download</string>
+    <string name="tile_idle_empty">Nessuna riproduzione</string>
+    <string name="tile_label">Tempo</string>
+    <string name="tile_next">Successivo</string>
+    <string name="tile_not_configured">Configura il server</string>
+    <string name="tile_offline">Offline</string>
+    <string name="tile_offline_hint">Server non raggiungibile</string>
+    <string name="tile_open_app">Apri Tempo</string>
+    <string name="tile_pause">Pausa</string>
+    <string name="tile_play">Riproduci</string>
+    <string name="tile_previous">Precedente</string>
+    <string name="tile_resume">Riprendi</string>
+    <string name="tile_search">Cerca</string>
+    <string name="tile_status_paused">In pausa</string>
+    <string name="tile_status_playing">In riproduzione</string>
+    <string name="tile_title">Tempo</string>
+    <string name="tile_unknown_track">Tempo</string>
+    <string msgid="3765533235322692011" name="tooltip_description">"Descrizione comando"</string>
+    <string msgid="3124740595719787496" name="tooltip_label">"Mostra descrizione comando"</string>
+    <string msgid="7776845597891182382" name="wear_m3c_alert_dialog_content_description_confirm_button">"Conferma"</string>
+    <string msgid="3572467833850785688" name="wear_m3c_alert_dialog_content_description_dismiss_button">"Ignora"</string>
+    <string msgid="8932770593644830235" name="wear_m3c_date_picker_day">"Giorno"</string>
+    <string msgid="1824308273028674826" name="wear_m3c_date_picker_heading">"Scorri per impostare la data"</string>
+    <string msgid="5962969526377479136" name="wear_m3c_date_picker_month">"Mese"</string>
+    <string msgid="4697690064312147449" name="wear_m3c_date_picker_year">"Anno"</string>
+    <string msgid="3200727397161392122" name="wear_m3c_open_on_phone">"Vedi smartp."</string>
+    <string msgid="5953380527505012363" name="wear_m3c_open_on_phone_icon_content_description">"Icona Vedi smartphone"</string>
+    <string msgid="167976024035966099" name="wear_m3c_picker_click_to_adjust_hint">"Modifica il valore"</string>
+    <string msgid="7994498880084699884" name="wear_m3c_picker_click_to_select_hint">"Seleziona il valore"</string>
+    <string msgid="8440144719909288057" name="wear_m3c_picker_confirm_button_content_description">"Conferma"</string>
+    <string msgid="3346011303652897029" name="wear_m3c_picker_next_button_content_description">"Avanti"</string>
+    <string msgid="8242572466064289486" name="wear_m3c_slider_decrease_content_description">"Diminuisci"</string>
+    <string msgid="3329631766954416834" name="wear_m3c_slider_increase_content_description">"Aumenta"</string>
+    <string msgid="1741225633698384262" name="wear_m3c_time_picker_heading">"Scorri per impostare l\'ora"</string>
+    <string msgid="5670838450714030035" name="wear_m3c_time_picker_hour">"Ora"</string>
+    <string msgid="2847700380677127030" name="wear_m3c_time_picker_minute">"Minuto"</string>
+    <string msgid="5567285614451063120" name="wear_m3c_time_picker_period">"Periodo"</string>
+    <string msgid="5551916170669814925" name="wear_m3c_time_picker_second">"Secondo"</string>
+</resources>

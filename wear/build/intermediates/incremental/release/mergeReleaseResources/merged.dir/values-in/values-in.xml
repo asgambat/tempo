@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:ns1="urn:oasis:names:tc:xliff:document:1.2">
+    <plurals formatted="false" msgid="7688673698789346225" name="wear_m3c_time_picker_hours_content_description">
+      <item quantity="other">%d Jam</item>
+      <item quantity="one">%d Jam</item>
+    </plurals>
+    <plurals formatted="false" msgid="8268405448590438607" name="wear_m3c_time_picker_minutes_content_description">
+      <item quantity="other">%d Menit</item>
+      <item quantity="one">%d Menit</item>
+    </plurals>
+    <plurals formatted="false" msgid="1073969431850983434" name="wear_m3c_time_picker_seconds_content_description">
+      <item quantity="other">%d Detik</item>
+      <item quantity="one">%d Detik</item>
+    </plurals>
+    <string msgid="389117264260014992" name="autofill">"Isi otomatis"</string>
+    <string msgid="881409763997275156" name="call_notification_answer_action">"Jawab"</string>
+    <string msgid="8793775615905189152" name="call_notification_answer_video_action">"Video"</string>
+    <string msgid="3229508546291798546" name="call_notification_decline_action">"Tolak"</string>
+    <string msgid="2659457946726154263" name="call_notification_hang_up_action">"Tutup"</string>
+    <string msgid="6107532579223922871" name="call_notification_incoming_text">"Panggilan masuk"</string>
+    <string msgid="8623827134497363134" name="call_notification_ongoing_text">"Panggilan sedang berlangsung"</string>
+    <string msgid="59049573811482460" name="call_notification_screening_text">"Menyaring panggilan masuk"</string>
+    <string msgid="406453423630273620" name="close_drawer">"Tutup menu navigasi"</string>
+    <string msgid="7573152094250666567" name="close_sheet">"Tutup sheet"</string>
+    <string msgid="2523291102206661146" name="common_google_play_services_enable_button">Aktifkan</string>
+    <string msgid="227660514972886228" name="common_google_play_services_enable_text">%1$s tidak akan berfungsi jika layanan Google Play tidak diaktifkan.</string>
+    <string msgid="5122002158466380389" name="common_google_play_services_enable_title">Aktifkan layanan Google Play</string>
+    <string msgid="7153882981874058840" name="common_google_play_services_install_button">Instal</string>
+    <string name="common_google_play_services_install_text">%1$s tidak akan berjalan tanpa layanan Google Play, yang tidak ada di perangkat Anda.</string>
+    <string msgid="7215213145546190223" name="common_google_play_services_install_title">Dapatkan layanan Google Play</string>
+    <string name="common_google_play_services_notification_channel_name">Ketersediaan layanan Google Play</string>
+    <string name="common_google_play_services_notification_ticker">Kesalahan layanan Google Play</string>
+    <string name="common_google_play_services_unknown_issue">%1$s mengalami masalah dengan layanan Google Play. Coba lagi.</string>
+    <string name="common_google_play_services_unsupported_text">%1$s tidak akan berjalan tanpa layanan Google Play, yang tidak didukung oleh perangkat Anda.</string>
+    <string msgid="6556509956452265614" name="common_google_play_services_update_button">Update</string>
+    <string msgid="9053896323427875356" name="common_google_play_services_update_text">%1$s tidak akan berjalan jika layanan Google Play tidak diperbarui.</string>
+    <string msgid="6006316683626838685" name="common_google_play_services_update_title">Perbarui layanan Google Play</string>
+    <string name="common_google_play_services_updating_text">%1$s tidak akan berjalan tanpa layanan Google Play, yang saat ini sedang diperbarui.</string>
+    <string name="common_google_play_services_wear_update_text">Perlu versi baru layanan Google Play. Akan segera memperbarui sendiri.</string>
+    <string name="common_open_on_phone">Buka di ponsel</string>
+    <string name="common_signin_button_text">Login</string>
+    <string name="common_signin_button_text_long">Login dengan Google</string>
+    <string msgid="8038256446254964252" name="default_error_message">"Input tidak valid"</string>
+    <string name="default_notification_channel_name">Sedang diputar</string>
+    <string msgid="6312721426453364202" name="default_popup_window_title">"Jendela Pop-Up"</string>
+    <string msgid="1890207353314751437" name="dropdown_menu">"Menu dropdown"</string>
+    <string name="error_message_authentication_expired">Login untuk menggunakan aplikasi ini</string>
+    <string name="error_message_bad_value">Data input salah</string>
+    <string name="error_message_concurrent_stream_limit">Terlalu banyak perangkat digunakan untuk mendengarkan</string>
+    <string name="error_message_content_already_playing">Sedang memutar konten tersebut</string>
+    <string name="error_message_disconnected">Terputus dari aplikasi media</string>
+    <string name="error_message_end_of_playlist">Tidak ada antrean lagi</string>
+    <string name="error_message_fallback">Terjadi error. Coba nanti.</string>
+    <string name="error_message_info_cancelled">Tidak dapat diselesaikan. Coba lagi.</string>
+    <string name="error_message_invalid_state">Tidak dapat melakukannya saat ini</string>
+    <string name="error_message_io">Input/output error</string>
+    <string name="error_message_not_available_in_region">Tidak dapat memuat konten tersebut di sini</string>
+    <string name="error_message_not_supported">Aplikasi ini tidak dapat melakukannya</string>
+    <string name="error_message_parental_control_restricted">Konten tersebut diblokir</string>
+    <string name="error_message_permission_denied">Akses ditolak</string>
+    <string name="error_message_premium_account_required">Memerlukan akses premium</string>
+    <string name="error_message_setup_required">Memerlukan penyiapan</string>
+    <string name="error_message_skip_limit_reached">Tidak dapat melewati lagu lagi</string>
+    <string name="exo_download_completed">Download selesai</string>
+    <string name="exo_download_description">Download</string>
+    <string name="exo_download_downloading">Mendownload</string>
+    <string name="exo_download_failed">Download gagal</string>
+    <string name="exo_download_notification_channel_name">Download</string>
+    <string name="exo_download_paused">Download dijeda</string>
+    <string name="exo_download_paused_for_network">Download menunggu konektivitas jaringan</string>
+    <string name="exo_download_paused_for_wifi">Download menunggu konektivitas Wi-Fi</string>
+    <string name="exo_download_removing">Menghapus download</string>
+    <string msgid="6827826412747255547" name="in_progress">"Dalam proses"</string>
+    <string msgid="7933458017204019916" name="indeterminate">"Diperiksa sebagian"</string>
+    <string name="media3_controls_pause_description">Jeda</string>
+    <string name="media3_controls_play_description">Putar</string>
+    <string name="media3_controls_seek_back_description">Mundur</string>
+    <string name="media3_controls_seek_forward_description">Maju</string>
+    <string name="media3_controls_seek_to_next_description">Cari item berikutnya</string>
+    <string name="media3_controls_seek_to_previous_description">Cari item sebelumnya</string>
+    <string msgid="542007171693138492" name="navigation_menu">"Menu navigasi"</string>
+    <string msgid="6610465462668679431" name="not_selected">"Tidak dipilih"</string>
+    <string msgid="5941395253238309765" name="range_end">"Rentang akhir"</string>
+    <string msgid="7097486360902471446" name="range_start">"Rentang awal"</string>
+    <string msgid="6043586758067023" name="selected">"Dipilih"</string>
+    <string msgid="2792228137354697160" name="snackbar_pane_title">"Pemberitahuan"</string>
+    <string msgid="4139871816613051306" name="state_empty">"Kosong"</string>
+    <string msgid="5834637030682409883" name="state_off">"Nonaktif"</string>
+    <string msgid="1490883874751719580" name="state_on">"Aktif"</string>
+    <string msgid="6277540029070332960" name="status_bar_notification_info_overflow">"999+"</string>
+    <string msgid="2561197295334830845" name="switch_role">"Alihkan"</string>
+    <string msgid="1672349317127674378" name="tab">"Tab"</string>
+    <string msgid="5946805113151406391" name="template_percent">"<ns1:g id="PERCENTAGE">%1$d</ns1:g> persen."</string>
+    <string msgid="3765533235322692011" name="tooltip_description">"tooltip"</string>
+    <string msgid="3124740595719787496" name="tooltip_label">"tampilkan tooltip"</string>
+    <string msgid="7776845597891182382" name="wear_m3c_alert_dialog_content_description_confirm_button">"Konfirmasi"</string>
+    <string msgid="3572467833850785688" name="wear_m3c_alert_dialog_content_description_dismiss_button">"Tutup"</string>
+    <string msgid="8932770593644830235" name="wear_m3c_date_picker_day">"Hari"</string>
+    <string msgid="1824308273028674826" name="wear_m3c_date_picker_heading">"Scroll untuk menyetel tanggal"</string>
+    <string msgid="5962969526377479136" name="wear_m3c_date_picker_month">"Bulan"</string>
+    <string msgid="4697690064312147449" name="wear_m3c_date_picker_year">"Tahun"</string>
+    <string msgid="3200727397161392122" name="wear_m3c_open_on_phone">"Cek ponsel"</string>
+    <string msgid="5953380527505012363" name="wear_m3c_open_on_phone_icon_content_description">"Ikon Cek ponsel"</string>
+    <string msgid="167976024035966099" name="wear_m3c_picker_click_to_adjust_hint">"Sesuaikan nilainya"</string>
+    <string msgid="7994498880084699884" name="wear_m3c_picker_click_to_select_hint">"Pilih nilai"</string>
+    <string msgid="8440144719909288057" name="wear_m3c_picker_confirm_button_content_description">"Konfirmasi"</string>
+    <string msgid="3346011303652897029" name="wear_m3c_picker_next_button_content_description">"Berikutnya"</string>
+    <string msgid="8242572466064289486" name="wear_m3c_slider_decrease_content_description">"Turunkan"</string>
+    <string msgid="3329631766954416834" name="wear_m3c_slider_increase_content_description">"Tingkatkan"</string>
+    <string msgid="1741225633698384262" name="wear_m3c_time_picker_heading">"Scroll untuk menyetel waktu"</string>
+    <string msgid="5670838450714030035" name="wear_m3c_time_picker_hour">"Jam"</string>
+    <string msgid="2847700380677127030" name="wear_m3c_time_picker_minute">"Menit"</string>
+    <string msgid="5567285614451063120" name="wear_m3c_time_picker_period">"Jangka waktu"</string>
+    <string msgid="5551916170669814925" name="wear_m3c_time_picker_second">"Detik"</string>
+</resources>

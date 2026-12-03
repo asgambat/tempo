@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:ns1="urn:oasis:names:tc:xliff:document:1.2">
+    <plurals formatted="false" msgid="7688673698789346225" name="wear_m3c_time_picker_hours_content_description">
+      <item quantity="other">%d 時間</item>
+      <item quantity="one">%d 時間</item>
+    </plurals>
+    <plurals formatted="false" msgid="8268405448590438607" name="wear_m3c_time_picker_minutes_content_description">
+      <item quantity="other">%d 分</item>
+      <item quantity="one">%d 分</item>
+    </plurals>
+    <plurals formatted="false" msgid="1073969431850983434" name="wear_m3c_time_picker_seconds_content_description">
+      <item quantity="other">%d 秒</item>
+      <item quantity="one">%d 秒</item>
+    </plurals>
+    <string msgid="389117264260014992" name="autofill">"自動入力"</string>
+    <string msgid="881409763997275156" name="call_notification_answer_action">"応答"</string>
+    <string msgid="8793775615905189152" name="call_notification_answer_video_action">"ビデオ"</string>
+    <string msgid="3229508546291798546" name="call_notification_decline_action">"拒否"</string>
+    <string msgid="2659457946726154263" name="call_notification_hang_up_action">"通話終了"</string>
+    <string msgid="6107532579223922871" name="call_notification_incoming_text">"着信"</string>
+    <string msgid="8623827134497363134" name="call_notification_ongoing_text">"通話中"</string>
+    <string msgid="59049573811482460" name="call_notification_screening_text">"着信をスクリーニング中"</string>
+    <string msgid="406453423630273620" name="close_drawer">"ナビゲーションメニューを閉じる"</string>
+    <string msgid="7573152094250666567" name="close_sheet">"シートを閉じる"</string>
+    <string msgid="2523291102206661146" name="common_google_play_services_enable_button">有効にする</string>
+    <string msgid="227660514972886228" name="common_google_play_services_enable_text">%1$sの実行には、Google Play開発者サービスの有効化が必要です。</string>
+    <string msgid="5122002158466380389" name="common_google_play_services_enable_title">Google Play開発者サービスの有効化</string>
+    <string msgid="7153882981874058840" name="common_google_play_services_install_button">インストール</string>
+    <string name="common_google_play_services_install_text">「%1$s」の実行には Google Play 開発者サービスが必要ですが、お使いのデバイスにはインストールされていません。</string>
+    <string msgid="7215213145546190223" name="common_google_play_services_install_title">Google Play開発者サービスの入手</string>
+    <string name="common_google_play_services_notification_channel_name">Google Play 開発者サービスの利用</string>
+    <string name="common_google_play_services_notification_ticker">Google Play開発者サービスのエラー</string>
+    <string name="common_google_play_services_unknown_issue">「%1$s」で Google Play 開発者サービスに問題が発生しています。もう一度お試しください。</string>
+    <string name="common_google_play_services_unsupported_text">「%1$s」の実行には Google Play 開発者サービスが必要ですが、お使いのデバイスではサポートされていません。</string>
+    <string msgid="6556509956452265614" name="common_google_play_services_update_button">更新</string>
+    <string msgid="9053896323427875356" name="common_google_play_services_update_text">%1$sの実行にはGoogle Play開発者サービスの更新が必要です。</string>
+    <string msgid="6006316683626838685" name="common_google_play_services_update_title">Google Play開発者サービスの更新</string>
+    <string name="common_google_play_services_updating_text">%1$sの実行にはGoogle Play開発者サービスが必要ですが、このサービスは現在更新中です。</string>
+    <string name="common_google_play_services_wear_update_text">Google Play開発者サービスの新しいバージョンが必要です。まもなく自動更新されます。</string>
+    <string name="common_open_on_phone">スマートフォンで開く</string>
+    <string name="common_signin_button_text">ログイン</string>
+    <string name="common_signin_button_text_long">Googleにログイン</string>
+    <string msgid="8038256446254964252" name="default_error_message">"入力値が無効です"</string>
+    <string name="default_notification_channel_name">再生中</string>
+    <string msgid="6312721426453364202" name="default_popup_window_title">"ポップアップウィンドウ"</string>
+    <string msgid="1890207353314751437" name="dropdown_menu">"プルダウン メニュー"</string>
+    <string name="error_message_authentication_expired">このアプリを使用するにはログインしてください</string>
+    <string name="error_message_bad_value">入力データが間違っています</string>
+    <string name="error_message_concurrent_stream_limit">再生しているデバイスが多すぎます</string>
+    <string name="error_message_content_already_playing">再生中のコンテンツです</string>
+    <string name="error_message_disconnected">メディアアプリから切断されました</string>
+    <string name="error_message_end_of_playlist">キューが一杯で追加できません</string>
+    <string name="error_message_fallback">エラーが発生しました。しばらくしてからお試しください。</string>
+    <string name="error_message_info_cancelled">完了できません。もう一度お試しください。</string>
+    <string name="error_message_invalid_state">現在、その操作は実行できません</string>
+    <string name="error_message_io">入出力エラーです</string>
+    <string name="error_message_not_available_in_region">この地域では利用できないコンテンツです</string>
+    <string name="error_message_not_supported">このアプリではサポートされていません</string>
+    <string name="error_message_parental_control_restricted">このコンテンツはブロックされています</string>
+    <string name="error_message_permission_denied">アクセスが拒否されました</string>
+    <string name="error_message_premium_account_required">プレミアム アカウントが必要です</string>
+    <string name="error_message_setup_required">セットアップが必要です</string>
+    <string name="error_message_skip_limit_reached">これ以上トラックをスキップできません</string>
+    <string name="exo_download_completed">ダウンロードが完了しました</string>
+    <string name="exo_download_description">ダウンロード</string>
+    <string name="exo_download_downloading">ダウンロードしています</string>
+    <string name="exo_download_failed">ダウンロードに失敗しました</string>
+    <string name="exo_download_notification_channel_name">ダウンロード</string>
+    <string name="exo_download_paused">ダウンロード一時停止</string>
+    <string name="exo_download_paused_for_network">ダウンロード停止: ネットワーク接続中</string>
+    <string name="exo_download_paused_for_wifi">ダウンロード停止: Wi-Fi 接続中</string>
+    <string name="exo_download_removing">ダウンロードを削除しています</string>
+    <string msgid="6827826412747255547" name="in_progress">"処理しています"</string>
+    <string msgid="7933458017204019916" name="indeterminate">"一部 ON"</string>
+    <string name="media3_controls_pause_description">一時停止</string>
+    <string name="media3_controls_play_description">再生</string>
+    <string name="media3_controls_seek_back_description">巻き戻し</string>
+    <string name="media3_controls_seek_forward_description">早送り</string>
+    <string name="media3_controls_seek_to_next_description">次のアイテムに移動</string>
+    <string name="media3_controls_seek_to_previous_description">前のアイテムに移動</string>
+    <string msgid="542007171693138492" name="navigation_menu">"ナビゲーションメニュー"</string>
+    <string msgid="6610465462668679431" name="not_selected">"未選択"</string>
+    <string msgid="5941395253238309765" name="range_end">"範囲の末尾"</string>
+    <string msgid="7097486360902471446" name="range_start">"範囲の先頭"</string>
+    <string msgid="6043586758067023" name="selected">"選択済み"</string>
+    <string msgid="2792228137354697160" name="snackbar_pane_title">"アラート"</string>
+    <string msgid="4139871816613051306" name="state_empty">"なし"</string>
+    <string msgid="5834637030682409883" name="state_off">"OFF"</string>
+    <string msgid="1490883874751719580" name="state_on">"ON"</string>
+    <string msgid="6277540029070332960" name="status_bar_notification_info_overflow">"999+"</string>
+    <string msgid="2561197295334830845" name="switch_role">"切り替える"</string>
+    <string msgid="1672349317127674378" name="tab">"タブ"</string>
+    <string msgid="5946805113151406391" name="template_percent">"<ns1:g id="PERCENTAGE">%1$d</ns1:g>パーセント。"</string>
+    <string msgid="3765533235322692011" name="tooltip_description">"ツールチップ"</string>
+    <string msgid="3124740595719787496" name="tooltip_label">"ツールチップを表示"</string>
+    <string msgid="7776845597891182382" name="wear_m3c_alert_dialog_content_description_confirm_button">"確認"</string>
+    <string msgid="3572467833850785688" name="wear_m3c_alert_dialog_content_description_dismiss_button">"閉じる"</string>
+    <string msgid="8932770593644830235" name="wear_m3c_date_picker_day">"日"</string>
+    <string msgid="1824308273028674826" name="wear_m3c_date_picker_heading">"日付を設定するにはスクロールします"</string>
+    <string msgid="5962969526377479136" name="wear_m3c_date_picker_month">"月"</string>
+    <string msgid="4697690064312147449" name="wear_m3c_date_picker_year">"年"</string>
+    <string msgid="3200727397161392122" name="wear_m3c_open_on_phone">"スマートフォンで確認"</string>
+    <string msgid="5953380527505012363" name="wear_m3c_open_on_phone_icon_content_description">"「スマートフォンで確認」アイコン"</string>
+    <string msgid="167976024035966099" name="wear_m3c_picker_click_to_adjust_hint">"値を調整"</string>
+    <string msgid="7994498880084699884" name="wear_m3c_picker_click_to_select_hint">"値を選択"</string>
+    <string msgid="8440144719909288057" name="wear_m3c_picker_confirm_button_content_description">"確認"</string>
+    <string msgid="3346011303652897029" name="wear_m3c_picker_next_button_content_description">"次へ"</string>
+    <string msgid="8242572466064289486" name="wear_m3c_slider_decrease_content_description">"下げる"</string>
+    <string msgid="3329631766954416834" name="wear_m3c_slider_increase_content_description">"上げる"</string>
+    <string msgid="1741225633698384262" name="wear_m3c_time_picker_heading">"時刻を設定するにはスクロールします"</string>
+    <string msgid="5670838450714030035" name="wear_m3c_time_picker_hour">"時間"</string>
+    <string msgid="2847700380677127030" name="wear_m3c_time_picker_minute">"分"</string>
+    <string msgid="5567285614451063120" name="wear_m3c_time_picker_period">"期間"</string>
+    <string msgid="5551916170669814925" name="wear_m3c_time_picker_second">"秒"</string>
+</resources>
