@@ -60,6 +60,13 @@ jobs:
         id: build
         run: bash ./gradlew assembleTempoRelease
 
+      - name: Build Wear debug APK
+        run: bash ./gradlew :wear:assembleDebug
+
+      - name: Extract Wear version name
+        id: wear_version
+        run: echo "name=$(grep -oP "versionName '\K[^']+" wear/build.gradle)" >> "$GITHUB_OUTPUT"
+
       - name: Sign APK
         id: sign_apk
         uses: ilharp/sign-android-release@v2
@@ -76,6 +83,13 @@ jobs:
         with:
           name: app-release-signed
           path: ${{ steps.sign_apk.outputs.signedFile }}
+
+      - name: Make Wear artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tempo-Wear-${{ steps.wear_version.outputs.name }}-debug
+          path: wear/build/outputs/apk/debug/wear-debug.apk
+          if-no-files-found: error
 
       - name: Create Release
         id: create_release
@@ -95,4 +109,14 @@ jobs:
           upload_url: ${{ steps.create_release.outputs.upload_url }}
           asset_path: ${{ steps.sign_apk.outputs.signedFile }}
           asset_name: app-tempo-release.apk
+          asset_content_type: application/zip
+
+      - name: Upload Wear APK
+        uses: actions/upload-release-asset@v1
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        with:
+          upload_url: ${{ steps.create_release.outputs.upload_url }}
+          asset_path: wear/build/outputs/apk/debug/wear-debug.apk
+          asset_name: app-tempo-wear-${{ steps.wear_version.outputs.name }}-debug.apk
           asset_content_type: application/zip

@@ -63,8 +63,15 @@ jobs:
         id: version
         run: echo "name=$(grep -oP "versionName '\K[^']+" app/build.gradle)" >> "$GITHUB_OUTPUT"
 
+      - name: Extract Wear version name
+        id: wear_version
+        run: echo "name=$(grep -oP "versionName '\K[^']+" wear/build.gradle)" >> "$GITHUB_OUTPUT"
+
       - name: Build tempo release APK
         run: bash ./gradlew assembleTempoRelease
+
+      - name: Build Wear debug APK
+        run: bash ./gradlew :wear:assembleDebug
 
       - name: Setup build tool version variable
         shell: bash
@@ -89,5 +96,13 @@ jobs:
         with:
           name: Tempo-${{ steps.version.outputs.name }}-signed-release
           path: ${{ steps.sign_apk.outputs.signedFile }}
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload Wear debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tempo-Wear-${{ steps.wear_version.outputs.name }}-debug
+          path: wear/build/outputs/apk/debug/wear-debug.apk
           if-no-files-found: error
           retention-days: 14
