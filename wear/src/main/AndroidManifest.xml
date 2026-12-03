@@ -76,12 +76,25 @@
         </receiver>
 
         <!-- Companion opzionale (piano 014): se Google Play Services non c'è il servizio non viene
-             mai creato. Credenziali via messaggio, impostazioni e download via data item. -->
+             mai creato. Credenziali via messaggio, impostazioni e download via data item.
+             `BIND_LISTENER` è deprecato (lint WearableBindListener, blocca il build release): si
+             dichiarano solo gli eventi usati, filtrati sul prefisso "/tempo" dei payload. -->
         <service
             android:name=".companion.CompanionListenerService"
             android:exported="true">
             <intent-filter>
-                <action android:name="com.google.android.gms.wearable.BIND_LISTENER" />
+                <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
+                <data
+                    android:scheme="wear"
+                    android:host="*"
+                    android:pathPrefix="/tempo" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.DATA_CHANGED" />
+                <data
+                    android:scheme="wear"
+                    android:host="*"
+                    android:pathPrefix="/tempo" />
             </intent-filter>
         </service>
 

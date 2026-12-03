@@ -215,6 +215,11 @@ Il **tile** aggiunge un `<service>` (`.tile.TempoTileService`, `exported=true`, 
 comandi media del tile passano dal trampolino, che inoltra al `WearPlaybackService` e chiude subito.
 Nessun permesso nuovo: bastano `INTERNET` e `ACCESS_NETWORK_STATE` già dichiarati.
 
+Il servizio del companion dichiara gli intent-filter specifici `MESSAGE_RECEIVED` e `DATA_CHANGED`
+con `android:pathPrefix="/tempo"` (i payload usano tutti quel prefisso), non il vecchio
+`com.google.android.gms.wearable.BIND_LISTENER`: è deprecato e il lint lo segnala come errore,
+bloccando `:wear:assembleRelease`.
+
 ## 8. Sideload
 
 Il watch non ha Play Store in fase 1: si installa l'APK debug.

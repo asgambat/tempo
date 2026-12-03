@@ -63,6 +63,9 @@ jobs:
       - name: Build Wear debug APK
         run: bash ./gradlew :wear:assembleDebug
 
+      - name: Build Wear release APK
+        run: bash ./gradlew :wear:assembleRelease
+
       - name: Extract Wear version name
         id: wear_version
         run: echo "name=$(grep -oP "versionName '\K[^']+" wear/build.gradle)" >> "$GITHUB_OUTPUT"
@@ -72,6 +75,17 @@ jobs:
         uses: ilharp/sign-android-release@v2
         with:
           releaseDir: app/build/outputs/apk/tempo/release
+          signingKey: ${{ secrets.KEYSTORE_BASE64 }}
+          keyAlias: ${{ secrets.KEY_ALIAS_GITHUB }}
+          keyStorePassword: ${{ secrets.KEYSTORE_PASSWORD }}
+          keyPassword: ${{ secrets.KEY_PASSWORD_GITHUB }}
+          buildToolsVersion: ${{ env.BUILD_TOOL_VERSION }}
+
+      - name: Sign Wear release APK
+        id: sign_wear_apk
+        uses: ilharp/sign-android-release@v2
+        with:
+          releaseDir: wear/build/outputs/apk/release
           signingKey: ${{ secrets.KEYSTORE_BASE64 }}
           keyAlias: ${{ secrets.KEY_ALIAS_GITHUB }}
           keyStorePassword: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -89,6 +103,13 @@ jobs:
         with:
           name: Tempo-Wear-${{ steps.wear_version.outputs.name }}-debug
           path: wear/build/outputs/apk/debug/wear-debug.apk
+          if-no-files-found: error
+
+      - name: Make Wear signed release artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tempo-Wear-${{ steps.wear_version.outputs.name }}-signed-release
+          path: ${{ steps.sign_wear_apk.outputs.signedFile }}
           if-no-files-found: error
 
       - name: Create Release
@@ -111,7 +132,7 @@ jobs:
           asset_name: app-tempo-release.apk
           asset_content_type: application/zip
 
-      - name: Upload Wear APK
+      - name: Upload Wear debug APK
         uses: actions/upload-release-asset@v1
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -119,4 +140,14 @@ jobs:
           upload_url: ${{ steps.create_release.outputs.upload_url }}
           asset_path: wear/build/outputs/apk/debug/wear-debug.apk
           asset_name: app-tempo-wear-${{ steps.wear_version.outputs.name }}-debug.apk
+          asset_content_type: application/zip
+
+      - name: Upload Wear signed release APK
+        uses: actions/upload-release-asset@v1
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        with:
+          upload_url: ${{ steps.create_release.outputs.upload_url }}
+          asset_path: ${{ steps.sign_wear_apk.outputs.signedFile }}
+          asset_name: app-tempo-wear-${{ steps.wear_version.outputs.name }}-release.apk
           asset_content_type: application/zip
