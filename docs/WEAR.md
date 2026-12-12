@@ -83,6 +83,11 @@ playlist, Cast. Layout, misure per schermo tondo, stati e schizzi Compose delle 
   spesso fuori casa e la complicazione non paga.
 - Errori distinti e azionabili: *server non configurato*, *server irraggiungibile*, *offline*, *401*,
   *certificato non valido* — mai un caricamento infinito (lezione del piano 008).
+- **Cartelle**: il primo livello si legge dalle music folder (`getMusicFolders` →
+  `getMusicDirectory`), quindi mostra le sottocartelle e i brani reali del server. `getIndexes`
+  resta solo come ripiego per i server che non espongono la radice come directory (es. gonic:
+  vuole id tipizzati) e in quel caso valgono solo le voci `children`, che sono cartelle; l'indice
+  artisti non è una cartella e non entra nell'elenco.
 - Nessuna sincronizzazione con il telefono in Fase 1: DB e download del watch sono indipendenti. Il
   companion (Wearable Data Layer) è Fase 5 e non deve diventare un prerequisito per configurare il
   watch né per qualsiasi altra funzione.
