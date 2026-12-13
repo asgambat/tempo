@@ -276,7 +276,7 @@ adb shell input keyevent KEYCODE_MEDIA_PLAY_PAUSE
 adb shell input keyevent KEYCODE_MEDIA_NEXT
 
 # ripresa dopo morte del processo
-adb shell am force-stop com.cappielloantonio.tempo.wear
+adb shell am force-stop com.cappielloantonio.tempo
 adb shell input keyevent KEYCODE_MEDIA_PLAY_PAUSE
 ```
 

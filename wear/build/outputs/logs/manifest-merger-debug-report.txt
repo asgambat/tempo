@@ -1,20 +1,20 @@
 -- Merging decision tree log ---
 provider#com.cappielloantonio.tempo.wear.provider.WearArtworkProvider
-INJECTED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:129:9-133:50
+INJECTED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:132:9-136:50
 	android:grantUriPermissions
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:133:13-47
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:136:13-47
 	android:authorities
 		INJECTED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:131:13-59
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:134:13-59
 	android:exported
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:132:13-36
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:135:13-36
 	android:name
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:130:13-57
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:133:13-88
 manifest
-ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:2:1-136:12
-INJECTED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:2:1-136:12
-INJECTED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:2:1-136:12
-INJECTED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:2:1-136:12
+ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:2:1-139:12
+INJECTED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:2:1-139:12
+INJECTED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:2:1-139:12
+INJECTED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:2:1-139:12
 MERGED from [:core] /mnt/extSSD/host/home/progetti/no_bkp/tempo/core/build/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:2:1-7:12
 MERGED from [androidx.wear.compose:compose-material:1.6.2] /home/nello/.gradle/caches/8.10.2/transforms/2ec5e4cfab71e797d9350b28344a557d/transformed/compose-material-1.6.2/AndroidManifest.xml:2:1-7:12
 MERGED from [androidx.wear.compose:compose-material-core:1.6.2] /home/nello/.gradle/caches/8.10.2/transforms/17d70d6087b6e2150b27321f7d4adc4d/transformed/compose-material-core-1.6.2/AndroidManifest.xml:2:1-7:12
@@ -166,8 +166,8 @@ ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidMani
 	android:name
 		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:19:22-73
 application
-ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:21:5-134:19
-INJECTED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:21:5-134:19
+ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:24:5-137:19
+INJECTED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:24:5-137:19
 MERGED from [androidx.wear.compose:compose-foundation:1.6.2] /home/nello/.gradle/caches/8.10.2/transforms/97771ea68a309fc1f64268306448f344/transformed/compose-foundation-1.6.2/AndroidManifest.xml:22:5-26:19
 MERGED from [androidx.wear.compose:compose-foundation:1.6.2] /home/nello/.gradle/caches/8.10.2/transforms/97771ea68a309fc1f64268306448f344/transformed/compose-foundation-1.6.2/AndroidManifest.xml:22:5-26:19
 MERGED from [androidx.wear.tiles:tiles:1.6.2] /home/nello/.gradle/caches/8.10.2/transforms/42f26c25dd8d0941468c2cfedc9e8300/transformed/tiles-1.6.2/AndroidManifest.xml:13:5-17:19
@@ -199,145 +199,145 @@ MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /home/nello
 	android:appComponentFactory
 		ADDED from [androidx.core:core:1.15.0] /home/nello/.gradle/caches/8.10.2/transforms/5afed6b4f1d991ff80bd244ba9bedf63/transformed/core-1.15.0/AndroidManifest.xml:28:18-86
 	android:supportsRtl
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:27:9-35
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:30:9-35
 	android:label
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:25:9-41
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:28:9-41
 	android:roundIcon
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:26:9-54
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:29:9-54
 	android:icon
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:24:9-43
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:27:9-43
 	android:allowBackup
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:23:9-36
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:26:9-36
 	android:theme
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:28:9-48
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:31:9-48
 	android:usesCleartextTraffic
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:29:9-44
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:32:9-44
 	android:name
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:22:9-40
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:25:9-71
 meta-data#com.google.android.wearable.standalone
-ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:31:9-33:36
+ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:34:9-36:36
 	android:value
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:33:13-33
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:36:13-33
 	android:name
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:32:13-66
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:35:13-66
 activity#com.cappielloantonio.tempo.wear.MainActivity
-ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:39:9-48:20
+ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:42:9-51:20
 	android:launchMode
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:42:13-44
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:45:13-44
 	android:exported
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:41:13-36
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:44:13-36
 	android:theme
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:43:13-52
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:46:13-52
 	android:name
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:40:13-41
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:43:13-72
 intent-filter#action:name:android.intent.action.MAIN+category:name:android.intent.category.LAUNCHER
-ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:44:13-47:29
+ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:47:13-50:29
 action#android.intent.action.MAIN
-ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:45:17-69
+ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:48:17-69
 	android:name
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:45:25-66
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:48:25-66
 category#android.intent.category.LAUNCHER
-ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:46:17-77
+ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:49:17-77
 	android:name
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:46:27-74
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:49:27-74
 service#com.cappielloantonio.tempo.wear.playback.WearPlaybackService
-ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:50:9-57:19
+ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:53:9-60:19
 	android:exported
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:52:13-36
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:55:13-36
 	android:foregroundServiceType
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:53:13-58
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:56:13-58
 	android:name
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:51:13-57
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:54:13-88
 intent-filter#action:name:androidx.media3.session.MediaSessionService
-ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:54:13-56:29
+ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:57:13-59:29
 action#androidx.media3.session.MediaSessionService
-ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:55:17-86
+ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:58:17-86
 	android:name
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:55:25-83
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:58:25-83
 service#com.cappielloantonio.tempo.wear.download.WearDownloadService
-ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:62:9-65:56
+ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:65:9-68:56
 	android:exported
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:64:13-37
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:67:13-37
 	android:foregroundServiceType
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:65:13-53
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:68:13-53
 	android:name
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:63:13-57
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:66:13-88
 receiver#androidx.media3.session.MediaButtonReceiver
-ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:70:9-76:20
+ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:73:9-79:20
 	android:exported
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:72:13-36
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:75:13-36
 	android:name
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:71:13-71
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:74:13-71
 intent-filter#action:name:android.intent.action.MEDIA_BUTTON
-ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:73:13-75:29
+ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:76:13-78:29
 action#android.intent.action.MEDIA_BUTTON
-ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:74:17-77
+ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:77:17-77
 	android:name
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:74:25-74
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:77:25-74
 service#com.cappielloantonio.tempo.wear.companion.CompanionListenerService
-ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:82:9-99:19
+ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:85:9-102:19
 	android:exported
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:84:13-36
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:87:13-36
 	android:name
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:83:13-63
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:86:13-94
 intent-filter#action:name:com.google.android.gms.wearable.MESSAGE_RECEIVED+data:host:*+data:pathPrefix:/tempo+data:scheme:wear
-ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:85:13-91:29
+ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:88:13-94:29
 action#com.google.android.gms.wearable.MESSAGE_RECEIVED
-ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:86:17-91
+ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:89:17-91
 	android:name
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:86:25-88
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:89:25-88
 data
-ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:87:17-90:51
+ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:90:17-93:51
 	android:host
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:89:21-37
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:92:21-37
 	android:scheme
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:88:21-42
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:91:21-42
 	android:pathPrefix
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:90:21-48
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:93:21-48
 intent-filter#action:name:com.google.android.gms.wearable.DATA_CHANGED+data:host:*+data:pathPrefix:/tempo+data:scheme:wear
-ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:92:13-98:29
+ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:95:13-101:29
 action#com.google.android.gms.wearable.DATA_CHANGED
-ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:93:17-87
+ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:96:17-87
 	android:name
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:93:25-84
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:96:25-84
 receiver#com.cappielloantonio.tempo.wear.companion.CompanionActionReceiver
-ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:101:9-103:40
+ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:104:9-106:40
 	android:exported
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:103:13-37
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:106:13-37
 	android:name
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:102:13-62
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:105:13-93
 service#com.cappielloantonio.tempo.wear.tile.TempoTileService
-ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:107:9-116:19
+ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:110:9-119:19
 	android:label
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:110:13-47
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:113:13-47
 	android:exported
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:109:13-36
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:112:13-36
 	android:permission
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:112:13-91
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:115:13-91
 	android:description
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:111:13-59
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:114:13-59
 	android:name
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:108:13-50
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:111:13-81
 intent-filter#action:name:androidx.wear.tiles.action.BIND_TILE_PROVIDER
-ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:113:13-115:29
+ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:116:13-118:29
 action#androidx.wear.tiles.action.BIND_TILE_PROVIDER
-ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:114:17-88
+ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:117:17-88
 	android:name
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:114:25-85
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:117:25-85
 activity#com.cappielloantonio.tempo.wear.tile.TileActionActivity
-ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:120:9-126:61
+ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:123:9-129:61
 	android:excludeFromRecents
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:123:13-46
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:126:13-46
 	android:noHistory
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:124:13-37
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:127:13-37
 	android:exported
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:122:13-36
-	android:theme
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:126:13-58
-	android:taskAffinity
 		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:125:13-36
+	android:theme
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:129:13-58
+	android:taskAffinity
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:128:13-36
 	android:name
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:121:13-52
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:124:13-83
 uses-sdk
 INJECTED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml reason: use-sdk injection requested
 INJECTED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml
@@ -602,7 +602,7 @@ ADDED from [androidx.core:core:1.15.0] /home/nello/.gradle/caches/8.10.2/transfo
 		ADDED from [androidx.core:core:1.15.0] /home/nello/.gradle/caches/8.10.2/transforms/5afed6b4f1d991ff80bd244ba9bedf63/transformed/core-1.15.0/AndroidManifest.xml:24:9-44
 	android:name
 		ADDED from [androidx.core:core:1.15.0] /home/nello/.gradle/caches/8.10.2/transforms/5afed6b4f1d991ff80bd244ba9bedf63/transformed/core-1.15.0/AndroidManifest.xml:23:9-81
-permission#com.cappielloantonio.tempo.wear.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+permission#com.cappielloantonio.tempo.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
 ADDED from [androidx.core:core:1.15.0] /home/nello/.gradle/caches/8.10.2/transforms/5afed6b4f1d991ff80bd244ba9bedf63/transformed/core-1.15.0/AndroidManifest.xml:22:5-24:47
 	android:protectionLevel
 		ADDED from [androidx.core:core:1.15.0] /home/nello/.gradle/caches/8.10.2/transforms/5afed6b4f1d991ff80bd244ba9bedf63/transformed/core-1.15.0/AndroidManifest.xml:24:9-44
@@ -612,7 +612,7 @@ uses-permission#${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
 ADDED from [androidx.core:core:1.15.0] /home/nello/.gradle/caches/8.10.2/transforms/5afed6b4f1d991ff80bd244ba9bedf63/transformed/core-1.15.0/AndroidManifest.xml:26:5-97
 	android:name
 		ADDED from [androidx.core:core:1.15.0] /home/nello/.gradle/caches/8.10.2/transforms/5afed6b4f1d991ff80bd244ba9bedf63/transformed/core-1.15.0/AndroidManifest.xml:26:22-94
-uses-permission#com.cappielloantonio.tempo.wear.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+uses-permission#com.cappielloantonio.tempo.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
 ADDED from [androidx.core:core:1.15.0] /home/nello/.gradle/caches/8.10.2/transforms/5afed6b4f1d991ff80bd244ba9bedf63/transformed/core-1.15.0/AndroidManifest.xml:26:5-97
 	android:name
 		ADDED from [androidx.core:core:1.15.0] /home/nello/.gradle/caches/8.10.2/transforms/5afed6b4f1d991ff80bd244ba9bedf63/transformed/core-1.15.0/AndroidManifest.xml:26:22-94

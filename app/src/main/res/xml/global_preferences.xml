@@ -366,6 +366,13 @@
         app:key="wear_category"
         app:title="@string/settings_wear_title">
 
+        <!-- Primo passo del collegamento: manda le credenziali del server in uso al watch
+             (piano 014 §6). Senza questo il watch non può rispondere con il suo stato. -->
+        <Preference
+            android:key="wear_send_account"
+            android:summary="@string/settings_wear_send_account_summary"
+            android:title="@string/settings_wear_send_account" />
+
         <Preference
             android:key="wear_status"
             android:selectable="false"

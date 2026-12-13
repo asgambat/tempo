@@ -425,6 +425,7 @@ string companion_confirm
 string companion_downloads
 string companion_downloads_partial
 string companion_forget
+string companion_hint
 string companion_ignore
 string companion_ignored
 string companion_invalid

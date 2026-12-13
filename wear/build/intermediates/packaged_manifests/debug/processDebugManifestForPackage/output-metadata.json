@@ -4,7 +4,7 @@
     "type": "PACKAGED_MANIFESTS",
     "kind": "Directory"
   },
-  "applicationId": "com.cappielloantonio.tempo.wear",
+  "applicationId": "com.cappielloantonio.tempo",
   "variantName": "debug",
   "elements": [
     {

@@ -1,6 +1,6 @@
 1<?xml version="1.0" encoding="utf-8"?>
 2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-3    package="com.cappielloantonio.tempo.wear"
+3    package="com.cappielloantonio.tempo"
 4    android:versionCode="1"
 5    android:versionName="0.1.0" >
 6
@@ -60,323 +60,327 @@
 35
 36    <permission
 36-->[androidx.core:core:1.15.0] /home/nello/.gradle/caches/8.10.2/transforms/5afed6b4f1d991ff80bd244ba9bedf63/transformed/core-1.15.0/AndroidManifest.xml:22:5-24:47
-37        android:name="com.cappielloantonio.tempo.wear.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+37        android:name="com.cappielloantonio.tempo.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
 37-->[androidx.core:core:1.15.0] /home/nello/.gradle/caches/8.10.2/transforms/5afed6b4f1d991ff80bd244ba9bedf63/transformed/core-1.15.0/AndroidManifest.xml:23:9-81
 38        android:protectionLevel="signature" />
 38-->[androidx.core:core:1.15.0] /home/nello/.gradle/caches/8.10.2/transforms/5afed6b4f1d991ff80bd244ba9bedf63/transformed/core-1.15.0/AndroidManifest.xml:24:9-44
 39
-40    <uses-permission android:name="com.cappielloantonio.tempo.wear.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+40    <uses-permission android:name="com.cappielloantonio.tempo.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
 40-->[androidx.core:core:1.15.0] /home/nello/.gradle/caches/8.10.2/transforms/5afed6b4f1d991ff80bd244ba9bedf63/transformed/core-1.15.0/AndroidManifest.xml:26:5-97
 40-->[androidx.core:core:1.15.0] /home/nello/.gradle/caches/8.10.2/transforms/5afed6b4f1d991ff80bd244ba9bedf63/transformed/core-1.15.0/AndroidManifest.xml:26:22-94
-41
-42    <application
-42-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:21:5-134:19
-43        android:name="com.cappielloantonio.tempo.wear.WearApplication"
-43-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:22:9-40
-44        android:allowBackup="false"
-44-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:23:9-36
-45        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
-45-->[androidx.core:core:1.15.0] /home/nello/.gradle/caches/8.10.2/transforms/5afed6b4f1d991ff80bd244ba9bedf63/transformed/core-1.15.0/AndroidManifest.xml:28:18-86
-46        android:debuggable="true"
-47        android:extractNativeLibs="false"
-48        android:icon="@mipmap/ic_launcher"
-48-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:24:9-43
-49        android:label="@string/app_name"
-49-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:25:9-41
-50        android:roundIcon="@mipmap/ic_launcher_round"
-50-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:26:9-54
-51        android:supportsRtl="true"
-51-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:27:9-35
-52        android:theme="@style/Theme.Tempo.Wear"
-52-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:28:9-48
-53        android:usesCleartextTraffic="true" >
-53-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:29:9-44
-54        <meta-data
-54-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:31:9-33:36
-55            android:name="com.google.android.wearable.standalone"
-55-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:32:13-66
-56            android:value="true" />
-56-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:33:13-33
-57
-58        <!--
-59             singleTask: riaprire l'app da launcher/notifica riusa l'istanza e chiama
-60             onNewIntent, invece di ricrearla. Il WearNavigator di compose-navigation 1.6.2
-61             non ripristina la propria back stack, quindi una ricreazione lascerebbe il
-62             SwipeDismissableNavHost vuoto (schermata nera).
-63        -->
-64        <activity
-64-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:39:9-48:20
-65            android:name="com.cappielloantonio.tempo.wear.MainActivity"
-65-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:40:13-41
-66            android:exported="true"
-66-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:41:13-36
-67            android:launchMode="singleTask"
-67-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:42:13-44
-68            android:theme="@style/Theme.Tempo.Wear" >
-68-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:43:13-52
-69            <intent-filter>
-69-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:44:13-47:29
-70                <action android:name="android.intent.action.MAIN" />
-70-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:45:17-69
-70-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:45:25-66
-71
-72                <category android:name="android.intent.category.LAUNCHER" />
-72-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:46:17-77
-72-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:46:27-74
-73            </intent-filter>
-74        </activity>
+41    <!--
+42 I nomi delle classi sono qualificati per intero: con `applicationId` uguale a quello del
+43         telefono (v. build.gradle) il nome relativo ".WearApplication" verrebbe risolto sul
+44         package sbagliato.
+45    -->
+46    <application
+46-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:24:5-137:19
+47        android:name="com.cappielloantonio.tempo.wear.WearApplication"
+47-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:25:9-71
+48        android:allowBackup="false"
+48-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:26:9-36
+49        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+49-->[androidx.core:core:1.15.0] /home/nello/.gradle/caches/8.10.2/transforms/5afed6b4f1d991ff80bd244ba9bedf63/transformed/core-1.15.0/AndroidManifest.xml:28:18-86
+50        android:debuggable="true"
+51        android:extractNativeLibs="false"
+52        android:icon="@mipmap/ic_launcher"
+52-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:27:9-43
+53        android:label="@string/app_name"
+53-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:28:9-41
+54        android:roundIcon="@mipmap/ic_launcher_round"
+54-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:29:9-54
+55        android:supportsRtl="true"
+55-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:30:9-35
+56        android:theme="@style/Theme.Tempo.Wear"
+56-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:31:9-48
+57        android:usesCleartextTraffic="true" >
+57-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:32:9-44
+58        <meta-data
+58-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:34:9-36:36
+59            android:name="com.google.android.wearable.standalone"
+59-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:35:13-66
+60            android:value="true" />
+60-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:36:13-33
+61
+62        <!--
+63             singleTask: riaprire l'app da launcher/notifica riusa l'istanza e chiama
+64             onNewIntent, invece di ricrearla. Il WearNavigator di compose-navigation 1.6.2
+65             non ripristina la propria back stack, quindi una ricreazione lascerebbe il
+66             SwipeDismissableNavHost vuoto (schermata nera).
+67        -->
+68        <activity
+68-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:42:9-51:20
+69            android:name="com.cappielloantonio.tempo.wear.MainActivity"
+69-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:43:13-72
+70            android:exported="true"
+70-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:44:13-36
+71            android:launchMode="singleTask"
+71-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:45:13-44
+72            android:theme="@style/Theme.Tempo.Wear" >
+72-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:46:13-52
+73            <intent-filter>
+73-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:47:13-50:29
+74                <action android:name="android.intent.action.MAIN" />
+74-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:48:17-69
+74-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:48:25-66
 75
-76        <service
-76-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:50:9-57:19
-77            android:name="com.cappielloantonio.tempo.wear.playback.WearPlaybackService"
-77-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:51:13-57
-78            android:exported="true"
-78-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:52:13-36
-79            android:foregroundServiceType="mediaPlayback" >
-79-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:53:13-58
-80            <intent-filter>
-80-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:54:13-56:29
-81                <action android:name="androidx.media3.session.MediaSessionService" />
-81-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:55:17-86
-81-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:55:25-83
-82            </intent-filter>
-83        </service>
-84
-85        <!--
-86             Download offline dei file originali (Fase 3): un solo download alla volta,
-87             notifica di avanzamento in foreground. Nessuno scheduler: nessun download che
-88             riparte da solo dopo un riavvio del watch.
-89        -->
-90        <service
-90-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:62:9-65:56
-91            android:name="com.cappielloantonio.tempo.wear.download.WearDownloadService"
-91-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:63:13-57
-92            android:exported="false"
-92-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:64:13-37
-93            android:foregroundServiceType="dataSync" />
-93-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:65:13-53
-94
-95        <!--
-96             Ripresa dopo la morte del processo: il receiver è obbligatorio insieme a
-97             MediaSession.Callback.onPlaybackResumption, altrimenti i tasti delle cuffie
-98             non possono riavviare la sessione.
-99        -->
-100        <receiver
-100-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:70:9-76:20
-101            android:name="androidx.media3.session.MediaButtonReceiver"
-101-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:71:13-71
-102            android:exported="true" >
-102-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:72:13-36
-103            <intent-filter>
-103-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:73:13-75:29
-104                <action android:name="android.intent.action.MEDIA_BUTTON" />
-104-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:74:17-77
-104-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:74:25-74
-105            </intent-filter>
-106        </receiver>
-107
-108        <!--
-109             Companion opzionale (piano 014): se Google Play Services non c'è il servizio non viene
-110             mai creato. Credenziali via messaggio, impostazioni e download via data item.
-111             `BIND_LISTENER` è deprecato (lint WearableBindListener, blocca il build release): si
-112             dichiarano solo gli eventi usati, filtrati sul prefisso "/tempo" dei payload.
-113        -->
-114        <service
-114-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:82:9-99:19
-115            android:name="com.cappielloantonio.tempo.wear.companion.CompanionListenerService"
-115-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:83:13-63
-116            android:exported="true" >
-116-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:84:13-36
-117            <intent-filter>
-117-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:85:13-91:29
-118                <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
-118-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:86:17-91
-118-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:86:25-88
-119
-120                <data
-120-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:87:17-90:51
-121                    android:host="*"
-121-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:89:21-37
-122                    android:pathPrefix="/tempo"
-122-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:90:21-48
-123                    android:scheme="wear" />
-123-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:88:21-42
-124            </intent-filter>
-125            <intent-filter>
-125-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:92:13-98:29
-126                <action android:name="com.google.android.gms.wearable.DATA_CHANGED" />
-126-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:93:17-87
-126-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:93:25-84
-127
-128                <data
-128-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:87:17-90:51
-129                    android:host="*"
-129-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:89:21-37
-130                    android:pathPrefix="/tempo"
-130-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:90:21-48
-131                    android:scheme="wear" />
-131-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:88:21-42
-132            </intent-filter>
-133        </service>
-134
-135        <receiver
-135-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:101:9-103:40
-136            android:name="com.cappielloantonio.tempo.wear.companion.CompanionActionReceiver"
-136-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:102:13-62
-137            android:exported="false" />
-137-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:103:13-37
+76                <category android:name="android.intent.category.LAUNCHER" />
+76-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:49:17-77
+76-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:49:27-74
+77            </intent-filter>
+78        </activity>
+79
+80        <service
+80-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:53:9-60:19
+81            android:name="com.cappielloantonio.tempo.wear.playback.WearPlaybackService"
+81-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:54:13-88
+82            android:exported="true"
+82-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:55:13-36
+83            android:foregroundServiceType="mediaPlayback" >
+83-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:56:13-58
+84            <intent-filter>
+84-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:57:13-59:29
+85                <action android:name="androidx.media3.session.MediaSessionService" />
+85-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:58:17-86
+85-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:58:25-83
+86            </intent-filter>
+87        </service>
+88
+89        <!--
+90             Download offline dei file originali (Fase 3): un solo download alla volta,
+91             notifica di avanzamento in foreground. Nessuno scheduler: nessun download che
+92             riparte da solo dopo un riavvio del watch.
+93        -->
+94        <service
+94-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:65:9-68:56
+95            android:name="com.cappielloantonio.tempo.wear.download.WearDownloadService"
+95-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:66:13-88
+96            android:exported="false"
+96-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:67:13-37
+97            android:foregroundServiceType="dataSync" />
+97-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:68:13-53
+98
+99        <!--
+100             Ripresa dopo la morte del processo: il receiver è obbligatorio insieme a
+101             MediaSession.Callback.onPlaybackResumption, altrimenti i tasti delle cuffie
+102             non possono riavviare la sessione.
+103        -->
+104        <receiver
+104-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:73:9-79:20
+105            android:name="androidx.media3.session.MediaButtonReceiver"
+105-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:74:13-71
+106            android:exported="true" >
+106-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:75:13-36
+107            <intent-filter>
+107-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:76:13-78:29
+108                <action android:name="android.intent.action.MEDIA_BUTTON" />
+108-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:77:17-77
+108-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:77:25-74
+109            </intent-filter>
+110        </receiver>
+111
+112        <!--
+113             Companion opzionale (piano 014): se Google Play Services non c'è il servizio non viene
+114             mai creato. Credenziali via messaggio, impostazioni e download via data item.
+115             `BIND_LISTENER` è deprecato (lint WearableBindListener, blocca il build release): si
+116             dichiarano solo gli eventi usati, filtrati sul prefisso "/tempo" dei payload.
+117        -->
+118        <service
+118-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:85:9-102:19
+119            android:name="com.cappielloantonio.tempo.wear.companion.CompanionListenerService"
+119-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:86:13-94
+120            android:exported="true" >
+120-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:87:13-36
+121            <intent-filter>
+121-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:88:13-94:29
+122                <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
+122-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:89:17-91
+122-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:89:25-88
+123
+124                <data
+124-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:90:17-93:51
+125                    android:host="*"
+125-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:92:21-37
+126                    android:pathPrefix="/tempo"
+126-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:93:21-48
+127                    android:scheme="wear" />
+127-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:91:21-42
+128            </intent-filter>
+129            <intent-filter>
+129-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:95:13-101:29
+130                <action android:name="com.google.android.gms.wearable.DATA_CHANGED" />
+130-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:96:17-87
+130-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:96:25-84
+131
+132                <data
+132-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:90:17-93:51
+133                    android:host="*"
+133-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:92:21-37
+134                    android:pathPrefix="/tempo"
+134-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:93:21-48
+135                    android:scheme="wear" />
+135-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:91:21-42
+136            </intent-filter>
+137        </service>
 138
-139        <!--
-140             Tile del quadrante (piano 016). Il permesso garantisce che solo il sistema possa
-141             collegarsi al provider; nessun nuovo permesso runtime.
-142        -->
-143        <service
-143-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:107:9-116:19
-144            android:name="com.cappielloantonio.tempo.wear.tile.TempoTileService"
-144-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:108:13-50
-145            android:description="@string/tile_description"
-145-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:111:13-59
-146            android:exported="true"
-146-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:109:13-36
-147            android:label="@string/tile_label"
-147-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:110:13-47
-148            android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER" >
-148-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:112:13-91
-149            <intent-filter>
-149-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:113:13-115:29
-150                <action android:name="androidx.wear.tiles.action.BIND_TILE_PROVIDER" />
-150-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:114:17-88
-150-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:114:25-85
-151            </intent-filter>
-152        </service>
-153
-154        <!--
-155             Le azioni del tile possono avviare solo un'Activity: questo trampolino invisibile
-156             inoltra i comandi al servizio di riproduzione senza aprire la UI.
-157        -->
-158        <activity
-158-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:120:9-126:61
-159            android:name="com.cappielloantonio.tempo.wear.tile.TileActionActivity"
-159-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:121:13-52
-160            android:excludeFromRecents="true"
-160-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:123:13-46
-161            android:exported="true"
-161-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:122:13-36
-162            android:noHistory="true"
-162-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:124:13-37
-163            android:taskAffinity=""
-163-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:125:13-36
-164            android:theme="@style/Theme.Tempo.TileAction" />
-164-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:126:13-58
-165
-166        <!-- Copertine per notifica e ongoing activity: nessuna credenziale nel content://. -->
-167        <provider
-168            android:name="com.cappielloantonio.tempo.wear.provider.WearArtworkProvider"
-168-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:130:13-57
-169            android:authorities="com.cappielloantonio.tempo.wear.artwork"
-169-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:131:13-59
-170            android:exported="true"
-170-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:132:13-36
-171            android:grantUriPermissions="true" />
-171-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:133:13-47
-172
-173        <uses-library
-173-->[androidx.wear.compose:compose-foundation:1.6.2] /home/nello/.gradle/caches/8.10.2/transforms/97771ea68a309fc1f64268306448f344/transformed/compose-foundation-1.6.2/AndroidManifest.xml:23:9-25:40
-174            android:name="wear-sdk"
-174-->[androidx.wear.compose:compose-foundation:1.6.2] /home/nello/.gradle/caches/8.10.2/transforms/97771ea68a309fc1f64268306448f344/transformed/compose-foundation-1.6.2/AndroidManifest.xml:24:13-36
-175            android:required="false" />
-175-->[androidx.wear.compose:compose-foundation:1.6.2] /home/nello/.gradle/caches/8.10.2/transforms/97771ea68a309fc1f64268306448f344/transformed/compose-foundation-1.6.2/AndroidManifest.xml:25:13-37
+139        <receiver
+139-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:104:9-106:40
+140            android:name="com.cappielloantonio.tempo.wear.companion.CompanionActionReceiver"
+140-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:105:13-93
+141            android:exported="false" />
+141-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:106:13-37
+142
+143        <!--
+144             Tile del quadrante (piano 016). Il permesso garantisce che solo il sistema possa
+145             collegarsi al provider; nessun nuovo permesso runtime.
+146        -->
+147        <service
+147-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:110:9-119:19
+148            android:name="com.cappielloantonio.tempo.wear.tile.TempoTileService"
+148-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:111:13-81
+149            android:description="@string/tile_description"
+149-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:114:13-59
+150            android:exported="true"
+150-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:112:13-36
+151            android:label="@string/tile_label"
+151-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:113:13-47
+152            android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER" >
+152-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:115:13-91
+153            <intent-filter>
+153-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:116:13-118:29
+154                <action android:name="androidx.wear.tiles.action.BIND_TILE_PROVIDER" />
+154-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:117:17-88
+154-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:117:25-85
+155            </intent-filter>
+156        </service>
+157
+158        <!--
+159             Le azioni del tile possono avviare solo un'Activity: questo trampolino invisibile
+160             inoltra i comandi al servizio di riproduzione senza aprire la UI.
+161        -->
+162        <activity
+162-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:123:9-129:61
+163            android:name="com.cappielloantonio.tempo.wear.tile.TileActionActivity"
+163-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:124:13-83
+164            android:excludeFromRecents="true"
+164-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:126:13-46
+165            android:exported="true"
+165-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:125:13-36
+166            android:noHistory="true"
+166-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:127:13-37
+167            android:taskAffinity=""
+167-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:128:13-36
+168            android:theme="@style/Theme.Tempo.TileAction" />
+168-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:129:13-58
+169
+170        <!-- Copertine per notifica e ongoing activity: nessuna credenziale nel content://. -->
+171        <provider
+172            android:name="com.cappielloantonio.tempo.wear.provider.WearArtworkProvider"
+172-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:133:13-88
+173            android:authorities="com.cappielloantonio.tempo.artwork"
+173-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:134:13-59
+174            android:exported="true"
+174-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:135:13-36
+175            android:grantUriPermissions="true" />
+175-->/mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:136:13-47
 176
-177        <activity
-177-->[com.google.android.gms:play-services-base:18.5.0] /home/nello/.gradle/caches/8.10.2/transforms/25c6837d78856d4227b762e78a573804/transformed/play-services-base-18.5.0/AndroidManifest.xml:5:9-173
-178            android:name="com.google.android.gms.common.api.GoogleApiActivity"
-178-->[com.google.android.gms:play-services-base:18.5.0] /home/nello/.gradle/caches/8.10.2/transforms/25c6837d78856d4227b762e78a573804/transformed/play-services-base-18.5.0/AndroidManifest.xml:5:19-85
-179            android:exported="false"
-179-->[com.google.android.gms:play-services-base:18.5.0] /home/nello/.gradle/caches/8.10.2/transforms/25c6837d78856d4227b762e78a573804/transformed/play-services-base-18.5.0/AndroidManifest.xml:5:146-170
-180            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
-180-->[com.google.android.gms:play-services-base:18.5.0] /home/nello/.gradle/caches/8.10.2/transforms/25c6837d78856d4227b762e78a573804/transformed/play-services-base-18.5.0/AndroidManifest.xml:5:86-145
-181
-182        <meta-data
-182-->[com.google.android.gms:play-services-basement:18.4.0] /home/nello/.gradle/caches/8.10.2/transforms/560f9ef1db4092f45850a0faa2b7187e/transformed/play-services-basement-18.4.0/AndroidManifest.xml:6:9-122
-183            android:name="com.google.android.gms.version"
-183-->[com.google.android.gms:play-services-basement:18.4.0] /home/nello/.gradle/caches/8.10.2/transforms/560f9ef1db4092f45850a0faa2b7187e/transformed/play-services-basement-18.4.0/AndroidManifest.xml:6:20-65
-184            android:value="@integer/google_play_services_version" />
-184-->[com.google.android.gms:play-services-basement:18.4.0] /home/nello/.gradle/caches/8.10.2/transforms/560f9ef1db4092f45850a0faa2b7187e/transformed/play-services-basement-18.4.0/AndroidManifest.xml:6:66-119
+177        <uses-library
+177-->[androidx.wear.compose:compose-foundation:1.6.2] /home/nello/.gradle/caches/8.10.2/transforms/97771ea68a309fc1f64268306448f344/transformed/compose-foundation-1.6.2/AndroidManifest.xml:23:9-25:40
+178            android:name="wear-sdk"
+178-->[androidx.wear.compose:compose-foundation:1.6.2] /home/nello/.gradle/caches/8.10.2/transforms/97771ea68a309fc1f64268306448f344/transformed/compose-foundation-1.6.2/AndroidManifest.xml:24:13-36
+179            android:required="false" />
+179-->[androidx.wear.compose:compose-foundation:1.6.2] /home/nello/.gradle/caches/8.10.2/transforms/97771ea68a309fc1f64268306448f344/transformed/compose-foundation-1.6.2/AndroidManifest.xml:25:13-37
+180
+181        <activity
+181-->[com.google.android.gms:play-services-base:18.5.0] /home/nello/.gradle/caches/8.10.2/transforms/25c6837d78856d4227b762e78a573804/transformed/play-services-base-18.5.0/AndroidManifest.xml:5:9-173
+182            android:name="com.google.android.gms.common.api.GoogleApiActivity"
+182-->[com.google.android.gms:play-services-base:18.5.0] /home/nello/.gradle/caches/8.10.2/transforms/25c6837d78856d4227b762e78a573804/transformed/play-services-base-18.5.0/AndroidManifest.xml:5:19-85
+183            android:exported="false"
+183-->[com.google.android.gms:play-services-base:18.5.0] /home/nello/.gradle/caches/8.10.2/transforms/25c6837d78856d4227b762e78a573804/transformed/play-services-base-18.5.0/AndroidManifest.xml:5:146-170
+184            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+184-->[com.google.android.gms:play-services-base:18.5.0] /home/nello/.gradle/caches/8.10.2/transforms/25c6837d78856d4227b762e78a573804/transformed/play-services-base-18.5.0/AndroidManifest.xml:5:86-145
 185
-186        <provider
-186-->[androidx.emoji2:emoji2:1.4.0] /home/nello/.gradle/caches/8.10.2/transforms/802493bd952168b02af12f7eb62b1f1b/transformed/emoji2-1.4.0/AndroidManifest.xml:24:9-32:20
-187            android:name="androidx.startup.InitializationProvider"
-187-->[androidx.emoji2:emoji2:1.4.0] /home/nello/.gradle/caches/8.10.2/transforms/802493bd952168b02af12f7eb62b1f1b/transformed/emoji2-1.4.0/AndroidManifest.xml:25:13-67
-188            android:authorities="com.cappielloantonio.tempo.wear.androidx-startup"
-188-->[androidx.emoji2:emoji2:1.4.0] /home/nello/.gradle/caches/8.10.2/transforms/802493bd952168b02af12f7eb62b1f1b/transformed/emoji2-1.4.0/AndroidManifest.xml:26:13-68
-189            android:exported="false" >
-189-->[androidx.emoji2:emoji2:1.4.0] /home/nello/.gradle/caches/8.10.2/transforms/802493bd952168b02af12f7eb62b1f1b/transformed/emoji2-1.4.0/AndroidManifest.xml:27:13-37
-190            <meta-data
-190-->[androidx.emoji2:emoji2:1.4.0] /home/nello/.gradle/caches/8.10.2/transforms/802493bd952168b02af12f7eb62b1f1b/transformed/emoji2-1.4.0/AndroidManifest.xml:29:13-31:52
-191                android:name="androidx.emoji2.text.EmojiCompatInitializer"
-191-->[androidx.emoji2:emoji2:1.4.0] /home/nello/.gradle/caches/8.10.2/transforms/802493bd952168b02af12f7eb62b1f1b/transformed/emoji2-1.4.0/AndroidManifest.xml:30:17-75
-192                android:value="androidx.startup" />
-192-->[androidx.emoji2:emoji2:1.4.0] /home/nello/.gradle/caches/8.10.2/transforms/802493bd952168b02af12f7eb62b1f1b/transformed/emoji2-1.4.0/AndroidManifest.xml:31:17-49
-193            <meta-data
-193-->[androidx.lifecycle:lifecycle-process:2.9.0] /home/nello/.gradle/caches/8.10.2/transforms/20169edae579bb05762e9d0a08f63e9b/transformed/lifecycle-process-2.9.0/AndroidManifest.xml:29:13-31:52
-194                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
-194-->[androidx.lifecycle:lifecycle-process:2.9.0] /home/nello/.gradle/caches/8.10.2/transforms/20169edae579bb05762e9d0a08f63e9b/transformed/lifecycle-process-2.9.0/AndroidManifest.xml:30:17-78
-195                android:value="androidx.startup" />
-195-->[androidx.lifecycle:lifecycle-process:2.9.0] /home/nello/.gradle/caches/8.10.2/transforms/20169edae579bb05762e9d0a08f63e9b/transformed/lifecycle-process-2.9.0/AndroidManifest.xml:31:17-49
-196            <meta-data
-196-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/nello/.gradle/caches/8.10.2/transforms/b11af3bef79a91e332a0589b13e1ac45/transformed/profileinstaller-1.4.0/AndroidManifest.xml:29:13-31:52
-197                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
-197-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/nello/.gradle/caches/8.10.2/transforms/b11af3bef79a91e332a0589b13e1ac45/transformed/profileinstaller-1.4.0/AndroidManifest.xml:30:17-85
-198                android:value="androidx.startup" />
-198-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/nello/.gradle/caches/8.10.2/transforms/b11af3bef79a91e332a0589b13e1ac45/transformed/profileinstaller-1.4.0/AndroidManifest.xml:31:17-49
-199        </provider>
-200
-201        <service
-201-->[androidx.room:room-runtime:2.6.1] /home/nello/.gradle/caches/8.10.2/transforms/4c60974d2cfc35cd7890e761004e8bc5/transformed/room-runtime-2.6.1/AndroidManifest.xml:24:9-28:63
-202            android:name="androidx.room.MultiInstanceInvalidationService"
-202-->[androidx.room:room-runtime:2.6.1] /home/nello/.gradle/caches/8.10.2/transforms/4c60974d2cfc35cd7890e761004e8bc5/transformed/room-runtime-2.6.1/AndroidManifest.xml:25:13-74
-203            android:directBootAware="true"
-203-->[androidx.room:room-runtime:2.6.1] /home/nello/.gradle/caches/8.10.2/transforms/4c60974d2cfc35cd7890e761004e8bc5/transformed/room-runtime-2.6.1/AndroidManifest.xml:26:13-43
-204            android:exported="false" />
-204-->[androidx.room:room-runtime:2.6.1] /home/nello/.gradle/caches/8.10.2/transforms/4c60974d2cfc35cd7890e761004e8bc5/transformed/room-runtime-2.6.1/AndroidManifest.xml:27:13-37
-205
-206        <receiver
-206-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/nello/.gradle/caches/8.10.2/transforms/b11af3bef79a91e332a0589b13e1ac45/transformed/profileinstaller-1.4.0/AndroidManifest.xml:34:9-52:20
-207            android:name="androidx.profileinstaller.ProfileInstallReceiver"
-207-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/nello/.gradle/caches/8.10.2/transforms/b11af3bef79a91e332a0589b13e1ac45/transformed/profileinstaller-1.4.0/AndroidManifest.xml:35:13-76
-208            android:directBootAware="false"
-208-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/nello/.gradle/caches/8.10.2/transforms/b11af3bef79a91e332a0589b13e1ac45/transformed/profileinstaller-1.4.0/AndroidManifest.xml:36:13-44
-209            android:enabled="true"
-209-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/nello/.gradle/caches/8.10.2/transforms/b11af3bef79a91e332a0589b13e1ac45/transformed/profileinstaller-1.4.0/AndroidManifest.xml:37:13-35
-210            android:exported="true"
-210-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/nello/.gradle/caches/8.10.2/transforms/b11af3bef79a91e332a0589b13e1ac45/transformed/profileinstaller-1.4.0/AndroidManifest.xml:38:13-36
-211            android:permission="android.permission.DUMP" >
-211-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/nello/.gradle/caches/8.10.2/transforms/b11af3bef79a91e332a0589b13e1ac45/transformed/profileinstaller-1.4.0/AndroidManifest.xml:39:13-57
-212            <intent-filter>
-212-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/nello/.gradle/caches/8.10.2/transforms/b11af3bef79a91e332a0589b13e1ac45/transformed/profileinstaller-1.4.0/AndroidManifest.xml:40:13-42:29
-213                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
-213-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/nello/.gradle/caches/8.10.2/transforms/b11af3bef79a91e332a0589b13e1ac45/transformed/profileinstaller-1.4.0/AndroidManifest.xml:41:17-91
-213-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/nello/.gradle/caches/8.10.2/transforms/b11af3bef79a91e332a0589b13e1ac45/transformed/profileinstaller-1.4.0/AndroidManifest.xml:41:25-88
-214            </intent-filter>
-215            <intent-filter>
-215-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/nello/.gradle/caches/8.10.2/transforms/b11af3bef79a91e332a0589b13e1ac45/transformed/profileinstaller-1.4.0/AndroidManifest.xml:43:13-45:29
-216                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
-216-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/nello/.gradle/caches/8.10.2/transforms/b11af3bef79a91e332a0589b13e1ac45/transformed/profileinstaller-1.4.0/AndroidManifest.xml:44:17-85
-216-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/nello/.gradle/caches/8.10.2/transforms/b11af3bef79a91e332a0589b13e1ac45/transformed/profileinstaller-1.4.0/AndroidManifest.xml:44:25-82
-217            </intent-filter>
-218            <intent-filter>
-218-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/nello/.gradle/caches/8.10.2/transforms/b11af3bef79a91e332a0589b13e1ac45/transformed/profileinstaller-1.4.0/AndroidManifest.xml:46:13-48:29
-219                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
-219-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/nello/.gradle/caches/8.10.2/transforms/b11af3bef79a91e332a0589b13e1ac45/transformed/profileinstaller-1.4.0/AndroidManifest.xml:47:17-88
-219-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/nello/.gradle/caches/8.10.2/transforms/b11af3bef79a91e332a0589b13e1ac45/transformed/profileinstaller-1.4.0/AndroidManifest.xml:47:25-85
-220            </intent-filter>
-221            <intent-filter>
-221-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/nello/.gradle/caches/8.10.2/transforms/b11af3bef79a91e332a0589b13e1ac45/transformed/profileinstaller-1.4.0/AndroidManifest.xml:49:13-51:29
-222                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
-222-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/nello/.gradle/caches/8.10.2/transforms/b11af3bef79a91e332a0589b13e1ac45/transformed/profileinstaller-1.4.0/AndroidManifest.xml:50:17-95
-222-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/nello/.gradle/caches/8.10.2/transforms/b11af3bef79a91e332a0589b13e1ac45/transformed/profileinstaller-1.4.0/AndroidManifest.xml:50:25-92
-223            </intent-filter>
-224        </receiver>
-225    </application>
-226
-227</manifest>
+186        <meta-data
+186-->[com.google.android.gms:play-services-basement:18.4.0] /home/nello/.gradle/caches/8.10.2/transforms/560f9ef1db4092f45850a0faa2b7187e/transformed/play-services-basement-18.4.0/AndroidManifest.xml:6:9-122
+187            android:name="com.google.android.gms.version"
+187-->[com.google.android.gms:play-services-basement:18.4.0] /home/nello/.gradle/caches/8.10.2/transforms/560f9ef1db4092f45850a0faa2b7187e/transformed/play-services-basement-18.4.0/AndroidManifest.xml:6:20-65
+188            android:value="@integer/google_play_services_version" />
+188-->[com.google.android.gms:play-services-basement:18.4.0] /home/nello/.gradle/caches/8.10.2/transforms/560f9ef1db4092f45850a0faa2b7187e/transformed/play-services-basement-18.4.0/AndroidManifest.xml:6:66-119
+189
+190        <provider
+190-->[androidx.emoji2:emoji2:1.4.0] /home/nello/.gradle/caches/8.10.2/transforms/802493bd952168b02af12f7eb62b1f1b/transformed/emoji2-1.4.0/AndroidManifest.xml:24:9-32:20
+191            android:name="androidx.startup.InitializationProvider"
+191-->[androidx.emoji2:emoji2:1.4.0] /home/nello/.gradle/caches/8.10.2/transforms/802493bd952168b02af12f7eb62b1f1b/transformed/emoji2-1.4.0/AndroidManifest.xml:25:13-67
+192            android:authorities="com.cappielloantonio.tempo.androidx-startup"
+192-->[androidx.emoji2:emoji2:1.4.0] /home/nello/.gradle/caches/8.10.2/transforms/802493bd952168b02af12f7eb62b1f1b/transformed/emoji2-1.4.0/AndroidManifest.xml:26:13-68
+193            android:exported="false" >
+193-->[androidx.emoji2:emoji2:1.4.0] /home/nello/.gradle/caches/8.10.2/transforms/802493bd952168b02af12f7eb62b1f1b/transformed/emoji2-1.4.0/AndroidManifest.xml:27:13-37
+194            <meta-data
+194-->[androidx.emoji2:emoji2:1.4.0] /home/nello/.gradle/caches/8.10.2/transforms/802493bd952168b02af12f7eb62b1f1b/transformed/emoji2-1.4.0/AndroidManifest.xml:29:13-31:52
+195                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+195-->[androidx.emoji2:emoji2:1.4.0] /home/nello/.gradle/caches/8.10.2/transforms/802493bd952168b02af12f7eb62b1f1b/transformed/emoji2-1.4.0/AndroidManifest.xml:30:17-75
+196                android:value="androidx.startup" />
+196-->[androidx.emoji2:emoji2:1.4.0] /home/nello/.gradle/caches/8.10.2/transforms/802493bd952168b02af12f7eb62b1f1b/transformed/emoji2-1.4.0/AndroidManifest.xml:31:17-49
+197            <meta-data
+197-->[androidx.lifecycle:lifecycle-process:2.9.0] /home/nello/.gradle/caches/8.10.2/transforms/20169edae579bb05762e9d0a08f63e9b/transformed/lifecycle-process-2.9.0/AndroidManifest.xml:29:13-31:52
+198                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
+198-->[androidx.lifecycle:lifecycle-process:2.9.0] /home/nello/.gradle/caches/8.10.2/transforms/20169edae579bb05762e9d0a08f63e9b/transformed/lifecycle-process-2.9.0/AndroidManifest.xml:30:17-78
+199                android:value="androidx.startup" />
+199-->[androidx.lifecycle:lifecycle-process:2.9.0] /home/nello/.gradle/caches/8.10.2/transforms/20169edae579bb05762e9d0a08f63e9b/transformed/lifecycle-process-2.9.0/AndroidManifest.xml:31:17-49
+200            <meta-data
+200-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/nello/.gradle/caches/8.10.2/transforms/b11af3bef79a91e332a0589b13e1ac45/transformed/profileinstaller-1.4.0/AndroidManifest.xml:29:13-31:52
+201                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
+201-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/nello/.gradle/caches/8.10.2/transforms/b11af3bef79a91e332a0589b13e1ac45/transformed/profileinstaller-1.4.0/AndroidManifest.xml:30:17-85
+202                android:value="androidx.startup" />
+202-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/nello/.gradle/caches/8.10.2/transforms/b11af3bef79a91e332a0589b13e1ac45/transformed/profileinstaller-1.4.0/AndroidManifest.xml:31:17-49
+203        </provider>
+204
+205        <service
+205-->[androidx.room:room-runtime:2.6.1] /home/nello/.gradle/caches/8.10.2/transforms/4c60974d2cfc35cd7890e761004e8bc5/transformed/room-runtime-2.6.1/AndroidManifest.xml:24:9-28:63
+206            android:name="androidx.room.MultiInstanceInvalidationService"
+206-->[androidx.room:room-runtime:2.6.1] /home/nello/.gradle/caches/8.10.2/transforms/4c60974d2cfc35cd7890e761004e8bc5/transformed/room-runtime-2.6.1/AndroidManifest.xml:25:13-74
+207            android:directBootAware="true"
+207-->[androidx.room:room-runtime:2.6.1] /home/nello/.gradle/caches/8.10.2/transforms/4c60974d2cfc35cd7890e761004e8bc5/transformed/room-runtime-2.6.1/AndroidManifest.xml:26:13-43
+208            android:exported="false" />
+208-->[androidx.room:room-runtime:2.6.1] /home/nello/.gradle/caches/8.10.2/transforms/4c60974d2cfc35cd7890e761004e8bc5/transformed/room-runtime-2.6.1/AndroidManifest.xml:27:13-37
+209
+210        <receiver
+210-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/nello/.gradle/caches/8.10.2/transforms/b11af3bef79a91e332a0589b13e1ac45/transformed/profileinstaller-1.4.0/AndroidManifest.xml:34:9-52:20
+211            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+211-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/nello/.gradle/caches/8.10.2/transforms/b11af3bef79a91e332a0589b13e1ac45/transformed/profileinstaller-1.4.0/AndroidManifest.xml:35:13-76
+212            android:directBootAware="false"
+212-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/nello/.gradle/caches/8.10.2/transforms/b11af3bef79a91e332a0589b13e1ac45/transformed/profileinstaller-1.4.0/AndroidManifest.xml:36:13-44
+213            android:enabled="true"
+213-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/nello/.gradle/caches/8.10.2/transforms/b11af3bef79a91e332a0589b13e1ac45/transformed/profileinstaller-1.4.0/AndroidManifest.xml:37:13-35
+214            android:exported="true"
+214-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/nello/.gradle/caches/8.10.2/transforms/b11af3bef79a91e332a0589b13e1ac45/transformed/profileinstaller-1.4.0/AndroidManifest.xml:38:13-36
+215            android:permission="android.permission.DUMP" >
+215-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/nello/.gradle/caches/8.10.2/transforms/b11af3bef79a91e332a0589b13e1ac45/transformed/profileinstaller-1.4.0/AndroidManifest.xml:39:13-57
+216            <intent-filter>
+216-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/nello/.gradle/caches/8.10.2/transforms/b11af3bef79a91e332a0589b13e1ac45/transformed/profileinstaller-1.4.0/AndroidManifest.xml:40:13-42:29
+217                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+217-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/nello/.gradle/caches/8.10.2/transforms/b11af3bef79a91e332a0589b13e1ac45/transformed/profileinstaller-1.4.0/AndroidManifest.xml:41:17-91
+217-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/nello/.gradle/caches/8.10.2/transforms/b11af3bef79a91e332a0589b13e1ac45/transformed/profileinstaller-1.4.0/AndroidManifest.xml:41:25-88
+218            </intent-filter>
+219            <intent-filter>
+219-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/nello/.gradle/caches/8.10.2/transforms/b11af3bef79a91e332a0589b13e1ac45/transformed/profileinstaller-1.4.0/AndroidManifest.xml:43:13-45:29
+220                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+220-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/nello/.gradle/caches/8.10.2/transforms/b11af3bef79a91e332a0589b13e1ac45/transformed/profileinstaller-1.4.0/AndroidManifest.xml:44:17-85
+220-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/nello/.gradle/caches/8.10.2/transforms/b11af3bef79a91e332a0589b13e1ac45/transformed/profileinstaller-1.4.0/AndroidManifest.xml:44:25-82
+221            </intent-filter>
+222            <intent-filter>
+222-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/nello/.gradle/caches/8.10.2/transforms/b11af3bef79a91e332a0589b13e1ac45/transformed/profileinstaller-1.4.0/AndroidManifest.xml:46:13-48:29
+223                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+223-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/nello/.gradle/caches/8.10.2/transforms/b11af3bef79a91e332a0589b13e1ac45/transformed/profileinstaller-1.4.0/AndroidManifest.xml:47:17-88
+223-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/nello/.gradle/caches/8.10.2/transforms/b11af3bef79a91e332a0589b13e1ac45/transformed/profileinstaller-1.4.0/AndroidManifest.xml:47:25-85
+224            </intent-filter>
+225            <intent-filter>
+225-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/nello/.gradle/caches/8.10.2/transforms/b11af3bef79a91e332a0589b13e1ac45/transformed/profileinstaller-1.4.0/AndroidManifest.xml:49:13-51:29
+226                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+226-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/nello/.gradle/caches/8.10.2/transforms/b11af3bef79a91e332a0589b13e1ac45/transformed/profileinstaller-1.4.0/AndroidManifest.xml:50:17-95
+226-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/nello/.gradle/caches/8.10.2/transforms/b11af3bef79a91e332a0589b13e1ac45/transformed/profileinstaller-1.4.0/AndroidManifest.xml:50:25-92
+227            </intent-filter>
+228        </receiver>
+229    </application>
+230
+231</manifest>

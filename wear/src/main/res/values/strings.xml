@@ -211,6 +211,7 @@
     <string name="companion_section">From phone</string>
     <string name="companion_status_label">Companion</string>
     <string name="companion_none">No companion data</string>
+    <string name="companion_hint">On the phone: Settings → Wear OS → Send account to the watch</string>
     <string name="companion_forget">Forget companion data</string>
     <string name="companion_channel">Phone companion</string>
     <string name="companion_watch">watch</string>

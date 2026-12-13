@@ -46,6 +46,7 @@ import com.cappielloantonio.tempo.util.DownloadUtil;
 import com.cappielloantonio.tempo.util.Preferences;
 import com.cappielloantonio.tempo.util.UIUtil;
 import com.cappielloantonio.tempo.util.WearBridgeUi;
+import com.cappielloantonio.tempo.weartransfer.CompanionPayloads;
 import com.cappielloantonio.tempo.weartransfer.WearTransfer;
 import com.cappielloantonio.tempo.weartransfer.WearTransferHolder;
 import com.cappielloantonio.tempo.viewmodel.SettingViewModel;
@@ -154,6 +155,14 @@ public class SettingsFragment extends PreferenceFragmentCompat {
             return;
         }
 
+        Preference sendAccount = findPreference("wear_send_account");
+        if (sendAccount != null) {
+            sendAccount.setOnPreferenceClickListener(preference -> {
+                confirmSendWearAccount();
+                return true;
+            });
+        }
+
         Preference sendSettings = findPreference("wear_send_settings");
         if (sendSettings != null) {
             sendSettings.setOnPreferenceClickListener(preference -> {
@@ -169,6 +178,35 @@ public class SettingsFragment extends PreferenceFragmentCompat {
                 return true;
             });
         }
+    }
+
+    /**
+     * Collegamento del watch: invia le credenziali del server in uso (piano 014 §6). È l'unico
+     * passo necessario sul telefono; da lì il watch è autonomo.
+     */
+    private void confirmSendWearAccount() {
+        CompanionPayloads.AccountPayload account = WearBridgeUi.accountPayload();
+
+        if (account == null) {
+            Toast.makeText(requireContext(), R.string.wear_send_no_account, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.settings_wear_send_account)
+                .setMessage(getString(R.string.wear_send_account_confirm, account.username, account.serverName))
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.settings_wear_send_account, (dialog, which) -> sendWearAccount(account))
+                .show();
+    }
+
+    private void sendWearAccount(CompanionPayloads.AccountPayload account) {
+        WearTransfer transfer = WearTransferHolder.get();
+
+        if (transfer == null) return;
+
+        transfer.sendAccount(requireContext(), account, result -> requireActivity().runOnUiThread(() ->
+                Toast.makeText(requireContext(), WearBridgeUi.resultMessage(result), Toast.LENGTH_SHORT).show()));
     }
 
     private void sendWearSettings() {

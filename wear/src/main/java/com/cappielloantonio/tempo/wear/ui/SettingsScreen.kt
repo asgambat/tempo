@@ -156,6 +156,20 @@ fun SettingsScreen(
                     label = { Text(stringResource(R.string.companion_forget)) },
                 )
             }
+        } else {
+            // Il collegamento parte solo dal telefono: qui si dice quale voce cercare, invece di
+            // lasciare il watch in attesa senza spiegazioni.
+            item {
+                Text(
+                    text = stringResource(R.string.companion_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 4.dp),
+                )
+            }
         }
 
         item { SectionHeader(stringResource(R.string.settings_info)) }

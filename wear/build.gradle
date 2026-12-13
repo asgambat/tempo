@@ -9,7 +9,11 @@ android {
     buildToolsVersion = '35.0.0'
 
     defaultConfig {
-        applicationId 'com.cappielloantonio.tempo.wear'
+        // Stesso applicationId del flavor `tempo` del telefono, NON uno proprio: il Wearable Data
+        // Layer (companion, piano 014) consegna messaggi e data item solo tra app con lo stesso
+        // package name e firmate con la stessa chiave; con `...tempo.wear` il companion non poteva
+        // funzionare (nessun errore, nessun messaggio). Il namespace resta `...tempo.wear`.
+        applicationId 'com.cappielloantonio.tempo'
         minSdkVersion 34
         targetSdk 35
 

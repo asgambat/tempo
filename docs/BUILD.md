@@ -114,7 +114,7 @@ richiederebbe un APK/track separato con `required="true"`. `com.google.android.g
 
 ### 2.1.2 Modulo `:wear` (Fasi 0–4)
 
-Il modulo `:wear` esiste dalla **Fase 0** come scheletro compilabile: `applicationId` proprio (`com.cappielloantonio.tempo.wear`), `minSdk 34`, ABI `armeabi-v7a` e `arm64-v8a`, nessun flavor e nessuna dipendenza da Google Play Services; è un'app **indipendente** da `:app`, pensata per il sideload sul watch. Il client Subsonic è stato estratto nel modulo **`:core`** (package invariati): `settings.gradle` include `':app'`, `':core'`, `':wear'` e `':companion'`. Su host aarch64 le build del watch sono più pesanti (dexing): se il daemon viene ucciso per OOM usare `--no-daemon --max-workers=1 -Dorg.gradle.workers.max=1 -Dorg.gradle.jvmargs=-Xmx1200m -Pkotlin.compiler.execution.strategy=in-process`.
+Il modulo `:wear` esiste dalla **Fase 0** come scheletro compilabile: `applicationId` uguale al flavor `tempo` del telefono (`com.cappielloantonio.tempo`, namespace `...tempo.wear`: il Wearable Data Layer richiede lo stesso package name e la stessa firma), `minSdk 34`, ABI `armeabi-v7a` e `arm64-v8a`, nessun flavor e nessuna dipendenza da Google Play Services; è un'app **indipendente** da `:app`, pensata per il sideload sul watch. Il client Subsonic è stato estratto nel modulo **`:core`** (package invariati): `settings.gradle` include `':app'`, `':core'`, `':wear'` e `':companion'`. Su host aarch64 le build del watch sono più pesanti (dexing): se il daemon viene ucciso per OOM usare `--no-daemon --max-workers=1 -Dorg.gradle.workers.max=1 -Dorg.gradle.jvmargs=-Xmx1200m -Pkotlin.compiler.execution.strategy=in-process`.
 
 Sideload e prova rapida sul watch (debug wireless, `adb` dell'SDK sotto `QEMU_LD_PREFIX`):
 
@@ -124,7 +124,7 @@ adb connect <ip>:<porta>
 adb install -r wear/build/outputs/apk/debug/wear-debug.apk
 
 # musica per l'import locale (l'app la legge da getExternalFilesDir("import"))
-adb push ./test-audio/ /sdcard/Android/data/com.cappielloantonio.tempo.wear/files/import/
+adb push ./test-audio/ /sdcard/Android/data/com.cappielloantonio.tempo/files/import/
 ```
 
 Sul watch: **Library → Download → Scansiona cartella adb**; i brani compaiono in *Importati* e si

@@ -147,7 +147,7 @@ Modulo separato, non ancora nel repo; stato e domande aperte in
 [`../plans/010-wear-os-module.md`](../plans/010-wear-os-module.md), dettagli in [`WEAR.md`](WEAR.md).
 In sintesi, la direzione prevista:
 
-- **App standalone** (`com.cappielloantonio.tempo.wear`, `minSdk 34`, ABI `armeabi-v7a` + `arm64-v8a`, senza GMS):
+- **App standalone** (`com.cappielloantonio.tempo`, stesso package del flavor `tempo` del telefono: obbligatorio per il Data Layer del companion, `minSdk 34`, ABI `armeabi-v7a` + `arm64-v8a`, senza GMS):
   credenziali, database e download propri, nessuna dipendenza dal telefono. Il companion via
   Wearable Data Layer è una fase successiva opzionale.
 - **UI Compose Material3 per Wear**: unica activity + navigation Wear, schermate Home, Library,

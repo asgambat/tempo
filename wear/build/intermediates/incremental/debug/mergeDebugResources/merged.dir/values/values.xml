@@ -184,6 +184,7 @@
     <string name="companion_downloads">Downloads queued: %1$d</string>
     <string name="companion_downloads_partial">Queued %1$d, could not queue %2$d</string>
     <string name="companion_forget">Forget companion data</string>
+    <string name="companion_hint">On the phone: Settings → Wear OS → Send account to the watch</string>
     <string name="companion_ignore">Ignore</string>
     <string name="companion_ignored">Account kept, nothing changed</string>
     <string name="companion_invalid">Incomplete credentials</string>

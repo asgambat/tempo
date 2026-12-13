@@ -32,7 +32,7 @@ Subsonic.
 | `minSdk` / `targetSdk` / `compileSdk` | 34 / 35 / 35 | Wear OS 5+; nessun supporto Wear OS 2/3 |
 | ABI | `armeabi-v7a` + `arm64-v8a` | Molti watch Wear OS 5 hanno userspace 32-bit: con il solo arm64 l'installazione fallisce (`INSTALL_FAILED_NO_MATCHING_ABIS`) |
 | `jvmTarget` | 11 | `:app` resta a 8: sono moduli distinti |
-| `applicationId` | `com.cappielloantonio.tempo.wear` | Indipendente da `:app`; nessun flavor |
+| `applicationId` | `com.cappielloantonio.tempo` | **Uguale al flavor `tempo` del telefono**: il Wearable Data Layer consegna messaggi e data item solo tra app con lo stesso package name e la stessa firma. Il namespace resta `...tempo.wear`, nessun flavor |
 | GMS | nessuna per l'app standalone; `play-services-wearable` solo per il companion (Fase 5) | Il companion è opzionale e si disattiva senza GMS: l'app resta completa (piano 014 §1) |
 | Playback | Media3 `ExoPlayer` + `MediaSessionService` | Come `MediaService` del telefono |
 | Download | Media3 `DownloadManager`/`DownloadService` | **File originali** (nessuna transcodifica), tetto 8 GB configurabile e LRU: il telefono non ha tetto |
@@ -83,13 +83,14 @@ playlist, Cast. Layout, misure per schermo tondo, stati e schizzi Compose delle 
   spesso fuori casa e la complicazione non paga.
 - Errori distinti e azionabili: *server non configurato*, *server irraggiungibile*, *offline*, *401*,
   *certificato non valido* — mai un caricamento infinito (lezione del piano 008).
-- **Cartelle**: stesso percorso del telefono. Il primo livello è l'elenco delle music folder
-  (`getMusicFolders`, la sezione cartelle di `LibraryFragment`); una folder si apre con l'indice
-  artisti di quella folder (`getIndexes` + `musicFolderId`, come `IndexFragment`); ogni voce
-  dell'indice si apre con `getMusicDirectory`, che dà cartelle e brani veri (come
-  `DirectoryFragment`). Se l'indice di una folder è vuoto si usa `getMusicDirectory` sulla folder
-  (ripiego identico ad Android Auto) e poi le voci `children` dell'indice, così nessun server resta
-  con la schermata vuota; senza music folder dichiarate la radice è l'indice artisti globale.
+- **Cartelle**: cartelle vere del server. Il primo livello sono le music folder
+  (`getMusicFolders`, la sezione cartelle di `LibraryFragment`); se il server ne dichiara **una
+  sola** il livello si salta e si mostra direttamente il contenuto di quella folder (nessun nome è
+  cablato: dipende solo dal numero di folder). Ogni cartella si apre con `getMusicDirectory`, che dà
+  sottocartelle e brani, come `DirectoryFragment` sul telefono. L'indice ID3 (`getIndexes`, prima le
+  voci `children` e poi gli artisti) resta solo come ripiego per le cartelle che il server non
+  espone come directory, così nessuna schermata resta vuota. Gli id sono codificati nel percorso di
+  navigazione (`Uri.encode`/`Uri.decode`).
 - Nessuna sincronizzazione con il telefono in Fase 1: DB e download del watch sono indipendenti. Il
   companion (Wearable Data Layer) è Fase 5 e non deve diventare un prerequisito per configurare il
   watch né per qualsiasi altra funzione.
@@ -186,6 +187,12 @@ playlist, Cast. Layout, misure per schermo tondo, stati e schizzi Compose delle 
   `DownloadRepository` e scrive esito e valori correnti in `/tempo/status`, che il telefono legge
   nella categoria **Wear OS** delle impostazioni. Il watch resta standalone: senza GMS il servizio
   non esiste e tutto si configura a mano.
+  **Collegamento**: parte solo dal telefono — *Impostazioni → Wear OS → “Invia account
+  all'orologio”* (oppure il menu della pagina dei server). Il watch non ha un pulsante “collega”:
+  riceve l'account, lo applica e mostra l'esito in *Impostazioni → Dal telefono*. Perché il Data
+  Layer consegni qualcosa, i due APK devono avere lo **stesso `applicationId`** (`tempo`, cioè
+  `com.cappielloantonio.tempo`) e la **stessa firma**: telefono e watch devono essere accoppiati (app
+  Wear OS del produttore) e il companion non esiste sui flavor `play`/`notquitemy`.
 - **File locali** (Q6, **implementati in Fase 3b**): ingresso `getExternalFilesDir("import")` per
   `adb push` (nessun permesso, nessun root) più selettore SAF multi-file; copia obbligatoria in
   `filesDir/local` con `localId = "local:" + SHA-256(primi 64 KiB + size)`, tag da
@@ -241,7 +248,7 @@ bash ./gradlew :wear:assembleDebug
 adb install -r wear/build/outputs/apk/debug/wear-debug.apk
 
 # 3. avvio con setup precompilato (facoltativo, per test e script)
-adb shell am start -n com.cappielloantonio.tempo.wear/.MainActivity \
+adb shell am start -n com.cappielloantonio.tempo/com.cappielloantonio.tempo.wear.MainActivity \
   --es server https://music.example.com --es user nome
 ```
 
@@ -358,10 +365,10 @@ Verifica rapida:
 
 ```bash
 # rotte percorse anche dalle scorciatoie del tile (utili senza watch)
-adb shell am start -n com.cappielloantonio.tempo.wear/.MainActivity --es open-route albums
-adb shell am start -n com.cappielloantonio.tempo.wear/.MainActivity --es open-route search
-adb shell am start -n com.cappielloantonio.tempo.wear/.MainActivity --es open-route downloads
+adb shell am start -n com.cappielloantonio.tempo/com.cappielloantonio.tempo.wear.MainActivity --es open-route albums
+adb shell am start -n com.cappielloantonio.tempo/com.cappielloantonio.tempo.wear.MainActivity --es open-route search
+adb shell am start -n com.cappielloantonio.tempo/com.cappielloantonio.tempo.wear.MainActivity --es open-route downloads
 
 adb logcat -s TempoTileService TileArtwork TileNetworkMonitor WearPlaybackService
-adb shell dumpsys activity service com.cappielloantonio.tempo.wear/.tile.TempoTileService
+adb shell dumpsys activity service com.cappielloantonio.tempo/com.cappielloantonio.tempo.wear.tile.TempoTileService
 ```

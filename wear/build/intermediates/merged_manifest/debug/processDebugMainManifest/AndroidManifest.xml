@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.cappielloantonio.tempo.wear"
+    package="com.cappielloantonio.tempo"
     android:versionCode="1"
     android:versionName="0.1.0" >
 
@@ -34,11 +34,15 @@
     </queries>
 
     <permission
-        android:name="com.cappielloantonio.tempo.wear.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+        android:name="com.cappielloantonio.tempo.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
         android:protectionLevel="signature" />
 
-    <uses-permission android:name="com.cappielloantonio.tempo.wear.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
-
+    <uses-permission android:name="com.cappielloantonio.tempo.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+    <!--
+ I nomi delle classi sono qualificati per intero: con `applicationId` uguale a quello del
+         telefono (v. build.gradle) il nome relativo ".WearApplication" verrebbe risolto sul
+         package sbagliato.
+    -->
     <application
         android:name="com.cappielloantonio.tempo.wear.WearApplication"
         android:allowBackup="false"
@@ -166,7 +170,7 @@
         <!-- Copertine per notifica e ongoing activity: nessuna credenziale nel content://. -->
         <provider
             android:name="com.cappielloantonio.tempo.wear.provider.WearArtworkProvider"
-            android:authorities="com.cappielloantonio.tempo.wear.artwork"
+            android:authorities="com.cappielloantonio.tempo.artwork"
             android:exported="true"
             android:grantUriPermissions="true" />
 
@@ -185,7 +189,7 @@
 
         <provider
             android:name="androidx.startup.InitializationProvider"
-            android:authorities="com.cappielloantonio.tempo.wear.androidx-startup"
+            android:authorities="com.cappielloantonio.tempo.androidx-startup"
             android:exported="false" >
             <meta-data
                 android:name="androidx.emoji2.text.EmojiCompatInitializer"

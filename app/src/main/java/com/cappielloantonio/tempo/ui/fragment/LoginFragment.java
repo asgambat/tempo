@@ -134,36 +134,25 @@ public class LoginFragment extends Fragment implements ClickCallback {
 
     /** Credenziali del server in uso: sempre con conferma, mai invio silenzioso (piano 014 §6). */
     private void confirmSendAccountToWatch() {
-        String server = Preferences.getServer();
-        String user = Preferences.getUser();
+        CompanionPayloads.AccountPayload account = WearBridgeUi.accountPayload();
 
-        if (server == null || user == null) {
+        if (account == null) {
             Toast.makeText(requireContext(), R.string.wear_send_no_account, Toast.LENGTH_SHORT).show();
             return;
         }
 
         new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.menu_send_to_watch)
-                .setMessage(getString(R.string.wear_send_account_confirm, user, server))
+                .setMessage(getString(R.string.wear_send_account_confirm, account.username, account.serverName))
                 .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton(R.string.menu_send_to_watch, (dialog, which) -> sendAccountToWatch())
+                .setPositiveButton(R.string.menu_send_to_watch, (dialog, which) -> sendAccountToWatch(account))
                 .show();
     }
 
-    private void sendAccountToWatch() {
+    private void sendAccountToWatch(CompanionPayloads.AccountPayload account) {
         WearTransfer transfer = WearTransferHolder.get();
 
         if (transfer == null) return;
-
-        CompanionPayloads.AccountPayload account = new CompanionPayloads.AccountPayload();
-        account.serverUrl = Preferences.getInUseServerAddress();
-        account.serverId = Preferences.getServerId();
-        account.username = Preferences.getUser();
-        account.password = Preferences.getPassword();
-        account.token = Preferences.getToken();
-        account.salt = Preferences.getSalt();
-        account.lowSecurity = Preferences.isLowScurity();
-        account.serverName = Preferences.getServer();
 
         transfer.sendAccount(requireContext(), account, result -> requireActivity().runOnUiThread(() ->
                 Toast.makeText(requireContext(), WearBridgeUi.resultMessage(result), Toast.LENGTH_SHORT).show()));

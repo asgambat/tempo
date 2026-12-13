@@ -52,7 +52,7 @@ mai spostati né cancellati, nemmeno quando si rimuove un import.
 adb connect <ip>:<porta>
 
 # copia nell'area privata dell'app: nessun permesso, nessun root
-adb push ./album/ /sdcard/Android/data/com.cappielloantonio.tempo.wear/files/import/album/
+adb push ./album/ /sdcard/Android/data/com.cappielloantonio.tempo/files/import/album/
 ```
 
 Poi in Impostazioni → **Importa file locali** → "Scansiona". L'app legge
@@ -268,7 +268,7 @@ dimensione totale.
 ```bash
 bash ./gradlew :wear:assembleDebug
 adb install -r wear/build/outputs/apk/debug/wear-debug.apk
-adb push ./test-audio/ /sdcard/Android/data/com.cappielloantonio.tempo.wear/files/import/
+adb push ./test-audio/ /sdcard/Android/data/com.cappielloantonio.tempo/files/import/
 ```
 
 Checklist manuale:

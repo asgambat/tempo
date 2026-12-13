@@ -18,8 +18,11 @@
          "cuffie collegate" funziona lo stesso, con un'etichetta generica. Nessun uso di BLE. -->
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
 
+    <!-- I nomi delle classi sono qualificati per intero: con `applicationId` uguale a quello del
+         telefono (v. build.gradle) il nome relativo ".WearApplication" verrebbe risolto sul
+         package sbagliato. -->
     <application
-        android:name=".WearApplication"
+        android:name="com.cappielloantonio.tempo.wear.WearApplication"
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
@@ -37,7 +40,7 @@
              non ripristina la propria back stack, quindi una ricreazione lascerebbe il
              SwipeDismissableNavHost vuoto (schermata nera). -->
         <activity
-            android:name=".MainActivity"
+            android:name="com.cappielloantonio.tempo.wear.MainActivity"
             android:exported="true"
             android:launchMode="singleTask"
             android:theme="@style/Theme.Tempo.Wear">
@@ -48,7 +51,7 @@
         </activity>
 
         <service
-            android:name=".playback.WearPlaybackService"
+            android:name="com.cappielloantonio.tempo.wear.playback.WearPlaybackService"
             android:exported="true"
             android:foregroundServiceType="mediaPlayback">
             <intent-filter>
@@ -60,7 +63,7 @@
              notifica di avanzamento in foreground. Nessuno scheduler: nessun download che
              riparte da solo dopo un riavvio del watch. -->
         <service
-            android:name=".download.WearDownloadService"
+            android:name="com.cappielloantonio.tempo.wear.download.WearDownloadService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
 
@@ -80,7 +83,7 @@
              `BIND_LISTENER` è deprecato (lint WearableBindListener, blocca il build release): si
              dichiarano solo gli eventi usati, filtrati sul prefisso "/tempo" dei payload. -->
         <service
-            android:name=".companion.CompanionListenerService"
+            android:name="com.cappielloantonio.tempo.wear.companion.CompanionListenerService"
             android:exported="true">
             <intent-filter>
                 <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
@@ -99,13 +102,13 @@
         </service>
 
         <receiver
-            android:name=".companion.CompanionActionReceiver"
+            android:name="com.cappielloantonio.tempo.wear.companion.CompanionActionReceiver"
             android:exported="false" />
 
         <!-- Tile del quadrante (piano 016). Il permesso garantisce che solo il sistema possa
              collegarsi al provider; nessun nuovo permesso runtime. -->
         <service
-            android:name=".tile.TempoTileService"
+            android:name="com.cappielloantonio.tempo.wear.tile.TempoTileService"
             android:exported="true"
             android:label="@string/tile_label"
             android:description="@string/tile_description"
@@ -118,7 +121,7 @@
         <!-- Le azioni del tile possono avviare solo un'Activity: questo trampolino invisibile
              inoltra i comandi al servizio di riproduzione senza aprire la UI. -->
         <activity
-            android:name=".tile.TileActionActivity"
+            android:name="com.cappielloantonio.tempo.wear.tile.TileActionActivity"
             android:exported="true"
             android:excludeFromRecents="true"
             android:noHistory="true"
@@ -127,7 +130,7 @@
 
         <!-- Copertine per notifica e ongoing activity: nessuna credenziale nel content://. -->
         <provider
-            android:name=".provider.WearArtworkProvider"
+            android:name="com.cappielloantonio.tempo.wear.provider.WearArtworkProvider"
             android:authorities="${applicationId}.artwork"
             android:exported="true"
             android:grantUriPermissions="true" />

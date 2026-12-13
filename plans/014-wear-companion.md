@@ -295,6 +295,22 @@ Non c'è emulatore Wear in questo ambiente: servono telefono + watch reali.
    `com.google.android.gms.wearable.BIND_LISTENER`. Delle API 19.x si usano `MessageClient`,
    `DataClient` e `CapabilityClient` (`getCapability(String, int)`).
 
+8. **`applicationId` del watch uguale a quello del telefono** (`com.cappielloantonio.tempo`): il
+   Wearable Data Layer consegna messaggi e data item solo tra app con lo **stesso package name** e la
+   **stessa firma** (documentazione Android: «The package name must match across devices», «The
+   signature of the package must match across devices»). L'`applicationId` `...tempo.wear` scritto
+   nel piano impediva qualunque scambio, senza errori visibili. Conseguenze: i nomi di classe nel
+   manifest del watch sono qualificati per intero (il nome relativo `.WearApplication` verrebbe
+   risolto sul package del telefono); il companion funziona solo con il flavor `tempo` e richiede
+   APK firmati con la stessa chiave (la CI firma entrambi con `KEYSTORE_BASE64`); l'app del watch va
+   reinstallata perché cambia package; la pubblicazione Play separata del watch non è più possibile
+   senza il track del telefono.
+9. **Collegamento solo dal telefono.** Oltre al menu della pagina dei server, l'invio dell'account
+   è una voce della categoria **Wear OS** in Impostazioni ("Invia account all'orologio"): senza
+   quella voce un utente già loggato non aveva nessun modo di collegare il watch. Il watch non ha
+   un pulsante "collega": mostra la riga "Dal telefono" e, finché non riceve nulla, la voce che
+   indica dove cercare l'azione sul telefono.
+
 **Da verificare su device** (tutta §12): invio credenziali, conferma "Sostituisci/Ignora", setting
 sync, richiesta download, degradazione senza GMS o con watch offline.
 
@@ -314,6 +330,14 @@ sync, richiesta download, degradazione senza GMS o con watch offline.
   in Impostazioni con "Dimentica dati companion".
 - Build: `:wear:compileDebugKotlin` e i tre flavor di `:app` (`tempo`, `notquitemy`, `play`)
   compilano; nessuna prova su telefono/watch (nessun device collegato).
+
+**2026-12-13 — Collegamento reso possibile.**
+- Trovato il motivo per cui il companion non poteva funzionare: `applicationId` diverso tra telefono
+  e watch, mentre il Data Layer richiede package name **e** firma uguali. Portato `:wear` a
+  `com.cappielloantonio.tempo` (namespace invariato), nomi di classe qualificati nel manifest.
+- Aggiunta la voce "Invia account all'orologio" nella categoria Wear OS delle impostazioni del
+  telefono e il payload condiviso `WearBridgeUi.accountPayload()`; sul watch, nella sezione "Dal
+  telefono", una riga che spiega dove si trova l'azione finché non arriva nulla.
 
 **2026-11-30 — Piano proposto.**
 - Data Layer usato per **intenzioni**: credenziali via `MessageClient` (non persistite), impostazioni

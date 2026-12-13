@@ -330,7 +330,7 @@ Tre problemi osservati dopo l'installazione di F3, corretti prima di F4:
 - **Offline senza scorciatoie**: il fondo porta all'app, dove Download e Player restano funzionanti;
   aggiungere tre pulsanti che aprirebbero schermate vuote sarebbe un vicolo cieco.
 - **Verifica** (anche senza watch, per le rotte):
-  `adb shell am start -n com.cappielloantonio.tempo.wear/.MainActivity --es open-route albums`.
+  `adb shell am start -n com.cappielloantonio.tempo/com.cappielloantonio.tempo.wear.MainActivity --es open-route albums`.
 
 ## 6. Fasi di implementazione
 
@@ -353,7 +353,7 @@ a fine F5 con la procedura a basso consumo di `docs/BUILD.md` (`--no-daemon`, `-
 2. Sessione valida, niente in riproduzione → scorciatoie; Album/Cerca/Download aprono la schermata giusta.
 3. Riproduzione avviata dall'app, app chiusa dai recenti → tile con copertina e titolo; play/pausa,
    next e previous funzionano senza aprire l'app.
-4. `adb shell am force-stop com.cappielloantonio.tempo.wear` → tile mostra l'ultimo brano in pausa;
+4. `adb shell am force-stop com.cappielloantonio.tempo` → tile mostra l'ultimo brano in pausa;
    tap play → il servizio riparte e riprende la coda.
 5. Modalità aereo → stato Offline; un brano scaricato riparte; un brano remoto mostra l'errore nell'app.
 6. Logout → tile torna a "Configura" e la cache artwork è vuota.
@@ -365,7 +365,7 @@ Comandi utili:
 
 ```bash
 adb logcat -s TempoTile WearPlaybackService
-adb shell dumpsys activity service com.cappielloantonio.tempo.wear/.tile.TempoTileService
+adb shell dumpsys activity service com.cappielloantonio.tempo/com.cappielloantonio.tempo.wear.tile.TempoTileService
 adb install -r wear/build/outputs/apk/debug/wear-debug.apk
 ```
 

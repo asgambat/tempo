@@ -462,6 +462,8 @@
     <string name="wear_send_no_services">Google Play Services non disponibile</string>
     <string name="wear_send_error">Invio non riuscito</string>
     <string name="settings_wear_title">Wear OS</string>
+    <string name="settings_wear_send_account">Invia account all\'orologio</string>
+    <string name="settings_wear_send_account_summary">Primo passo del collegamento: il watch riceve il server e l\'account. Con lo scollegamento l\'account resta sul watch.</string>
     <string name="settings_wear_status_title">Stato del watch</string>
     <string name="settings_wear_status_unknown">Nessuno stato ricevuto</string>
     <string name="settings_wear_status_summary">%1$s · %2$s</string>

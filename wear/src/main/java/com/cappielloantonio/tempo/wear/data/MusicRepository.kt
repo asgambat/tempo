@@ -60,8 +60,9 @@ enum class ErrorKind {
 /**
  * Id "virtuale" della radice delle cartelle: non identifica un oggetto del server, è il segnaposto
  * della lista di primo livello, che si compone da più fonti (music folder, indice, artista).
+ * È un token testuale e non un numero per non scontrarsi con un id reale del server.
  */
-const val ROOT_DIRECTORY_ID = "0"
+const val ROOT_DIRECTORY_ID = "root"
 
 class SubsonicException(
     val kind: ErrorKind,
@@ -409,12 +410,13 @@ class MusicRepository(
     }
 
     /**
-     * Contenuto di una voce di "Cartelle". Segue lo stesso percorso del telefono:
-     * - [ROOT_DIRECTORY_ID] → elenco delle music folder (`getMusicFolders`, la sezione cartelle di
-     *   `LibraryFragment`);
-     * - id di una music folder → indice artisti di quella folder (`getIndexes` + `musicFolderId`,
-     *   come `IndexFragment`), con `getMusicDirectory` come ripiego (Android Auto fa lo stesso);
-     * - ogni altro id → `getMusicDirectory`, come `DirectoryFragment` (cartelle e brani veri).
+     * Contenuto di una voce di "Cartelle", letto come fa il telefono:
+     * - [ROOT_DIRECTORY_ID] → le music folder del server (`getMusicFolders`, la sezione cartelle di
+     *   `LibraryFragment`), con il salto del livello quando la folder è una sola;
+     * - ogni altro id → `getMusicDirectory`, che dà cartelle e brani veri (come `DirectoryFragment`).
+     *
+     * L'indice ID3 (`getIndexes`) resta solo come ripiego: elenca artisti, non cartelle, e usarlo
+     * come sorgente principale faceva comparire l'elenco artisti al posto delle sottocartelle.
      */
     suspend fun directory(directoryId: String, refresh: Boolean = false): Directory {
         if (directoryId == ROOT_DIRECTORY_ID) return rootDirectory(refresh)
@@ -422,20 +424,24 @@ class MusicRepository(
 
         val client = requireClient()
 
-        val directory = if (isMusicFolder(client, directoryId)) {
-            musicFolderDirectory(client, directoryId)
-        } else {
-            readDirectory(client, directoryId) ?: throw SubsonicException(ErrorKind.NOT_FOUND)
-        }
+        val read = readDirectory(client, directoryId)
+        val directory = read?.takeIf { !it.children.isNullOrEmpty() }
+            ?: indexDirectory(client, directoryId)
+            ?: read
+            ?: throw SubsonicException(ErrorKind.NOT_FOUND)
 
         directoryCache[directoryId] = directory
         return directory
     }
 
     /**
-     * Primo livello delle "Cartelle": l'elenco delle music folder del server, come la sezione
-     * cartelle del telefono. Se il server non ne dichiara nessuna si usa l'indice artisti globale
-     * (`getIndexes` senza `musicFolderId`), che resta navigabile con `getMusicDirectory`.
+     * Primo livello delle "Cartelle": le music folder del server, come la sezione cartelle del
+     * telefono.
+     *
+     * Se il server ne dichiara **una sola** si salta il livello e si restituisce direttamente il
+     * suo contenuto (`getMusicDirectory`): chi ha una sola cartella di primo livello arriva subito
+     * alle sottocartelle con i file. Nessun nome è cablato: la scelta dipende solo dal numero di
+     * folder dichiarate. Con più folder si elencano; senza folder si usa la radice dell'indice.
      */
     private suspend fun rootDirectory(refresh: Boolean): Directory {
         if (!refresh) rootDirectoryCache?.let { return it }
@@ -443,43 +449,64 @@ class MusicRepository(
         val client = requireClient()
         val folders = musicFolders(client, refresh)
 
-        val children = if (folders.isNotEmpty()) {
-            folders.mapNotNull { folder ->
-                val id = folder.id ?: return@mapNotNull null
-                Child(id = id, isDir = true, title = folder.name)
+        val directory = when {
+            folders.size == 1 -> singleMusicFolder(client, folders.first())
+            folders.size > 1 -> foldersDirectory(folders)
+            else -> {
+                Log.d(TAG, "No music folders declared, listing the server index")
+                indexDirectory(client, null)
             }
-        } else {
-            Log.d(TAG, "No music folders declared, listing the artist index")
-            readIndexArtists(client, null)
-        }
+        } ?: throw SubsonicException(ErrorKind.NOT_FOUND)
 
-        if (children.isEmpty()) Log.w(TAG, "Root folder has no children")
-
-        val directory = Directory().apply {
-            id = ROOT_DIRECTORY_ID
-            this.children = children
-        }
         rootDirectoryCache = directory
         return directory
     }
 
     /**
-     * Contenuto di una music folder: l'indice artisti della folder, come `IndexFragment` sul
-     * telefono. Se l'indice è vuoto si leggono le cartelle vere della folder (`getMusicDirectory`),
-     * poi le voci `children` dell'indice: così un server senza indice ID3 non resta vuoto.
+     * Contenuto dell'unica music folder del server: è il primo livello da mostrare. Se la cartella
+     * è vuota o non leggibile si torna alla riga da aprire, così la schermata non resta vuota.
      */
-    private suspend fun musicFolderDirectory(client: Subsonic, folderId: String): Directory {
-        val name = musicFolders(client, false).firstOrNull { it.id == folderId }?.name
+    private suspend fun singleMusicFolder(client: Subsonic, folder: MusicFolder): Directory? {
+        val folderId = folder.id ?: return null
+        val children = readDirectory(client, folderId)?.children.orEmpty()
 
-        val children = readIndexArtists(client, folderId)
-            .ifEmpty { readDirectoryChildren(client, folderId) }
-            .ifEmpty { readIndexChildren(client, folderId) }
-
-        if (children.isEmpty()) Log.w(TAG, "Music folder $folderId has no children")
+        if (children.isEmpty()) {
+            Log.w(TAG, "Music folder $folderId has no children")
+            return foldersDirectory(listOf(folder))
+        }
 
         return Directory().apply {
-            id = folderId
-            this.name = name
+            id = ROOT_DIRECTORY_ID
+            name = folder.name
+            this.children = children
+        }
+    }
+
+    /** Elenco delle music folder come cartelle da aprire. */
+    private fun foldersDirectory(folders: List<MusicFolder>): Directory? {
+        val children = folders.mapNotNull { folder ->
+            folder.id?.let { id -> Child(id = id, isDir = true, title = folder.name) }
+        }
+        if (children.isEmpty()) return null
+
+        return Directory().apply {
+            id = ROOT_DIRECTORY_ID
+            this.children = children
+        }
+    }
+
+    /**
+     * Ripiego per le cartelle che il server non espone come directory (solo tag ID3): prima le
+     * voci `children` dell'indice, che sono cartelle, poi gli artisti. `null` se è vuoto anche lui.
+     */
+    private suspend fun indexDirectory(client: Subsonic, directoryId: String?): Directory? {
+        val children = readIndexChildren(client, directoryId)
+            .ifEmpty { readIndexArtists(client, directoryId) }
+
+        if (children.isEmpty()) return null
+
+        return Directory().apply {
+            id = directoryId
             this.children = children
         }
     }
@@ -502,9 +529,6 @@ class MusicRepository(
         return folders
     }
 
-    private suspend fun isMusicFolder(client: Subsonic, id: String): Boolean =
-        musicFolders(client, false).any { it.id == id }
-
     private suspend fun readDirectory(client: Subsonic, directoryId: String): Directory? =
         runCatching {
             client.browsingClient.getMusicDirectory(directoryId).await().requireResponse().directory
@@ -512,9 +536,6 @@ class MusicRepository(
             Log.d(TAG, "getMusicDirectory($directoryId) failed: ${error.javaClass.simpleName}")
             null
         }
-
-    private suspend fun readDirectoryChildren(client: Subsonic, directoryId: String): List<Child> =
-        readDirectory(client, directoryId)?.children.orEmpty()
 
     private suspend fun readIndexChildren(client: Subsonic, musicFolderId: String?): List<Child> =
         runCatching {

@@ -3,6 +3,7 @@ package com.cappielloantonio.tempo.wear
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -271,23 +272,26 @@ private fun WearNav(
             )
         }
 
+        // Gli id di cartella possono contenere `/` e spazi (server con id a percorso): vanno
+        // codificati nel percorso e decodificati alla lettura, altrimenti la rotta non combacia.
         composable(ROUTE_FOLDERS) {
             FoldersScreen(
                 factory = factory,
                 directoryId = ROOT_DIRECTORY_ID,
                 currentMediaId = currentMediaIdState.value,
-                onOpenFolder = { folderId -> navController.navigate("folder/$folderId") },
+                onOpenFolder = { folderId -> navController.navigate("folder/${Uri.encode(folderId)}") },
                 onOpenPlayer = { navController.navigate(ROUTE_PLAYER) },
             )
         }
 
         composable("folder/{folderId}") { backStackEntry ->
-            val folderId = backStackEntry.arguments?.getString("folderId") ?: return@composable
+            val folderId = backStackEntry.arguments?.getString("folderId")?.let(Uri::decode)
+                ?: return@composable
             FoldersScreen(
                 factory = factory,
                 directoryId = folderId,
                 currentMediaId = currentMediaIdState.value,
-                onOpenFolder = { childId -> navController.navigate("folder/$childId") },
+                onOpenFolder = { childId -> navController.navigate("folder/${Uri.encode(childId)}") },
                 onOpenPlayer = { navController.navigate(ROUTE_PLAYER) },
             )
         }

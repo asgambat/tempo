@@ -66,6 +66,7 @@
     <string name="companion_downloads">Download in coda: %1$d</string>
     <string name="companion_downloads_partial">In coda %1$d, non accodati %2$d</string>
     <string name="companion_forget">Dimentica dati companion</string>
+    <string name="companion_hint">Sul telefono: Impostazioni → Wear OS → Invia account all\'orologio</string>
     <string name="companion_ignore">Ignora</string>
     <string name="companion_ignored">Account invariato</string>
     <string name="companion_invalid">Credenziali incomplete</string>

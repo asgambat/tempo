@@ -468,6 +468,8 @@
     <string name="wear_send_no_services">Google Play Services not available</string>
     <string name="wear_send_error">Could not send</string>
     <string name="settings_wear_title">Wear OS</string>
+    <string name="settings_wear_send_account">Send account to the watch</string>
+    <string name="settings_wear_send_account_summary">First step of the link: the watch receives the server and the account. Unlinking keeps the account on the watch.</string>
     <string name="settings_wear_status_title">Watch status</string>
     <string name="settings_wear_status_unknown">No status received yet</string>
     <string name="settings_wear_status_summary">%1$s · %2$s</string>
