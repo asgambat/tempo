@@ -1,6 +1,7 @@
 package com.cappielloantonio.tempo.wear.companion
 
 import android.content.Context
+import android.util.Log
 import com.cappielloantonio.tempo.wear.R
 import com.cappielloantonio.tempo.wear.container
 import com.cappielloantonio.tempo.wear.data.SessionStore
@@ -26,6 +27,14 @@ class CompanionBridge(private val context: Context) {
 
         if (account == null || account.version > CompanionPayloads.PROTOCOL_VERSION) {
             return status("rejected", context.getString(R.string.companion_rejected))
+        }
+
+        // Il rifiuto dice **quale** dato manca: "Credenziali incomplete" da solo non aiutava a
+        // capire se il problema fosse il telefono, l'account o il payload.
+        val missing = missingField(account)
+        if (missing != null) {
+            Log.w(TAG, "Account rejected, missing: $missing")
+            return status("rejected", context.getString(R.string.companion_invalid_reason, missing))
         }
 
         val incoming = toSession(account)
@@ -62,7 +71,14 @@ class CompanionBridge(private val context: Context) {
     }
 
     fun handleSettings(bytes: ByteArray?) {
-        val settings = CompanionPayloads.decode(bytes, CompanionPayloads.Settings::class.java) ?: return
+        val settings = CompanionPayloads.decode(bytes, CompanionPayloads.Settings::class.java)
+
+        if (settings == null) {
+            Log.w(TAG, "Unreadable settings payload")
+            return
+        }
+
+        Log.i(TAG, "Settings received: limit ${settings.limitGb} GB, Wi-Fi only ${settings.wifiOnly}, auto evict ${settings.autoEvict}")
 
         if (settings.version > CompanionPayloads.PROTOCOL_VERSION) {
             return status("rejected", context.getString(R.string.companion_rejected))
@@ -127,6 +143,16 @@ class CompanionBridge(private val context: Context) {
         status("applied", context.getString(R.string.companion_applied, session.displayName), hash(account))
     }
 
+    /** Nome tradotto del primo dato indispensabile che manca; `null` se c'è tutto. */
+    private fun missingField(account: CompanionPayloads.Account): String? = when {
+        account.serverUrl.isNullOrBlank() -> context.getString(R.string.companion_missing_url)
+        account.username.isNullOrBlank() -> context.getString(R.string.companion_missing_user)
+        account.password.isNullOrBlank() &&
+            (account.token.isNullOrBlank() || account.salt.isNullOrBlank()) ->
+            context.getString(R.string.companion_missing_auth)
+        else -> null
+    }
+
     private fun toSession(account: CompanionPayloads.Account): SessionStore.Session? {
         val url = account.serverUrl?.takeIf { it.isNotBlank() } ?: return null
         val user = account.username?.takeIf { it.isNotBlank() } ?: return null
@@ -180,6 +206,7 @@ class CompanionBridge(private val context: Context) {
     }
 
     companion object {
+        private const val TAG = "CompanionBridge"
         private const val MAX_ALBUMS = 20
     }
 }

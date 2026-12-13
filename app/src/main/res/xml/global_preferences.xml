@@ -379,6 +379,13 @@
             app:summary="@string/settings_wear_status_unknown"
             app:title="@string/settings_wear_status_title" />
 
+        <!-- Diagnostica: "Inviato" dice solo che la scrittura locale è riuscita. Questa voce
+             distingue "non ho inviato" da "ho inviato ma il watch non riceve". -->
+        <Preference
+            android:key="wear_check"
+            app:summary="@string/settings_wear_check_summary"
+            app:title="@string/settings_wear_check_title" />
+
         <ListPreference
             android:defaultValue="8"
             android:entries="@array/wear_download_limit_titles"
@@ -395,6 +402,7 @@
         <SwitchPreference
             android:defaultValue="true"
             android:key="wear_auto_evict"
+            android:summary="@string/settings_wear_auto_evict_summary"
             android:title="@string/settings_wear_auto_evict" />
 
         <Preference

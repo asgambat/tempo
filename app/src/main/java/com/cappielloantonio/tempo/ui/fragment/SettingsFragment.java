@@ -47,6 +47,7 @@ import com.cappielloantonio.tempo.util.Preferences;
 import com.cappielloantonio.tempo.util.UIUtil;
 import com.cappielloantonio.tempo.util.WearBridgeUi;
 import com.cappielloantonio.tempo.weartransfer.CompanionPayloads;
+import com.cappielloantonio.tempo.weartransfer.WearConnectionReport;
 import com.cappielloantonio.tempo.weartransfer.WearTransfer;
 import com.cappielloantonio.tempo.weartransfer.WearTransferHolder;
 import com.cappielloantonio.tempo.viewmodel.SettingViewModel;
@@ -163,6 +164,14 @@ public class SettingsFragment extends PreferenceFragmentCompat {
             });
         }
 
+        Preference check = findPreference("wear_check");
+        if (check != null) {
+            check.setOnPreferenceClickListener(preference -> {
+                checkWearConnection();
+                return true;
+            });
+        }
+
         Preference sendSettings = findPreference("wear_send_settings");
         if (sendSettings != null) {
             sendSettings.setOnPreferenceClickListener(preference -> {
@@ -205,8 +214,20 @@ public class SettingsFragment extends PreferenceFragmentCompat {
 
         if (transfer == null) return;
 
-        transfer.sendAccount(requireContext(), account, result -> requireActivity().runOnUiThread(() ->
-                Toast.makeText(requireContext(), WearBridgeUi.resultMessage(result), Toast.LENGTH_SHORT).show()));
+        transfer.sendAccount(requireContext(), account, result -> requireActivity().runOnUiThread(() -> {
+            Toast.makeText(requireContext(), WearBridgeUi.resultMessage(result), Toast.LENGTH_SHORT).show();
+
+            // Il watch risponde con `/tempo/status` anche quando rifiuta l'account: si rilegge la
+            // riga "Stato del watch" invece di lasciarla su "Nessuno stato ricevuto".
+            if (result == WearTransfer.Result.SENT) scheduleWearStatusRefresh();
+        }));
+    }
+
+    /** Rilegge lo stato dopo qualche istante: il Data Layer non è immediato. */
+    private void scheduleWearStatusRefresh() {
+        new Handler().postDelayed(() -> {
+            if (isAdded()) refreshWearStatus();
+        }, 3000);
     }
 
     private void sendWearSettings() {
@@ -230,8 +251,11 @@ public class SettingsFragment extends PreferenceFragmentCompat {
                 limitGb,
                 wifiOnly != null && wifiOnly.isChecked(),
                 autoEvict == null || autoEvict.isChecked(),
-                result -> requireActivity().runOnUiThread(() ->
-                        Toast.makeText(requireContext(), WearBridgeUi.resultMessage(result), Toast.LENGTH_SHORT).show()));
+                result -> requireActivity().runOnUiThread(() -> {
+                    Toast.makeText(requireContext(), WearBridgeUi.resultMessage(result), Toast.LENGTH_SHORT).show();
+
+                    if (result == WearTransfer.Result.SENT) scheduleWearStatusRefresh();
+                }));
     }
 
     private void confirmWearRevoke() {
@@ -278,6 +302,51 @@ public class SettingsFragment extends PreferenceFragmentCompat {
                         time));
             });
         });
+    }
+
+    /**
+     * Diagnostica del collegamento (piano 014 §6): "Inviato" dice solo che la scrittura locale è
+     * riuscita, non che il watch ha ricevuto. Qui si legge lo stato vero del Data Layer.
+     */
+    private void checkWearConnection() {
+        WearTransfer transfer = WearTransferHolder.get();
+
+        if (transfer == null) return;
+
+        transfer.checkConnection(requireContext(), report -> {
+            if (!isAdded()) return;
+
+            requireActivity().runOnUiThread(() -> {
+                if (!isAdded()) return;
+
+                new MaterialAlertDialogBuilder(requireContext())
+                        .setTitle(R.string.settings_wear_check_title)
+                        .setMessage(describeWearConnection(report))
+                        .setPositiveButton(android.R.string.ok, null)
+                        .show();
+            });
+        });
+    }
+
+    private String describeWearConnection(WearConnectionReport report) {
+        StringBuilder text = new StringBuilder();
+
+        text.append(getString(report.playServices
+                ? R.string.settings_wear_check_services_ok
+                : R.string.settings_wear_check_services_no));
+
+        if (!report.playServices) return text.toString();
+
+        text.append('\n').append(report.nodes > 0
+                ? getString(R.string.settings_wear_check_watch_ok, report.nodeName != null ? report.nodeName : String.valueOf(report.nodes))
+                : getString(R.string.settings_wear_check_watch_no));
+
+        text.append('\n').append(report.statusSeen
+                ? getString(R.string.settings_wear_check_status_ok, DateFormat.getTimeFormat(requireContext())
+                .format(new Date(report.statusUpdatedAt)))
+                : getString(R.string.settings_wear_check_status_no));
+
+        return text.toString();
     }
 
     private String describeWearState(String state) {

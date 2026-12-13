@@ -1100,7 +1100,7 @@ Spazio utile = libero reale − riserva. Il tetto effettivo dei download è
   iniziare, insieme a "Spazio richiesto / disponibile".
 - **Controllo**: richiesto + 200 MB di margine deve stare nello spazio utile, altrimenti il download
   non parte e il dialogo offre "Libera spazio" (apre Gestisci ordinato per dimensione).
-- **Sfratto LRU** (solo oltre il tetto download, e solo con "Sfratto automatico" attivo, default ON):
+- **Sfratto LRU** (solo oltre il tetto download, e solo con "Rimuovi i download vecchi" attivo, default ON):
   si rimuovono album **non ascoltati da 30 giorni**, non bloccati (pin), non in coda e non in
   riproduzione, dal meno recente. Ogni sfratto lascia una riga in Gestisci: "Rimossi 3 album · 1,2 GB".
   Mai sfrattati: l'album corrente, i successivi 3 in coda, quelli con pin.
@@ -1424,7 +1424,7 @@ Ingressi: voce **Impostazioni** in Home (non più nel menu Library) e fine del w
 |---|---|---|---|
 | Tetto spazio | scelta 2 / 4 / 6 / 8 GB | **8 GB** | applicato al prossimo download; se il nuovo tetto è sotto l'uso attuale, nessuno sfratto immediato, solo avviso |
 | Solo Wi-Fi | switch | off | i download in coda su LTE si mettono in pausa |
-| Sfratto automatico | switch | on | regole di §13.4 (mai import, mai coda/pin) |
+| Rimuovi i download vecchi | switch | on | regole di §13.4 (mai import, mai coda/pin); stessa impostazione della categoria Wear OS del telefono |
 | Pausa sotto il 15% di batteria | switch | on | riprende quando cambia la condizione |
 | Svuota cache streaming | azione | — | mostra quanto libera, conferma |
 
@@ -1448,6 +1448,14 @@ far pensare che manchi qualcosa.
 | App telefono assente / non aggiornata | "Nessun telefono collegato" | "Come configurare a mano" → wizard §12 |
 | Collegato | nome del telefono + ultima sincronizzazione | "Dimentica companion" |
 | Errore di versione | "Aggiorna l'app sul watch" | riga informativa |
+
+- La riga mostra sempre **messaggio + ora** dell'ultimo stato: "Credenziali incomplete" vecchio di
+giorni resta datato, così non si scambia per l'esito di un invio appena fatto. La schermata rilegge
+lo stato ogni 2 s mentre è visibile.
+- Un account rifiutato dice **quale** dato manca (`manca l'indirizzo del server` / `il nome utente` /
+`la password o il token`): senza il dettaglio il rifiuto non era diagnosticabile dall'utente.
+- Lato telefono la categoria Wear OS ha **Verifica collegamento**: Play Services, orologio
+raggiungibile, stato ricevuto. Serve perché il toast "Inviato" non prova la consegna.
 
 - Switch **"Consenti invio dal telefono"** (default on): se off, il watch ignora credenziali,
   impostazioni e richieste; l'account esistente resta.
@@ -1494,7 +1502,7 @@ Chiavi in `SharedPreferences` del modulo `:wear` (separate da quelle di `:app`):
 | Spazio critico | Spazio in evidenza, azione primaria "Libera spazio" |
 
 - Ogni riga con `Switch` ha `semantics { toggleableState }` e il valore letto da TalkBack
-  ("Sfratto automatico, attivo").
+  ("Rimuovi i download vecchi, attivo").
 - Le righe con chevron hanno `contentDescription` che include il valore corrente.
 - Font scaling: label a 1 riga con ellissi, valore che può sparire prima del testo principale.
 

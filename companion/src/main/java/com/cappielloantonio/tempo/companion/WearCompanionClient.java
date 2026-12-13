@@ -6,11 +6,13 @@ import android.util.Log;
 
 import com.cappielloantonio.tempo.weartransfer.CompanionPayloads;
 import com.cappielloantonio.tempo.weartransfer.CompanionStatus;
+import com.cappielloantonio.tempo.weartransfer.WearConnectionReport;
 import com.cappielloantonio.tempo.weartransfer.WearTransfer;
 import com.google.android.gms.common.ConnectionResult;
 import com.google.android.gms.common.GoogleApiAvailability;
 import com.google.android.gms.wearable.CapabilityClient;
 import com.google.android.gms.wearable.CapabilityInfo;
+import com.google.android.gms.wearable.DataClient;
 import com.google.android.gms.wearable.DataItem;
 import com.google.android.gms.wearable.DataItemBuffer;
 import com.google.android.gms.wearable.Node;
@@ -68,6 +70,7 @@ public class WearCompanionClient implements WearTransfer {
         payload.requestId = UUID.randomUUID().toString();
         payload.updatedAt = System.currentTimeMillis();
 
+        Log.i(TAG, "Sending settings: limit " + limitGb + " GB, Wi-Fi only " + wifiOnly + ", auto evict " + autoEvict);
         putData(context, CompanionPayloads.PATH_SETTINGS, toBytes(payload), callback);
     }
 
@@ -103,10 +106,75 @@ public class WearCompanionClient implements WearTransfer {
             return;
         }
 
+        readStatus(context, callback);
+    }
+
+    @Override
+    public void checkConnection(Context context, CheckCallback callback) {
+        WearConnectionReport report = new WearConnectionReport();
+        report.playServices = isAvailable(context);
+
+        if (!report.playServices) {
+            Log.i(TAG, "Check: Play Services unavailable");
+            callback.onReport(report);
+            return;
+        }
+
         try {
-            Wearable.getDataClient(context.getApplicationContext())
-                    .getDataItems(Uri.parse("wear://*/" + CompanionPayloads.PATH_STATUS))
-                    .addOnSuccessListener(buffer -> callback.onStatus(newest(buffer)))
+            Wearable.getCapabilityClient(context.getApplicationContext())
+                    .getCapability(CompanionPayloads.CAPABILITY, CapabilityClient.FILTER_REACHABLE)
+                    .addOnSuccessListener(info -> {
+                        report.nodes = info.getNodes().size();
+
+                        Node node = pick(info);
+                        if (node != null) report.nodeName = node.getDisplayName();
+
+                        Log.i(TAG, "Check: " + report.nodes + " node(s) with the capability"
+                                + (node == null ? "" : ", " + node.getDisplayName()));
+
+                        readStatus(context, status -> {
+                            report.statusSeen = status != null;
+                            report.statusUpdatedAt = status != null ? status.updatedAt : 0L;
+
+                            Log.i(TAG, "Check: status " + (report.statusSeen ? "present" : "missing"));
+                            callback.onReport(report);
+                        });
+                    })
+                    .addOnFailureListener(exception -> {
+                        Log.e(TAG, "Check failed", exception);
+                        callback.onReport(report);
+                    });
+        } catch (Exception exception) {
+            Log.e(TAG, "Check failed", exception);
+            callback.onReport(report);
+        }
+    }
+
+    /** Lettura dell'ultimo `/tempo/status`, con ripiego su tutti gli item. */
+    private void readStatus(Context context, StatusCallback callback) {
+        try {
+            DataClient client = Wearable.getDataClient(context.getApplicationContext());
+
+            // `PATH_STATUS` porta già la barra iniziale: la URI è `wear://<nodo>/tempo/status`.
+            // Unire i due pezzi con un'altra "/" dava `wear://<nodo>//tempo/status`, che non
+            // combacia con nessun item e lasciava lo stato per sempre "sconosciuto".
+            client.getDataItems(Uri.parse("wear://*" + CompanionPayloads.PATH_STATUS))
+                    .addOnSuccessListener(buffer -> {
+                        CompanionStatus status = newest(buffer);
+
+                        if (status != null) {
+                            callback.onStatus(status);
+                            return;
+                        }
+
+                        // Ripiego: se il filtro per URI non trova nulla si leggono tutti gli item.
+                        client.getDataItems()
+                                .addOnSuccessListener(all -> callback.onStatus(newest(all)))
+                                .addOnFailureListener(exception -> {
+                                    Log.e(TAG, "Status request failed", exception);
+                                    callback.onStatus(null);
+                                });
+                    })
                     .addOnFailureListener(exception -> {
                         Log.e(TAG, "Status request failed", exception);
                         callback.onStatus(null);
@@ -117,11 +185,14 @@ public class WearCompanionClient implements WearTransfer {
         }
     }
 
+    /** Più recente fra gli item `/tempo/status` del buffer; `null` se non ce n'è nessuno. */
     private CompanionStatus newest(DataItemBuffer buffer) {
         CompanionStatus newest = null;
 
         try {
             for (DataItem item : buffer) {
+                if (!CompanionPayloads.PATH_STATUS.equals(item.getUri().getPath())) continue;
+
                 byte[] data = item.getData();
                 if (data == null) continue;
 
@@ -136,6 +207,7 @@ public class WearCompanionClient implements WearTransfer {
             buffer.release();
         }
 
+        if (newest == null) Log.i(TAG, "No status item from the watch yet");
         return newest;
     }
 
@@ -187,8 +259,10 @@ public class WearCompanionClient implements WearTransfer {
                     .addOnSuccessListener(info -> {
                         Node node = pick(info);
                         if (node == null) {
+                            Log.i(TAG, "No reachable node with the capability (" + info.getNodes().size() + " found)");
                             callback.onResult(Result.NO_WATCH);
                         } else {
+                            Log.i(TAG, "Using node " + node.getDisplayName());
                             action.run(node);
                         }
                     })

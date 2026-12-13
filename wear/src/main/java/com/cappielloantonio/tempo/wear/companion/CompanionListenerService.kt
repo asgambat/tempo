@@ -1,5 +1,6 @@
 package com.cappielloantonio.tempo.wear.companion
 
+import android.util.Log
 import com.google.android.gms.wearable.DataEvent
 import com.google.android.gms.wearable.DataEventBuffer
 import com.google.android.gms.wearable.MessageEvent
@@ -20,6 +21,8 @@ class CompanionListenerService : WearableListenerService() {
     private val bridge by lazy { CompanionBridge(this) }
 
     override fun onMessageReceived(event: MessageEvent) {
+        Log.i(TAG, "Message received: ${event.path}")
+
         when (event.path) {
             CompanionPayloads.PATH_ACCOUNT -> bridge.handleAccount(event.data)
             CompanionPayloads.PATH_REVOKE -> bridge.revoke()
@@ -33,6 +36,8 @@ class CompanionListenerService : WearableListenerService() {
 
                 val path = event.dataItem.uri.path ?: continue
 
+                Log.i(TAG, "Data item received: $path")
+
                 when {
                     path == CompanionPayloads.PATH_SETTINGS -> bridge.handleSettings(event.dataItem.data)
                     path.startsWith(CompanionPayloads.PATH_DOWNLOAD_PREFIX) -> {
@@ -44,5 +49,9 @@ class CompanionListenerService : WearableListenerService() {
         } finally {
             dataEvents.release()
         }
+    }
+
+    companion object {
+        private const val TAG = "CompanionListener"
     }
 }

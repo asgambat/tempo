@@ -22,6 +22,7 @@ data class SettingsUiState(
     val checking: Boolean = false,
     val error: ErrorKind? = null,
     val wifiOnly: Boolean = false,
+    val autoEvict: Boolean = true,
     /** Ultimo stato ricevuto dal telefono (`null` = companion mai usato). */
     val companion: CompanionPayloads.Status? = null,
 )
@@ -32,6 +33,7 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
         SettingsUiState(
             session = container.sessionStore.session(),
             wifiOnly = container.preferences.wifiOnly,
+            autoEvict = container.preferences.autoEvict,
             companion = container.companion.lastStatus(),
         )
     )
@@ -65,6 +67,15 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
     fun setWifiOnly(enabled: Boolean) {
         container.preferences.wifiOnly = enabled
         _state.update { it.copy(wifiOnly = enabled) }
+    }
+
+    /**
+     * Stessa impostazione del telefono (categoria Wear OS): a tetto pieno il watch cancella gli
+     * album ascoltati meno di recente. La modifica vale subito, anche senza companion.
+     */
+    fun setAutoEvict(enabled: Boolean) {
+        container.preferences.autoEvict = enabled
+        _state.update { it.copy(autoEvict = enabled) }
     }
 
     fun refreshCompanion() {

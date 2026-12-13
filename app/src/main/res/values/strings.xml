@@ -472,6 +472,14 @@
     <string name="settings_wear_send_account_summary">First step of the link: the watch receives the server and the account. Unlinking keeps the account on the watch.</string>
     <string name="settings_wear_status_title">Watch status</string>
     <string name="settings_wear_status_unknown">No status received yet</string>
+    <string name="settings_wear_check_title">Check the link</string>
+    <string name="settings_wear_check_summary">Shows if the watch is reachable and if a status arrived.</string>
+    <string name="settings_wear_check_services_ok">Google Play Services: present</string>
+    <string name="settings_wear_check_services_no">Google Play Services: missing</string>
+    <string name="settings_wear_check_watch_ok">Watch reachable: %1$s</string>
+    <string name="settings_wear_check_watch_no">Watch reachable: no</string>
+    <string name="settings_wear_check_status_ok">Status received: yes, %1$s</string>
+    <string name="settings_wear_check_status_no">Status received: no</string>
     <string name="settings_wear_status_summary">%1$s · %2$s</string>
     <string name="settings_wear_state_applied">applied</string>
     <string name="settings_wear_state_confirm">waiting for confirmation on the watch</string>
@@ -482,7 +490,8 @@
     <string name="settings_wear_state_unknown">unknown</string>
     <string name="settings_wear_limit">Watch download limit</string>
     <string name="settings_wear_wifi_only">Watch: Wi-Fi only</string>
-    <string name="settings_wear_auto_evict">Watch: automatic eviction</string>
+    <string name="settings_wear_auto_evict">Watch: remove old downloads</string>
+    <string name="settings_wear_auto_evict_summary">When the download limit is full, the watch deletes the albums you have not played for a long time.</string>
     <string name="settings_wear_send_settings">Send settings to the watch</string>
     <string name="settings_wear_revoke">Unlink watch</string>
     <string name="settings_wear_revoke_confirm">Stop sending data to the watch? The account stored on the watch is kept.</string>

@@ -466,6 +466,14 @@
     <string name="settings_wear_send_account_summary">Primo passo del collegamento: il watch riceve il server e l\'account. Con lo scollegamento l\'account resta sul watch.</string>
     <string name="settings_wear_status_title">Stato del watch</string>
     <string name="settings_wear_status_unknown">Nessuno stato ricevuto</string>
+    <string name="settings_wear_check_title">Verifica collegamento</string>
+    <string name="settings_wear_check_summary">Dice se l\'orologio è raggiungibile e se è arrivato uno stato.</string>
+    <string name="settings_wear_check_services_ok">Google Play Services: presente</string>
+    <string name="settings_wear_check_services_no">Google Play Services: assente</string>
+    <string name="settings_wear_check_watch_ok">Orologio raggiungibile: %1$s</string>
+    <string name="settings_wear_check_watch_no">Orologio raggiungibile: no</string>
+    <string name="settings_wear_check_status_ok">Stato ricevuto: sì, %1$s</string>
+    <string name="settings_wear_check_status_no">Stato ricevuto: no</string>
     <string name="settings_wear_status_summary">%1$s · %2$s</string>
     <string name="settings_wear_state_applied">applicato</string>
     <string name="settings_wear_state_confirm">in attesa di conferma sul watch</string>
@@ -475,8 +483,9 @@
     <string name="settings_wear_state_revoked">scollegato</string>
     <string name="settings_wear_state_unknown">sconosciuto</string>
     <string name="settings_wear_limit">Tetto download del watch</string>
-    <string name="settings_wear_wifi_only">Watch: solo Wi-Fi</string>
-    <string name="settings_wear_auto_evict">Watch: sfratto automatico</string>
+    <string name="settings_wear_wifi_only">Orologio: solo Wi-Fi</string>
+    <string name="settings_wear_auto_evict">Orologio: rimuovi i download vecchi</string>
+    <string name="settings_wear_auto_evict_summary">A tetto pieno l\'orologio cancella gli album che non ascolti da molto tempo.</string>
     <string name="settings_wear_send_settings">Invia impostazioni al watch</string>
     <string name="settings_wear_revoke">Scollega watch</string>
     <string name="settings_wear_revoke_confirm">Smettere di inviare dati al watch? L\'account salvato sul watch resta.</string>

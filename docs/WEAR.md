@@ -195,6 +195,12 @@ playlist, Cast. Layout, misure per schermo tondo, stati e schizzi Compose delle 
   Layer consegni qualcosa, i due APK devono avere lo **stesso `applicationId`** (`tempo`, cioè
   `com.cappielloantonio.tempo`) e la **stessa firma**: telefono e watch devono essere accoppiati (app
   Wear OS del produttore) e il companion non esiste sui flavor `play`/`notquitemy`.
+  **Diagnostica**: `Result.SENT` dice solo che la scrittura locale è riuscita, non che il watch ha
+  ricevuto. Per questo la categoria Wear OS ha **Verifica collegamento** (`checkConnection`), che
+  riporta Play Services, orologio raggiungibile e se uno stato è mai arrivato. Sul watch la riga
+  *Dal telefono* mostra anche l'ora dell'ultimo stato (un rifiuto vecchio non si confonde con un
+  invio appena fatto) e un account rifiutato dice **quale** dato manca (indirizzo, utente,
+  password/token).
 - **File locali** (Q6, **implementati in Fase 3b**): ingresso `getExternalFilesDir("import")` per
   `adb push` (nessun permesso, nessun root) più selettore SAF multi-file; copia obbligatoria in
   `filesDir/local` con `localId = "local:" + SHA-256(primi 64 KiB + size)`, tag da

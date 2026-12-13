@@ -34,6 +34,10 @@ public interface WearTransfer {
         void onStatus(CompanionStatus status);
     }
 
+    interface CheckCallback {
+        void onReport(WearConnectionReport report);
+    }
+
     boolean isAvailable(Context context);
 
     /** Credenziali: sempre via `MessageClient`, mai persistite nello store del Data Layer. */
@@ -47,4 +51,10 @@ public interface WearTransfer {
     void revoke(Context context, Callback callback);
 
     void fetchStatus(Context context, StatusCallback callback);
+
+    /**
+     * Diagnostica del collegamento: Play Services presente, orologio raggiungibile, stato mai
+     * ricevuto. Serve perché `Result.SENT` dice solo che la scrittura locale è riuscita.
+     */
+    void checkConnection(Context context, CheckCallback callback);
 }

@@ -26,6 +26,9 @@ import androidx.wear.compose.material3.Text
 import com.cappielloantonio.tempo.wear.R
 import com.cappielloantonio.tempo.wear.viewmodel.SettingsViewModel
 import com.cappielloantonio.tempo.wear.viewmodel.WearViewModelFactory
+import kotlinx.coroutines.delay
+import java.text.DateFormat
+import java.util.Date
 
 @Composable
 fun SettingsScreen(
@@ -38,7 +41,14 @@ fun SettingsScreen(
     val context = LocalContext.current
     var confirmLogout by remember { mutableStateOf(false) }
 
-    LaunchedEffect(Unit) { viewModel.refreshCompanion() }
+    // Lo stato del companion arriva come data item: si rilegge ogni 2 s finché la schermata è
+    // visibile, così la riga cambia da sola quando il telefono invia e non solo alla riapertura.
+    LaunchedEffect(Unit) {
+        while (true) {
+            viewModel.refreshCompanion()
+            delay(2_000L)
+        }
+    }
 
     val appVersion = remember(context) {
         runCatching {
@@ -141,12 +151,33 @@ fun SettingsScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
         }
+        item {
+            SwitchButton(
+                checked = state.autoEvict,
+                onCheckedChange = viewModel::setAutoEvict,
+                label = { Text(stringResource(R.string.settings_auto_evict)) },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
 
         item { SectionHeader(stringResource(R.string.companion_section)) }
         item {
+            // Con l'ora accanto: un "Credenziali incomplete" vecchio di giorni si distingue da un
+            // invio appena fatto, senza dover leggere logcat.
+            val status = state.companion
+            val value = if (status == null) {
+                stringResource(R.string.companion_none)
+            } else {
+                val time = remember(status.updatedAt) {
+                    DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
+                        .format(Date(status.updatedAt))
+                }
+                "${status.message ?: stringResource(R.string.companion_none)} · $time"
+            }
+
             LabeledRow(
                 label = stringResource(R.string.companion_status_label),
-                value = state.companion?.message ?: stringResource(R.string.companion_none),
+                value = value,
             )
         }
         if (state.companion != null) {

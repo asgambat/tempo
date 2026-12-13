@@ -198,6 +198,7 @@
     <string name="settings_space">Spazio usato</string>
     <string name="settings_limit">Limite: %1$d GB</string>
     <string name="settings_wifi_only">Solo Wi-Fi</string>
+    <string name="settings_auto_evict">Rimuovi i download vecchi</string>
 
     <!-- Common -->
     <string name="common_retry">Riprova</string>
@@ -221,6 +222,10 @@
     <string name="companion_ignored">Account invariato</string>
     <string name="companion_rejected">Aggiorna Tempo sul telefono</string>
     <string name="companion_invalid">Credenziali incomplete</string>
+    <string name="companion_invalid_reason">Credenziali incomplete: manca %1$s</string>
+    <string name="companion_missing_url">l\'indirizzo del server</string>
+    <string name="companion_missing_user">il nome utente</string>
+    <string name="companion_missing_auth">la password o il token</string>
     <string name="companion_settings">Impostazioni ricevute dal telefono</string>
     <string name="companion_downloads">Download in coda: %1$d</string>
     <string name="companion_downloads_partial">In coda %1$d, non accodati %2$d</string>
