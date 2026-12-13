@@ -1,26 +1,32 @@
 -- Merging decision tree log ---
 provider#com.cappielloantonio.tempo.wear.provider.WearArtworkProvider
-INJECTED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:116:9-120:50
+INJECTED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:129:9-133:50
 	android:grantUriPermissions
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:120:13-47
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:133:13-47
 	android:authorities
 		INJECTED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:118:13-59
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:131:13-59
 	android:exported
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:119:13-36
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:132:13-36
 	android:name
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:117:13-57
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:130:13-57
 manifest
-ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:2:1-123:12
-INJECTED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:2:1-123:12
-INJECTED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:2:1-123:12
-INJECTED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:2:1-123:12
+ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:2:1-136:12
+INJECTED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:2:1-136:12
+INJECTED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:2:1-136:12
+INJECTED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:2:1-136:12
 MERGED from [:core] /mnt/extSSD/host/home/progetti/no_bkp/tempo/core/build/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:2:1-7:12
 MERGED from [androidx.wear.compose:compose-material:1.6.2] /home/nello/.gradle/caches/8.10.2/transforms/2ec5e4cfab71e797d9350b28344a557d/transformed/compose-material-1.6.2/AndroidManifest.xml:2:1-7:12
 MERGED from [androidx.wear.compose:compose-material-core:1.6.2] /home/nello/.gradle/caches/8.10.2/transforms/17d70d6087b6e2150b27321f7d4adc4d/transformed/compose-material-core-1.6.2/AndroidManifest.xml:2:1-7:12
 MERGED from [androidx.wear.compose:compose-foundation:1.6.2] /home/nello/.gradle/caches/8.10.2/transforms/97771ea68a309fc1f64268306448f344/transformed/compose-foundation-1.6.2/AndroidManifest.xml:17:1-28:12
 MERGED from [androidx.wear.compose:compose-navigation:1.6.2] /home/nello/.gradle/caches/8.10.2/transforms/0b85de8bb9abf355855584bf22860a07/transformed/compose-navigation-1.6.2/AndroidManifest.xml:2:1-7:12
 MERGED from [androidx.wear.compose:compose-material3:1.6.2] /home/nello/.gradle/caches/8.10.2/transforms/69af90ba90670612eb314353a36319f5/transformed/compose-material3-1.6.2/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.wear.tiles:tiles:1.6.2] /home/nello/.gradle/caches/8.10.2/transforms/42f26c25dd8d0941468c2cfedc9e8300/transformed/tiles-1.6.2/AndroidManifest.xml:2:1-19:12
+MERGED from [androidx.wear.protolayout:protolayout-expression-pipeline:1.4.2] /home/nello/.gradle/caches/8.10.2/transforms/ea305ae917da6fa2789d6b951b09ddeb/transformed/protolayout-expression-pipeline-1.4.2/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.wear.protolayout:protolayout-material-core:1.4.2] /home/nello/.gradle/caches/8.10.2/transforms/fe576eafafbc0eea8c16e9d7662df2ef/transformed/protolayout-material-core-1.4.2/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.wear.protolayout:protolayout-expression:1.4.2] /home/nello/.gradle/caches/8.10.2/transforms/076e575ef24aa006756a09daa4a11ed9/transformed/protolayout-expression-1.4.2/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.wear.protolayout:protolayout:1.4.2] /home/nello/.gradle/caches/8.10.2/transforms/bd93865ad39f72604c4ce0c6c4365405/transformed/protolayout-1.4.2/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.wear.protolayout:protolayout-material3:1.4.2] /home/nello/.gradle/caches/8.10.2/transforms/eaa054c42904eb19b1ac7c9f6710ccd4/transformed/protolayout-material3-1.4.2/AndroidManifest.xml:2:1-7:12
 MERGED from [androidx.media3:media3-session:1.5.1] /home/nello/.gradle/caches/8.10.2/transforms/b5d902e09676404f38bddceacc79feca/transformed/media3-session-1.5.1/AndroidManifest.xml:17:1-22:12
 MERGED from [androidx.media3:media3-extractor:1.5.1] /home/nello/.gradle/caches/8.10.2/transforms/7659a4027108da315768e096ad6589f7/transformed/media3-extractor-1.5.1/AndroidManifest.xml:17:1-22:12
 MERGED from [androidx.media3:media3-container:1.5.1] /home/nello/.gradle/caches/8.10.2/transforms/273929d628c34be670b982db9faf7800/transformed/media3-container-1.5.1/AndroidManifest.xml:17:1-22:12
@@ -30,12 +36,6 @@ MERGED from [androidx.media3:media3-database:1.5.1] /home/nello/.gradle/caches/8
 MERGED from [androidx.media3:media3-common:1.5.1] /home/nello/.gradle/caches/8.10.2/transforms/4e74e491993ba5964455ae360e0587be/transformed/media3-common-1.5.1/AndroidManifest.xml:17:1-24:12
 MERGED from [androidx.media3:media3-exoplayer:1.5.1] /home/nello/.gradle/caches/8.10.2/transforms/3babdb83ae559aeae8e1ce701db93d81/transformed/media3-exoplayer-1.5.1/AndroidManifest.xml:17:1-24:12
 MERGED from [com.google.android.gms:play-services-wearable:19.0.0] /home/nello/.gradle/caches/8.10.2/transforms/b7e53913f4e12abf7cb7c28766a818ad/transformed/play-services-wearable-19.0.0/AndroidManifest.xml:17:1-24:12
-MERGED from [androidx.wear.tiles:tiles:1.6.2] /home/nello/.gradle/caches/8.10.2/transforms/42f26c25dd8d0941468c2cfedc9e8300/transformed/tiles-1.6.2/AndroidManifest.xml:2:1-19:12
-MERGED from [androidx.wear.protolayout:protolayout-material-core:1.4.2] /home/nello/.gradle/caches/8.10.2/transforms/fe576eafafbc0eea8c16e9d7662df2ef/transformed/protolayout-material-core-1.4.2/AndroidManifest.xml:2:1-7:12
-MERGED from [androidx.wear.protolayout:protolayout-expression-pipeline:1.4.2] /home/nello/.gradle/caches/8.10.2/transforms/ea305ae917da6fa2789d6b951b09ddeb/transformed/protolayout-expression-pipeline-1.4.2/AndroidManifest.xml:2:1-7:12
-MERGED from [androidx.wear.protolayout:protolayout-material3:1.4.2] /home/nello/.gradle/caches/8.10.2/transforms/eaa054c42904eb19b1ac7c9f6710ccd4/transformed/protolayout-material3-1.4.2/AndroidManifest.xml:2:1-7:12
-MERGED from [androidx.wear.protolayout:protolayout-expression:1.4.2] /home/nello/.gradle/caches/8.10.2/transforms/076e575ef24aa006756a09daa4a11ed9/transformed/protolayout-expression-1.4.2/AndroidManifest.xml:2:1-7:12
-MERGED from [androidx.wear.protolayout:protolayout:1.4.2] /home/nello/.gradle/caches/8.10.2/transforms/bd93865ad39f72604c4ce0c6c4365405/transformed/protolayout-1.4.2/AndroidManifest.xml:2:1-7:12
 MERGED from [androidx.media:media:1.7.0] /home/nello/.gradle/caches/8.10.2/transforms/a333dddc0946157aa4eb1210cda36120/transformed/media-1.7.0/AndroidManifest.xml:2:1-7:12
 MERGED from [com.google.android.gms:play-services-base:18.5.0] /home/nello/.gradle/caches/8.10.2/transforms/25c6837d78856d4227b762e78a573804/transformed/play-services-base-18.5.0/AndroidManifest.xml:2:1-7:12
 MERGED from [com.google.android.gms:play-services-tasks:18.2.0] /home/nello/.gradle/caches/8.10.2/transforms/4a502b6c4a0738ce355055283b21f13e/transformed/play-services-tasks-18.2.0/AndroidManifest.xml:2:1-5:12
@@ -166,14 +166,14 @@ ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidMani
 	android:name
 		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:19:22-73
 application
-ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:21:5-121:19
-INJECTED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:21:5-121:19
+ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:21:5-134:19
+INJECTED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:21:5-134:19
 MERGED from [androidx.wear.compose:compose-foundation:1.6.2] /home/nello/.gradle/caches/8.10.2/transforms/97771ea68a309fc1f64268306448f344/transformed/compose-foundation-1.6.2/AndroidManifest.xml:22:5-26:19
 MERGED from [androidx.wear.compose:compose-foundation:1.6.2] /home/nello/.gradle/caches/8.10.2/transforms/97771ea68a309fc1f64268306448f344/transformed/compose-foundation-1.6.2/AndroidManifest.xml:22:5-26:19
-MERGED from [com.google.android.gms:play-services-wearable:19.0.0] /home/nello/.gradle/caches/8.10.2/transforms/b7e53913f4e12abf7cb7c28766a818ad/transformed/play-services-wearable-19.0.0/AndroidManifest.xml:22:5-20
-MERGED from [com.google.android.gms:play-services-wearable:19.0.0] /home/nello/.gradle/caches/8.10.2/transforms/b7e53913f4e12abf7cb7c28766a818ad/transformed/play-services-wearable-19.0.0/AndroidManifest.xml:22:5-20
 MERGED from [androidx.wear.tiles:tiles:1.6.2] /home/nello/.gradle/caches/8.10.2/transforms/42f26c25dd8d0941468c2cfedc9e8300/transformed/tiles-1.6.2/AndroidManifest.xml:13:5-17:19
 MERGED from [androidx.wear.tiles:tiles:1.6.2] /home/nello/.gradle/caches/8.10.2/transforms/42f26c25dd8d0941468c2cfedc9e8300/transformed/tiles-1.6.2/AndroidManifest.xml:13:5-17:19
+MERGED from [com.google.android.gms:play-services-wearable:19.0.0] /home/nello/.gradle/caches/8.10.2/transforms/b7e53913f4e12abf7cb7c28766a818ad/transformed/play-services-wearable-19.0.0/AndroidManifest.xml:22:5-20
+MERGED from [com.google.android.gms:play-services-wearable:19.0.0] /home/nello/.gradle/caches/8.10.2/transforms/b7e53913f4e12abf7cb7c28766a818ad/transformed/play-services-wearable-19.0.0/AndroidManifest.xml:22:5-20
 MERGED from [com.google.android.gms:play-services-base:18.5.0] /home/nello/.gradle/caches/8.10.2/transforms/25c6837d78856d4227b762e78a573804/transformed/play-services-base-18.5.0/AndroidManifest.xml:4:5-6:19
 MERGED from [com.google.android.gms:play-services-base:18.5.0] /home/nello/.gradle/caches/8.10.2/transforms/25c6837d78856d4227b762e78a573804/transformed/play-services-base-18.5.0/AndroidManifest.xml:4:5-6:19
 MERGED from [com.google.android.gms:play-services-tasks:18.2.0] /home/nello/.gradle/caches/8.10.2/transforms/4a502b6c4a0738ce355055283b21f13e/transformed/play-services-tasks-18.2.0/AndroidManifest.xml:4:5-20
@@ -275,55 +275,69 @@ ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidMani
 	android:name
 		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:74:25-74
 service#com.cappielloantonio.tempo.wear.companion.CompanionListenerService
-ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:80:9-86:19
+ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:82:9-99:19
 	android:exported
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:82:13-36
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:84:13-36
 	android:name
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:81:13-63
-intent-filter#action:name:com.google.android.gms.wearable.BIND_LISTENER
-ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:83:13-85:29
-action#com.google.android.gms.wearable.BIND_LISTENER
-ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:84:17-88
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:83:13-63
+intent-filter#action:name:com.google.android.gms.wearable.MESSAGE_RECEIVED+data:host:*+data:pathPrefix:/tempo+data:scheme:wear
+ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:85:13-91:29
+action#com.google.android.gms.wearable.MESSAGE_RECEIVED
+ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:86:17-91
 	android:name
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:84:25-85
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:86:25-88
+data
+ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:87:17-90:51
+	android:host
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:89:21-37
+	android:scheme
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:88:21-42
+	android:pathPrefix
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:90:21-48
+intent-filter#action:name:com.google.android.gms.wearable.DATA_CHANGED+data:host:*+data:pathPrefix:/tempo+data:scheme:wear
+ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:92:13-98:29
+action#com.google.android.gms.wearable.DATA_CHANGED
+ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:93:17-87
+	android:name
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:93:25-84
 receiver#com.cappielloantonio.tempo.wear.companion.CompanionActionReceiver
-ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:88:9-90:40
+ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:101:9-103:40
 	android:exported
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:90:13-37
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:103:13-37
 	android:name
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:89:13-62
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:102:13-62
 service#com.cappielloantonio.tempo.wear.tile.TempoTileService
-ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:94:9-103:19
+ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:107:9-116:19
 	android:label
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:97:13-47
-	android:exported
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:96:13-36
-	android:permission
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:99:13-91
-	android:description
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:98:13-59
-	android:name
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:95:13-50
-intent-filter#action:name:androidx.wear.tiles.action.BIND_TILE_PROVIDER
-ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:100:13-102:29
-action#androidx.wear.tiles.action.BIND_TILE_PROVIDER
-ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:101:17-88
-	android:name
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:101:25-85
-activity#com.cappielloantonio.tempo.wear.tile.TileActionActivity
-ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:107:9-113:61
-	android:excludeFromRecents
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:110:13-46
-	android:noHistory
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:111:13-37
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:110:13-47
 	android:exported
 		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:109:13-36
-	android:theme
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:113:13-58
-	android:taskAffinity
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:112:13-36
+	android:permission
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:112:13-91
+	android:description
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:111:13-59
 	android:name
-		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:108:13-52
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:108:13-50
+intent-filter#action:name:androidx.wear.tiles.action.BIND_TILE_PROVIDER
+ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:113:13-115:29
+action#androidx.wear.tiles.action.BIND_TILE_PROVIDER
+ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:114:17-88
+	android:name
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:114:25-85
+activity#com.cappielloantonio.tempo.wear.tile.TileActionActivity
+ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:120:9-126:61
+	android:excludeFromRecents
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:123:13-46
+	android:noHistory
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:124:13-37
+	android:exported
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:122:13-36
+	android:theme
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:126:13-58
+	android:taskAffinity
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:125:13-36
+	android:name
+		ADDED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml:121:13-52
 uses-sdk
 INJECTED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml reason: use-sdk injection requested
 INJECTED from /mnt/extSSD/host/home/progetti/no_bkp/tempo/wear/src/main/AndroidManifest.xml
@@ -340,6 +354,18 @@ MERGED from [androidx.wear.compose:compose-navigation:1.6.2] /home/nello/.gradle
 MERGED from [androidx.wear.compose:compose-navigation:1.6.2] /home/nello/.gradle/caches/8.10.2/transforms/0b85de8bb9abf355855584bf22860a07/transformed/compose-navigation-1.6.2/AndroidManifest.xml:5:5-44
 MERGED from [androidx.wear.compose:compose-material3:1.6.2] /home/nello/.gradle/caches/8.10.2/transforms/69af90ba90670612eb314353a36319f5/transformed/compose-material3-1.6.2/AndroidManifest.xml:5:5-44
 MERGED from [androidx.wear.compose:compose-material3:1.6.2] /home/nello/.gradle/caches/8.10.2/transforms/69af90ba90670612eb314353a36319f5/transformed/compose-material3-1.6.2/AndroidManifest.xml:5:5-44
+MERGED from [androidx.wear.tiles:tiles:1.6.2] /home/nello/.gradle/caches/8.10.2/transforms/42f26c25dd8d0941468c2cfedc9e8300/transformed/tiles-1.6.2/AndroidManifest.xml:5:5-44
+MERGED from [androidx.wear.tiles:tiles:1.6.2] /home/nello/.gradle/caches/8.10.2/transforms/42f26c25dd8d0941468c2cfedc9e8300/transformed/tiles-1.6.2/AndroidManifest.xml:5:5-44
+MERGED from [androidx.wear.protolayout:protolayout-expression-pipeline:1.4.2] /home/nello/.gradle/caches/8.10.2/transforms/ea305ae917da6fa2789d6b951b09ddeb/transformed/protolayout-expression-pipeline-1.4.2/AndroidManifest.xml:5:5-44
+MERGED from [androidx.wear.protolayout:protolayout-expression-pipeline:1.4.2] /home/nello/.gradle/caches/8.10.2/transforms/ea305ae917da6fa2789d6b951b09ddeb/transformed/protolayout-expression-pipeline-1.4.2/AndroidManifest.xml:5:5-44
+MERGED from [androidx.wear.protolayout:protolayout-material-core:1.4.2] /home/nello/.gradle/caches/8.10.2/transforms/fe576eafafbc0eea8c16e9d7662df2ef/transformed/protolayout-material-core-1.4.2/AndroidManifest.xml:5:5-44
+MERGED from [androidx.wear.protolayout:protolayout-material-core:1.4.2] /home/nello/.gradle/caches/8.10.2/transforms/fe576eafafbc0eea8c16e9d7662df2ef/transformed/protolayout-material-core-1.4.2/AndroidManifest.xml:5:5-44
+MERGED from [androidx.wear.protolayout:protolayout-expression:1.4.2] /home/nello/.gradle/caches/8.10.2/transforms/076e575ef24aa006756a09daa4a11ed9/transformed/protolayout-expression-1.4.2/AndroidManifest.xml:5:5-44
+MERGED from [androidx.wear.protolayout:protolayout-expression:1.4.2] /home/nello/.gradle/caches/8.10.2/transforms/076e575ef24aa006756a09daa4a11ed9/transformed/protolayout-expression-1.4.2/AndroidManifest.xml:5:5-44
+MERGED from [androidx.wear.protolayout:protolayout:1.4.2] /home/nello/.gradle/caches/8.10.2/transforms/bd93865ad39f72604c4ce0c6c4365405/transformed/protolayout-1.4.2/AndroidManifest.xml:5:5-44
+MERGED from [androidx.wear.protolayout:protolayout:1.4.2] /home/nello/.gradle/caches/8.10.2/transforms/bd93865ad39f72604c4ce0c6c4365405/transformed/protolayout-1.4.2/AndroidManifest.xml:5:5-44
+MERGED from [androidx.wear.protolayout:protolayout-material3:1.4.2] /home/nello/.gradle/caches/8.10.2/transforms/eaa054c42904eb19b1ac7c9f6710ccd4/transformed/protolayout-material3-1.4.2/AndroidManifest.xml:5:5-44
+MERGED from [androidx.wear.protolayout:protolayout-material3:1.4.2] /home/nello/.gradle/caches/8.10.2/transforms/eaa054c42904eb19b1ac7c9f6710ccd4/transformed/protolayout-material3-1.4.2/AndroidManifest.xml:5:5-44
 MERGED from [androidx.media3:media3-session:1.5.1] /home/nello/.gradle/caches/8.10.2/transforms/b5d902e09676404f38bddceacc79feca/transformed/media3-session-1.5.1/AndroidManifest.xml:20:5-44
 MERGED from [androidx.media3:media3-session:1.5.1] /home/nello/.gradle/caches/8.10.2/transforms/b5d902e09676404f38bddceacc79feca/transformed/media3-session-1.5.1/AndroidManifest.xml:20:5-44
 MERGED from [androidx.media3:media3-extractor:1.5.1] /home/nello/.gradle/caches/8.10.2/transforms/7659a4027108da315768e096ad6589f7/transformed/media3-extractor-1.5.1/AndroidManifest.xml:20:5-44
@@ -358,18 +384,6 @@ MERGED from [androidx.media3:media3-exoplayer:1.5.1] /home/nello/.gradle/caches/
 MERGED from [androidx.media3:media3-exoplayer:1.5.1] /home/nello/.gradle/caches/8.10.2/transforms/3babdb83ae559aeae8e1ce701db93d81/transformed/media3-exoplayer-1.5.1/AndroidManifest.xml:20:5-44
 MERGED from [com.google.android.gms:play-services-wearable:19.0.0] /home/nello/.gradle/caches/8.10.2/transforms/b7e53913f4e12abf7cb7c28766a818ad/transformed/play-services-wearable-19.0.0/AndroidManifest.xml:20:5-44
 MERGED from [com.google.android.gms:play-services-wearable:19.0.0] /home/nello/.gradle/caches/8.10.2/transforms/b7e53913f4e12abf7cb7c28766a818ad/transformed/play-services-wearable-19.0.0/AndroidManifest.xml:20:5-44
-MERGED from [androidx.wear.tiles:tiles:1.6.2] /home/nello/.gradle/caches/8.10.2/transforms/42f26c25dd8d0941468c2cfedc9e8300/transformed/tiles-1.6.2/AndroidManifest.xml:5:5-44
-MERGED from [androidx.wear.tiles:tiles:1.6.2] /home/nello/.gradle/caches/8.10.2/transforms/42f26c25dd8d0941468c2cfedc9e8300/transformed/tiles-1.6.2/AndroidManifest.xml:5:5-44
-MERGED from [androidx.wear.protolayout:protolayout-material-core:1.4.2] /home/nello/.gradle/caches/8.10.2/transforms/fe576eafafbc0eea8c16e9d7662df2ef/transformed/protolayout-material-core-1.4.2/AndroidManifest.xml:5:5-44
-MERGED from [androidx.wear.protolayout:protolayout-material-core:1.4.2] /home/nello/.gradle/caches/8.10.2/transforms/fe576eafafbc0eea8c16e9d7662df2ef/transformed/protolayout-material-core-1.4.2/AndroidManifest.xml:5:5-44
-MERGED from [androidx.wear.protolayout:protolayout-expression-pipeline:1.4.2] /home/nello/.gradle/caches/8.10.2/transforms/ea305ae917da6fa2789d6b951b09ddeb/transformed/protolayout-expression-pipeline-1.4.2/AndroidManifest.xml:5:5-44
-MERGED from [androidx.wear.protolayout:protolayout-expression-pipeline:1.4.2] /home/nello/.gradle/caches/8.10.2/transforms/ea305ae917da6fa2789d6b951b09ddeb/transformed/protolayout-expression-pipeline-1.4.2/AndroidManifest.xml:5:5-44
-MERGED from [androidx.wear.protolayout:protolayout-material3:1.4.2] /home/nello/.gradle/caches/8.10.2/transforms/eaa054c42904eb19b1ac7c9f6710ccd4/transformed/protolayout-material3-1.4.2/AndroidManifest.xml:5:5-44
-MERGED from [androidx.wear.protolayout:protolayout-material3:1.4.2] /home/nello/.gradle/caches/8.10.2/transforms/eaa054c42904eb19b1ac7c9f6710ccd4/transformed/protolayout-material3-1.4.2/AndroidManifest.xml:5:5-44
-MERGED from [androidx.wear.protolayout:protolayout-expression:1.4.2] /home/nello/.gradle/caches/8.10.2/transforms/076e575ef24aa006756a09daa4a11ed9/transformed/protolayout-expression-1.4.2/AndroidManifest.xml:5:5-44
-MERGED from [androidx.wear.protolayout:protolayout-expression:1.4.2] /home/nello/.gradle/caches/8.10.2/transforms/076e575ef24aa006756a09daa4a11ed9/transformed/protolayout-expression-1.4.2/AndroidManifest.xml:5:5-44
-MERGED from [androidx.wear.protolayout:protolayout:1.4.2] /home/nello/.gradle/caches/8.10.2/transforms/bd93865ad39f72604c4ce0c6c4365405/transformed/protolayout-1.4.2/AndroidManifest.xml:5:5-44
-MERGED from [androidx.wear.protolayout:protolayout:1.4.2] /home/nello/.gradle/caches/8.10.2/transforms/bd93865ad39f72604c4ce0c6c4365405/transformed/protolayout-1.4.2/AndroidManifest.xml:5:5-44
 MERGED from [androidx.media:media:1.7.0] /home/nello/.gradle/caches/8.10.2/transforms/a333dddc0946157aa4eb1210cda36120/transformed/media-1.7.0/AndroidManifest.xml:5:5-44
 MERGED from [androidx.media:media:1.7.0] /home/nello/.gradle/caches/8.10.2/transforms/a333dddc0946157aa4eb1210cda36120/transformed/media-1.7.0/AndroidManifest.xml:5:5-44
 MERGED from [com.google.android.gms:play-services-base:18.5.0] /home/nello/.gradle/caches/8.10.2/transforms/25c6837d78856d4227b762e78a573804/transformed/play-services-base-18.5.0/AndroidManifest.xml:3:5-44

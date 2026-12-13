@@ -13,6 +13,7 @@ import com.cappielloantonio.tempo.subsonic.models.Child
 import com.cappielloantonio.tempo.subsonic.models.Directory
 import com.cappielloantonio.tempo.subsonic.models.IndexID3
 import com.cappielloantonio.tempo.subsonic.models.Indexes
+import com.cappielloantonio.tempo.subsonic.models.MusicFolder
 import com.cappielloantonio.tempo.subsonic.models.Playlist
 import com.cappielloantonio.tempo.subsonic.models.PlaylistWithSongs
 import com.cappielloantonio.tempo.subsonic.models.ResponseStatus
@@ -24,6 +25,7 @@ import com.cappielloantonio.tempo.wear.db.CachedAlbumEntryEntity
 import com.cappielloantonio.tempo.wear.db.CachedAlbumTrackEntity
 import com.cappielloantonio.tempo.wear.db.CachedArtistEntity
 import com.cappielloantonio.tempo.wear.db.WearDatabase
+import android.util.Log
 import com.google.gson.GsonBuilder
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -56,8 +58,8 @@ enum class ErrorKind {
 }
 
 /**
- * Id "virtuale" della radice delle cartelle. Non viene inviato al server: la radice si risolve
- * con `getIndexes`, perché non tutti i server accettano `getMusicDirectory(id=0)`.
+ * Id "virtuale" della radice delle cartelle: non identifica un oggetto del server, è il segnaposto
+ * della lista di primo livello, che si compone da più fonti (music folder, indice, artista).
  */
 const val ROOT_DIRECTORY_ID = "0"
 
@@ -100,6 +102,7 @@ class MusicRepository(
     private val playlistCache = mutableMapOf<String, PlaylistWithSongs>()
     private val directoryCache = mutableMapOf<String, Directory>()
     private var rootDirectoryCache: Directory? = null
+    private var musicFoldersCache: List<MusicFolder>? = null
     private var favoritesCache: Starred2? = null
     private val searchCache = mutableMapOf<String, SearchResult3>()
 
@@ -129,6 +132,7 @@ class MusicRepository(
         playlistCache.clear()
         directoryCache.clear()
         rootDirectoryCache = null
+        musicFoldersCache = null
         favoritesCache = null
         searchCache.clear()
     }
@@ -404,85 +408,135 @@ class MusicRepository(
         year = this@toAlbumId3.year
     }
 
+    /**
+     * Contenuto di una voce di "Cartelle". Segue lo stesso percorso del telefono:
+     * - [ROOT_DIRECTORY_ID] → elenco delle music folder (`getMusicFolders`, la sezione cartelle di
+     *   `LibraryFragment`);
+     * - id di una music folder → indice artisti di quella folder (`getIndexes` + `musicFolderId`,
+     *   come `IndexFragment`), con `getMusicDirectory` come ripiego (Android Auto fa lo stesso);
+     * - ogni altro id → `getMusicDirectory`, come `DirectoryFragment` (cartelle e brani veri).
+     */
     suspend fun directory(directoryId: String, refresh: Boolean = false): Directory {
         if (directoryId == ROOT_DIRECTORY_ID) return rootDirectory(refresh)
         if (!refresh) directoryCache[directoryId]?.let { return it }
 
         val client = requireClient()
-        val body = client.browsingClient.getMusicDirectory(directoryId).await().requireResponse()
-        val directory = body.directory ?: throw SubsonicException(ErrorKind.NOT_FOUND)
+
+        val directory = if (isMusicFolder(client, directoryId)) {
+            musicFolderDirectory(client, directoryId)
+        } else {
+            readDirectory(client, directoryId) ?: throw SubsonicException(ErrorKind.NOT_FOUND)
+        }
+
         directoryCache[directoryId] = directory
         return directory
     }
 
     /**
-     * Primo livello delle "Cartelle": le sottocartelle e i brani che il server espone per le sue
-     * music folder, letti con `getMusicDirectory` (via [readMusicFolderChildren]).
-     *
-     * `getIndexes` da solo non basta: elenca gli artisti ID3 e non le cartelle, e usarlo come
-     * sorgente unica faceva comparire l'elenco artisti al posto delle cartelle. Resta come ripiego
-     * per i server che non espongono la radice come directory (gonic vuole id tipizzati, es.
-     * `al-…`) e in quel caso si tengono solo le voci `children`, che sono cartelle vere.
+     * Primo livello delle "Cartelle": l'elenco delle music folder del server, come la sezione
+     * cartelle del telefono. Se il server non ne dichiara nessuna si usa l'indice artisti globale
+     * (`getIndexes` senza `musicFolderId`), che resta navigabile con `getMusicDirectory`.
      */
     private suspend fun rootDirectory(refresh: Boolean): Directory {
         if (!refresh) rootDirectoryCache?.let { return it }
 
         val client = requireClient()
-        val children = readMusicFolderChildren(client)
+        val folders = musicFolders(client, refresh)
 
-        if (children.isNotEmpty()) {
-            val directory = Directory().apply {
-                id = ROOT_DIRECTORY_ID
-                this.children = children
+        val children = if (folders.isNotEmpty()) {
+            folders.mapNotNull { folder ->
+                val id = folder.id ?: return@mapNotNull null
+                Child(id = id, isDir = true, title = folder.name)
             }
-            rootDirectoryCache = directory
-            return directory
+        } else {
+            Log.d(TAG, "No music folders declared, listing the artist index")
+            readIndexArtists(client, null)
         }
 
-        val body = client.browsingClient.getIndexes(null, null).await().requireResponse()
-        val indexes = body.indexes ?: throw SubsonicException(ErrorKind.NOT_FOUND)
+        if (children.isEmpty()) Log.w(TAG, "Root folder has no children")
 
         val directory = Directory().apply {
             id = ROOT_DIRECTORY_ID
-            this.children = indexes.children.orEmpty()
+            this.children = children
         }
         rootDirectoryCache = directory
         return directory
     }
 
     /**
-     * Contenuto delle music folder di primo livello (`getMusicFolders` + `getMusicDirectory`).
-     *
-     * Una folder che non risponde viene saltata: un server può rifiutare un id e servire gli altri.
-     * Se nessuna folder è dichiarata si prova la radice virtuale; se anche quella non è leggibile
-     * la lista resta vuota e il chiamante ripiega su `getIndexes`.
+     * Contenuto di una music folder: l'indice artisti della folder, come `IndexFragment` sul
+     * telefono. Se l'indice è vuoto si leggono le cartelle vere della folder (`getMusicDirectory`),
+     * poi le voci `children` dell'indice: così un server senza indice ID3 non resta vuoto.
      */
-    private suspend fun readMusicFolderChildren(client: Subsonic): List<Child> {
+    private suspend fun musicFolderDirectory(client: Subsonic, folderId: String): Directory {
+        val name = musicFolders(client, false).firstOrNull { it.id == folderId }?.name
+
+        val children = readIndexArtists(client, folderId)
+            .ifEmpty { readDirectoryChildren(client, folderId) }
+            .ifEmpty { readIndexChildren(client, folderId) }
+
+        if (children.isEmpty()) Log.w(TAG, "Music folder $folderId has no children")
+
+        return Directory().apply {
+            id = folderId
+            this.name = name
+            this.children = children
+        }
+    }
+
+    /** Music folder dichiarate dal server, lette una volta sola (in cache finché non si svuota). */
+    private suspend fun musicFolders(client: Subsonic, refresh: Boolean): List<MusicFolder> {
+        if (!refresh) musicFoldersCache?.let { return it }
+
         val folders = runCatching {
             client.browsingClient.getMusicFolders().await().requireResponse()
                 .musicFolders?.musicFolders.orEmpty()
-        }.getOrElse { return emptyList() }
-
-        if (folders.isEmpty()) {
-            return runCatching {
-                client.browsingClient.getMusicDirectory(ROOT_DIRECTORY_ID).await().requireResponse()
-                    .directory?.children.orEmpty()
-            }.getOrElse { emptyList() }
+                .filter { it.id != null }
+        }.getOrElse { error ->
+            Log.d(TAG, "getMusicFolders failed: ${error.javaClass.simpleName}")
+            emptyList()
         }
 
-        val children = linkedMapOf<String, Child>()
-
-        folders.forEach { folder ->
-            val id = folder.id ?: return@forEach
-            val directory = runCatching {
-                client.browsingClient.getMusicDirectory(id).await().requireResponse().directory
-            }.getOrNull()
-
-            directory?.children.orEmpty().forEach { child -> children.putIfAbsent(child.id, child) }
-        }
-
-        return children.values.toList()
+        // Un errore non si mette in cache: al prossimo tentativo si riprova il server.
+        if (folders.isNotEmpty()) musicFoldersCache = folders
+        return folders
     }
+
+    private suspend fun isMusicFolder(client: Subsonic, id: String): Boolean =
+        musicFolders(client, false).any { it.id == id }
+
+    private suspend fun readDirectory(client: Subsonic, directoryId: String): Directory? =
+        runCatching {
+            client.browsingClient.getMusicDirectory(directoryId).await().requireResponse().directory
+        }.getOrElse { error ->
+            Log.d(TAG, "getMusicDirectory($directoryId) failed: ${error.javaClass.simpleName}")
+            null
+        }
+
+    private suspend fun readDirectoryChildren(client: Subsonic, directoryId: String): List<Child> =
+        readDirectory(client, directoryId)?.children.orEmpty()
+
+    private suspend fun readIndexChildren(client: Subsonic, musicFolderId: String?): List<Child> =
+        runCatching {
+            client.browsingClient.getIndexes(musicFolderId, null).await().requireResponse()
+                .indexes?.children.orEmpty()
+        }.getOrElse { error ->
+            Log.d(TAG, "getIndexes children failed: ${error.javaClass.simpleName}")
+            emptyList()
+        }
+
+    private suspend fun readIndexArtists(client: Subsonic, musicFolderId: String?): List<Child> =
+        runCatching {
+            client.browsingClient.getIndexes(musicFolderId, null).await().requireResponse()
+                .indexes?.indices.orEmpty()
+                .flatMap { index -> index.artists.orEmpty() }
+                .mapNotNull { artist ->
+                    artist.id?.let { id -> Child(id = id, isDir = true, title = artist.name) }
+                }
+        }.getOrElse { error ->
+            Log.d(TAG, "getIndexes artists failed: ${error.javaClass.simpleName}")
+            emptyList()
+        }
 
     suspend fun playlists(refresh: Boolean = false): List<Playlist> {
         if (!refresh) playlistsCache?.let { return it }
@@ -666,6 +720,8 @@ class MusicRepository(
     }
 
     companion object {
+        private const val TAG = "MusicRepository"
+
         /** Prefisso delle liste "album di un artista": `artist:<id>`. */
         private const val ARTIST_SORT_PREFIX = "artist:"
 
