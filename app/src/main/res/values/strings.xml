@@ -487,6 +487,7 @@
     <string name="settings_wear_state_queued">downloads queued</string>
     <string name="settings_wear_state_no_space">not enough space</string>
     <string name="settings_wear_state_revoked">unlinked</string>
+    <string name="settings_wear_state_alive">watch connected</string>
     <string name="settings_wear_state_unknown">unknown</string>
     <string name="settings_wear_limit">Watch download limit</string>
     <string name="settings_wear_wifi_only">Watch: Wi-Fi only</string>

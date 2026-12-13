@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Nessuna dichiarazione AAOS su questo flavor: su Play i media app non sono ammessi nel
+         track mobile con `android.hardware.type.automotive`. Qui c'è solo il companion del watch,
+         che esiste anche su questo flavor (piano 014). -->
+    <application>
+        <service
+            android:name="com.cappielloantonio.tempo.companion.WearStatusListenerService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
+                <data
+                    android:scheme="wear"
+                    android:host="*"
+                    android:pathPrefix="/tempo" />
+            </intent-filter>
+        </service>
+    </application>
+
+</manifest>

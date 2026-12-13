@@ -26,6 +26,8 @@ class CompanionListenerService : WearableListenerService() {
         when (event.path) {
             CompanionPayloads.PATH_ACCOUNT -> bridge.handleAccount(event.data)
             CompanionPayloads.PATH_REVOKE -> bridge.revoke()
+            // Il telefono chiede lo stato corrente: risposta come messaggio + data item.
+            CompanionPayloads.PATH_STATUS -> bridge.publishStatus()
         }
     }
 

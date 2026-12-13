@@ -26,3 +26,8 @@
 
 -keep class **.reflect.TypeToken { *; }
 -keep class * extends **.reflect.TypeToken
+
+# Companion watch (piano 014): i payload JSON viaggiano per nome di campo con Gson, quindi classi
+# e campi non vanno rinominate (altrimenti in release account, impostazioni e stato non si leggono).
+-keep class com.cappielloantonio.tempo.weartransfer.** { *; }
+-keep class com.cappielloantonio.tempo.companion.** { *; }

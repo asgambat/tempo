@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -379,20 +381,27 @@ fun LoadingRows() {
 }
 
 @Composable
-fun LabeledRow(label: String, value: String, onClick: (() -> Unit)? = null) {
+fun LabeledRow(
+    label: String,
+    value: String,
+    onClick: (() -> Unit)? = null,
+    /** Testo che scorre da destra a sinistra: serve ai messaggi lunghi che altrimenti finiscono in "…". */
+    marquee: Boolean = false,
+) {
     if (onClick != null) {
         Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
-            LabeledRowContent(label = label, value = value)
+            LabeledRowContent(label = label, value = value, marquee = marquee)
         }
     } else {
         Card(modifier = Modifier.fillMaxWidth()) {
-            LabeledRowContent(label = label, value = value)
+            LabeledRowContent(label = label, value = value, marquee = marquee)
         }
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun LabeledRowContent(label: String, value: String) {
+private fun LabeledRowContent(label: String, value: String, marquee: Boolean = false) {
     Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
         Text(text = label, style = MaterialTheme.typography.titleSmall)
         Text(
@@ -401,6 +410,7 @@ private fun LabeledRowContent(label: String, value: String) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
+            modifier = if (marquee) Modifier.basicMarquee() else Modifier,
         )
     }
 }

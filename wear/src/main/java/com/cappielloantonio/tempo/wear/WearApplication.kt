@@ -2,9 +2,11 @@ package com.cappielloantonio.tempo.wear
 
 import android.app.Application
 import android.content.Context
+import android.util.Log
 import com.cappielloantonio.tempo.subsonic.SubsonicEnvironment
-import com.cappielloantonio.tempo.wear.data.MusicRepository
+import com.cappielloantonio.tempo.wear.companion.CompanionBridge
 import com.cappielloantonio.tempo.wear.companion.CompanionStore
+import com.cappielloantonio.tempo.wear.data.MusicRepository
 import com.cappielloantonio.tempo.wear.data.SessionStore
 import com.cappielloantonio.tempo.wear.data.WearPreferences
 import com.cappielloantonio.tempo.wear.data.WearSubsonic
@@ -34,6 +36,18 @@ class WearApplication : Application() {
         container.local.start()
         // Il tile deve reagire a "aereo" / rete che torna senza aspettare una richiesta del sistema.
         TileNetworkMonitor.start(this)
+
+        // Prova di vita del companion: lo stato viene riscritto a ogni avvio, così il telefono sa
+        // che il canale funziona anche senza inviare nulla. Fuori dal thread principale e senza
+        // GMS la scrittura fallisce in silenzio: nessuna attesa all'avvio.
+        Thread {
+            runCatching { CompanionBridge(this).publishStatus() }
+                .onFailure { Log.i(TAG, "Companion status not published", it) }
+        }.start()
+    }
+
+    companion object {
+        private const val TAG = "WearApplication"
     }
 }
 

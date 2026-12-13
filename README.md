@@ -1,5 +1,6 @@
 <p align="center">
-  <img alt="Andropausa" title="Andropausa" src="mockup/svg/horizontal_logo.svg" width="250">
+
+  <h1>Andropausa</h1>
 </p>
 
 <p align="center">

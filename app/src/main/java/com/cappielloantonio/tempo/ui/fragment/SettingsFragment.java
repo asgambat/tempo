@@ -365,6 +365,8 @@ public class SettingsFragment extends PreferenceFragmentCompat {
                 return getString(R.string.settings_wear_state_no_space);
             case "revoked":
                 return getString(R.string.settings_wear_state_revoked);
+            case "alive":
+                return getString(R.string.settings_wear_state_alive);
             default:
                 return getString(R.string.settings_wear_state_unknown);
         }

@@ -12,6 +12,20 @@
         <meta-data
             android:name="com.android.automotive"
             android:resource="@xml/auto_app_desc" />
+
+        <!-- Stato del watch (piano 014): arriva come messaggio, non solo come data item. Solo
+             nei flavor con Play Services: il servizio vive in `:companion`. -->
+        <service
+            android:name="com.cappielloantonio.tempo.companion.WearStatusListenerService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
+                <data
+                    android:scheme="wear"
+                    android:host="*"
+                    android:pathPrefix="/tempo" />
+            </intent-filter>
+        </service>
     </application>
 
 </manifest>

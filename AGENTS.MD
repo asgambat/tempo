@@ -140,7 +140,7 @@ Mappa dei package sotto `app/src/main/java/com/cappielloantonio/tempo/`:
 | dipendenza `media3-cast` | ✅ | ❌ | ✅ |
 | companion watch (`:companion`, `play-services-wearable`) | ✅ | ❌ | ✅ |
 | risorse proprie | icone launcher, `ic_splash_logo`, `ic_toolbar_tempo` | icone launcher + `menu/main_page_menu.xml` | icone launcher |
-| `AndroidManifest.xml` di flavor (AAOS) | ✅ `com.android.automotive` + `uses-feature automotive required="false"` | ✅ idem | ❌ (fuori dal track AAOS Play: vincolo media app) |
+| `AndroidManifest.xml` di flavor (AAOS) | ✅ `com.android.automotive` + `uses-feature automotive required="false"` + `WearStatusListenerService` | ✅ AAOS, senza listener watch | ❌ AAOS; c'è un manifest solo per `WearStatusListenerService` |
 
 **Regola**: ogni modifica a `MediaService`, `ToolbarFragment`, `Flavors` o al menu va replicata/coordinata su tutti i flavor, mantenendo le differenze di tabella (il flavor `notquitemy` non ha Cast e non dipende da Google Play Services).
 

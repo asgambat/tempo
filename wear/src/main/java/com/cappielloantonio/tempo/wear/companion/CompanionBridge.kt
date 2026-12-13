@@ -6,6 +6,7 @@ import com.cappielloantonio.tempo.wear.R
 import com.cappielloantonio.tempo.wear.container
 import com.cappielloantonio.tempo.wear.data.SessionStore
 import com.cappielloantonio.tempo.wear.data.WearPreferences
+import com.google.android.gms.wearable.Node
 import com.google.android.gms.wearable.PutDataRequest
 import com.google.android.gms.wearable.Wearable
 import kotlinx.coroutines.Dispatchers
@@ -171,6 +172,21 @@ class CompanionBridge(private val context: Context) {
     }
 
     /**
+     * Riscrive `/tempo/status` all'avvio dell'app. Senza questo il telefono vedeva uno stato solo
+     * dopo un invio riuscito: un canale rotto e un canale mai usato sembravano la stessa cosa.
+     * Non cambia l'esito già salvato (se c'è): aggiorna ora e valori correnti.
+     */
+    fun publishStatus() {
+        val last = store.lastStatus()
+
+        status(
+            state = last?.state ?: "alive",
+            message = last?.message ?: context.getString(R.string.companion_alive),
+            accountHash = last?.accountHash,
+        )
+    }
+
+    /**
      * Il watch non salva il `serverId`: l'identità dell'account è server + utente (scostamento
      * documentato in `plans/014-wear-companion.md`).
      */
@@ -196,13 +212,42 @@ class CompanionBridge(private val context: Context) {
 
         store.saveStatus(status)
 
-        // Best effort: senza GMS o fuori rete lo stato resta solo locale.
+        val bytes = CompanionPayloads.encode(status)
+
+        // Best effort: senza GMS o fuori rete lo stato resta solo locale. `setUrgent` chiede la
+        // consegna immediata invece della sincronizzazione differita.
         runCatching {
             Wearable.getDataClient(context).putDataItem(
                 PutDataRequest.create(CompanionPayloads.PATH_STATUS)
-                    .setData(CompanionPayloads.encode(status))
-            )
-        }
+                    .setData(bytes)
+                    .setUrgent()
+            ).addOnSuccessListener { Log.i(TAG, "Status item written") }
+                .addOnFailureListener { Log.w(TAG, "Status item not written", it) }
+        }.onFailure { Log.w(TAG, "Status item not written", it) }
+
+        // Lo stato viaggia **anche** come messaggio: gli item possono restare fermi per firma,
+        // account o risparmio energetico, i messaggi arrivano subito al telefono.
+        sendStatusMessage(bytes)
+    }
+
+    private fun sendStatusMessage(bytes: ByteArray) {
+        runCatching {
+            val client = Wearable.getMessageClient(context)
+
+            client.connectedNodes
+                .addOnSuccessListener { nodes: List<Node> ->
+                    for (node in nodes) {
+                        client.sendMessage(node.id, CompanionPayloads.PATH_STATUS, bytes)
+                            .addOnSuccessListener { Log.i(TAG, "Status sent to ${node.displayName}") }
+                            .addOnFailureListener { exception ->
+                                Log.w(TAG, "Status not sent to ${node.displayName}", exception)
+                            }
+                    }
+                }
+                .addOnFailureListener { exception ->
+                    Log.w(TAG, "No connected node for the status", exception)
+                }
+        }.onFailure { exception -> Log.w(TAG, "Status message not sent", exception) }
     }
 
     companion object {

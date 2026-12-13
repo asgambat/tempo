@@ -178,6 +178,8 @@ fun SettingsScreen(
             LabeledRow(
                 label = stringResource(R.string.companion_status_label),
                 value = value,
+                // Il messaggio può essere lungo: scorre invece di troncarsi, così si legge tutto.
+                marquee = value.length > COMPANION_VALUE_MARQUEE,
             )
         }
         if (state.companion != null) {
@@ -249,3 +251,6 @@ fun SettingsScreen(
         }
     }
 }
+
+/** Sopra questa lunghezza la riga del companion scorre invece di troncarsi. */
+private const val COMPANION_VALUE_MARQUEE = 22

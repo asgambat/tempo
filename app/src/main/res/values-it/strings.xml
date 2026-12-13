@@ -481,6 +481,7 @@
     <string name="settings_wear_state_queued">download in coda</string>
     <string name="settings_wear_state_no_space">spazio insufficiente</string>
     <string name="settings_wear_state_revoked">scollegato</string>
+    <string name="settings_wear_state_alive">orologio collegato</string>
     <string name="settings_wear_state_unknown">sconosciuto</string>
     <string name="settings_wear_limit">Tetto download del watch</string>
     <string name="settings_wear_wifi_only">Orologio: solo Wi-Fi</string>

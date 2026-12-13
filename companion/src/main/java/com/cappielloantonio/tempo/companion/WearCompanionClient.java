@@ -2,6 +2,8 @@ package com.cappielloantonio.tempo.companion;
 
 import android.content.Context;
 import android.net.Uri;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 
 import com.cappielloantonio.tempo.weartransfer.CompanionPayloads;
@@ -35,7 +37,11 @@ import java.util.UUID;
 public class WearCompanionClient implements WearTransfer {
     private static final String TAG = "WearCompanionClient";
 
+    /** Attesa fra la richiesta dello stato e la lettura: il watch deve poter rispondere. */
+    private static final long STATUS_DELAY_MS = 1500L;
+
     private final Gson gson = new Gson();
+    private final Handler handler = new Handler(Looper.getMainLooper());
 
     private interface NodeAction {
         void run(Node node);
@@ -106,7 +112,10 @@ public class WearCompanionClient implements WearTransfer {
             return;
         }
 
-        readStatus(context, callback);
+        // Prima si chiede al watch di riscrivere il suo stato, poi si legge: senza la richiesta si
+        // vedrebbe solo l'ultimo item sincronizzato, che può essere vecchissimo o assente.
+        requestStatus(context);
+        handler.postDelayed(() -> readStatus(context, callback), STATUS_DELAY_MS);
     }
 
     @Override
@@ -132,13 +141,15 @@ public class WearCompanionClient implements WearTransfer {
                         Log.i(TAG, "Check: " + report.nodes + " node(s) with the capability"
                                 + (node == null ? "" : ", " + node.getDisplayName()));
 
-                        readStatus(context, status -> {
+                        if (node != null) requestStatus(context);
+
+                        handler.postDelayed(() -> readStatus(context, status -> {
                             report.statusSeen = status != null;
                             report.statusUpdatedAt = status != null ? status.updatedAt : 0L;
 
                             Log.i(TAG, "Check: status " + (report.statusSeen ? "present" : "missing"));
                             callback.onReport(report);
-                        });
+                        }), STATUS_DELAY_MS);
                     })
                     .addOnFailureListener(exception -> {
                         Log.e(TAG, "Check failed", exception);
@@ -150,8 +161,30 @@ public class WearCompanionClient implements WearTransfer {
         }
     }
 
-    /** Lettura dell'ultimo `/tempo/status`, con ripiego su tutti gli item. */
+    /** Chiede al watch di riscrivere lo stato: risponde via data item **e** via messaggio. */
+    private void requestStatus(Context context) {
+        withNode(context, node -> {
+            try {
+                Wearable.getMessageClient(context.getApplicationContext())
+                        .sendMessage(node.getId(), CompanionPayloads.PATH_STATUS, new byte[0]);
+
+                Log.i(TAG, "Status requested from " + node.getDisplayName());
+            } catch (Exception exception) {
+                Log.e(TAG, "Status request failed", exception);
+            }
+        }, result -> Log.i(TAG, "Status request: " + result));
+    }
+
+    /**
+     * Ultimo stato: item del Data Layer, oppure l'ultimo arrivato **come messaggio** (copre il caso
+     * in cui gli item non sincronizzano: l'orologio è raggiungibile e i messaggi passano).
+     */
     private void readStatus(Context context, StatusCallback callback) {
+        readStatusItem(context, status -> callback.onStatus(status != null ? status : WearStatusStore.read(context)));
+    }
+
+    /** Lettura dell'ultimo `/tempo/status` come item, con ripiego su tutti gli item. */
+    private void readStatusItem(Context context, StatusCallback callback) {
         try {
             DataClient client = Wearable.getDataClient(context.getApplicationContext());
 
@@ -234,7 +267,7 @@ public class WearCompanionClient implements WearTransfer {
                 // Data item sul nodo locale: il Data Layer lo replica al watch da solo, non serve
                 // indirizzarlo con l'authority (a differenza dei messaggi).
                 Wearable.getDataClient(context.getApplicationContext())
-                        .putDataItem(PutDataRequest.create(path).setData(payload))
+                        .putDataItem(PutDataRequest.create(path).setData(payload).setUrgent())
                         .addOnSuccessListener(item -> callback.onResult(Result.SENT))
                         .addOnFailureListener(exception -> {
                             Log.e(TAG, "Data item failed", exception);

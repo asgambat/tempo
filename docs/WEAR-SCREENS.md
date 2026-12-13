@@ -1449,6 +1449,8 @@ far pensare che manchi qualcosa.
 | Collegato | nome del telefono + ultima sincronizzazione | "Dimentica companion" |
 | Errore di versione | "Aggiorna l'app sul watch" | riga informativa |
 
+- Il messaggio del companion può essere lungo: la riga lo fa **scorrere da destra a sinistra**
+(`LabeledRow(marquee = true)`) invece di troncarlo con "…".
 - La riga mostra sempre **messaggio + ora** dell'ultimo stato: "Credenziali incomplete" vecchio di
 giorni resta datato, così non si scambia per l'esito di un invio appena fatto. La schermata rilegge
 lo stato ogni 2 s mentre è visibile.

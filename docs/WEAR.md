@@ -200,7 +200,17 @@ playlist, Cast. Layout, misure per schermo tondo, stati e schizzi Compose delle 
   riporta Play Services, orologio raggiungibile e se uno stato è mai arrivato. Sul watch la riga
   *Dal telefono* mostra anche l'ora dell'ultimo stato (un rifiuto vecchio non si confonde con un
   invio appena fatto) e un account rifiutato dice **quale** dato manca (indirizzo, utente,
-  password/token).
+  password/token). **All'avvio** l'app riscrive `/tempo/status` (`CompanionBridge.publishStatus`,
+  thread separato, fallimento silenzioso senza GMS): così il telefono distingue un canale mai usato
+  da un canale rotto, senza dover inviare nulla. Se lo stato esiste già si conservano esito e
+  messaggio; il primo scritto in assoluto ha stato `alive`.
+  **Lo stato viaggia anche come messaggio.** Gli item del Data Layer possono restare fermi
+  (sincronizzazione differita, account o firma), mentre i messaggi arrivano subito: `CompanionBridge`
+  invia lo stesso JSON a `MessageClient` e sul telefono `WearStatusListenerService` (in `:companion`,
+  dichiarato solo nei manifest dei flavor `tempo` e `play`) lo salva in `WearStatusStore`, che
+  `fetchStatus` legge quando nessun item è disponibile. Il telefono chiede lo stato con un messaggio
+  su `/tempo/status` prima di leggere, e il watch risponde pubblicandolo: così *Verifica
+  collegamento* misura il canale nel momento in cui la si apre.
 - **File locali** (Q6, **implementati in Fase 3b**): ingresso `getExternalFilesDir("import")` per
   `adb push` (nessun permesso, nessun root) più selettore SAF multi-file; copia obbligatoria in
   `filesDir/local` con `localId = "local:" + SHA-256(primi 64 KiB + size)`, tag da

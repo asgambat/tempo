@@ -230,6 +230,7 @@
     <string name="companion_downloads">Download in coda: %1$d</string>
     <string name="companion_downloads_partial">In coda %1$d, non accodati %2$d</string>
     <string name="companion_revoked">Companion scollegato</string>
+    <string name="companion_alive">Orologio collegato, nessun invio ricevuto</string>
     <string name="companion_apply">Sostituisci</string>
     <string name="companion_ignore">Ignora</string>
 
