@@ -6,6 +6,7 @@ import com.cappielloantonio.tempo.wear.R
 import com.cappielloantonio.tempo.wear.container
 import com.cappielloantonio.tempo.wear.data.SessionStore
 import com.cappielloantonio.tempo.wear.data.WearPreferences
+import com.google.android.gms.wearable.MessageClient
 import com.google.android.gms.wearable.Node
 import com.google.android.gms.wearable.PutDataRequest
 import com.google.android.gms.wearable.Wearable
@@ -176,13 +177,14 @@ class CompanionBridge(private val context: Context) {
      * dopo un invio riuscito: un canale rotto e un canale mai usato sembravano la stessa cosa.
      * Non cambia l'esito già salvato (se c'è): aggiorna ora e valori correnti.
      */
-    fun publishStatus() {
+    fun publishStatus(target: String? = null) {
         val last = store.lastStatus()
 
         status(
             state = last?.state ?: "alive",
             message = last?.message ?: context.getString(R.string.companion_alive),
             accountHash = last?.accountHash,
+            target = target,
         )
     }
 
@@ -199,7 +201,7 @@ class CompanionBridge(private val context: Context) {
             .joinToString("") { "%02x".format(it) }
     }.getOrDefault("")
 
-    private fun status(state: String, message: String, accountHash: String? = null) {
+    private fun status(state: String, message: String, accountHash: String? = null, target: String? = null) {
         val status = CompanionPayloads.Status(
             state = state,
             message = message,
@@ -227,27 +229,36 @@ class CompanionBridge(private val context: Context) {
 
         // Lo stato viaggia **anche** come messaggio: gli item possono restare fermi per firma,
         // account o risparmio energetico, i messaggi arrivano subito al telefono.
-        sendStatusMessage(bytes)
+        sendStatusMessage(bytes, target)
     }
 
-    private fun sendStatusMessage(bytes: ByteArray) {
+    /**
+     * Invio del messaggio di stato. Con `target` si risponde al nodo che ha chiesto lo stato;
+     * senza `target` si manda a tutti i nodi collegati (avvio dell'app).
+     */
+    private fun sendStatusMessage(bytes: ByteArray, target: String? = null) {
         runCatching {
-            val client = Wearable.getMessageClient(context)
+            val messages = Wearable.getMessageClient(context)
 
-            client.connectedNodes
+            if (target != null) {
+                sendTo(messages, target, bytes)
+                return@runCatching
+            }
+
+            Wearable.getNodeClient(context).getConnectedNodes()
                 .addOnSuccessListener { nodes: List<Node> ->
-                    for (node in nodes) {
-                        client.sendMessage(node.id, CompanionPayloads.PATH_STATUS, bytes)
-                            .addOnSuccessListener { Log.i(TAG, "Status sent to ${node.displayName}") }
-                            .addOnFailureListener { exception ->
-                                Log.w(TAG, "Status not sent to ${node.displayName}", exception)
-                            }
-                    }
+                    for (node in nodes) sendTo(messages, node.id, bytes)
                 }
                 .addOnFailureListener { exception ->
                     Log.w(TAG, "No connected node for the status", exception)
                 }
         }.onFailure { exception -> Log.w(TAG, "Status message not sent", exception) }
+    }
+
+    private fun sendTo(messages: MessageClient, nodeId: String, bytes: ByteArray) {
+        messages.sendMessage(nodeId, CompanionPayloads.PATH_STATUS, bytes)
+            .addOnSuccessListener { Log.i(TAG, "Status sent to $nodeId") }
+            .addOnFailureListener { exception -> Log.w(TAG, "Status not sent to $nodeId", exception) }
     }
 
     companion object {
