@@ -83,14 +83,16 @@ playlist, Cast. Layout, misure per schermo tondo, stati e schizzi Compose delle 
   spesso fuori casa e la complicazione non paga.
 - Errori distinti e azionabili: *server non configurato*, *server irraggiungibile*, *offline*, *401*,
   *certificato non valido* — mai un caricamento infinito (lezione del piano 008).
-- **Cartelle**: cartelle vere del server. Il primo livello sono le music folder
+- **Cartelle**: cartelle vere del server, quando il server le espone (gonic sì: tiene l'albero
+  completo; navidrome **no**, organizza solo per tag). Il primo livello sono le music folder
   (`getMusicFolders`, la sezione cartelle di `LibraryFragment`); se il server ne dichiara **una
-  sola** il livello si salta e si mostra direttamente il contenuto di quella folder (nessun nome è
-  cablato: dipende solo dal numero di folder). Ogni cartella si apre con `getMusicDirectory`, che dà
-  sottocartelle e brani, come `DirectoryFragment` sul telefono. L'indice ID3 (`getIndexes`, prima le
-  voci `children` e poi gli artisti) resta solo come ripiego per le cartelle che il server non
-  espone come directory, così nessuna schermata resta vuota. Gli id sono codificati nel percorso di
-  navigazione (`Uri.encode`/`Uri.decode`).
+  sola** il livello si salta e si mostra direttamente il suo contenuto (nessun nome è cablato:
+  dipende solo dal numero di folder). Il contenuto si legge con `getMusicDirectory` sulla folder e,
+  se è vuoto, con le voci `children` di `getIndexes` per la stessa folder — la via che usa la
+  sezione cartelle del telefono. Ogni sottocartella si apre con `getMusicDirectory`, come
+  `DirectoryFragment`. Se anche l'indice non ha cartelle si mostrano gli artisti (navidrome): mai una
+  riga unica "nome della music folder" da riaprire, che è solo un livello in più. Gli id sono
+  codificati nel percorso di navigazione (`Uri.encode`/`Uri.decode`).
 - Nessuna sincronizzazione con il telefono in Fase 1: DB e download del watch sono indipendenti. Il
   companion (Wearable Data Layer) è Fase 5 e non deve diventare un prerequisito per configurare il
   watch né per qualsiasi altra funzione.

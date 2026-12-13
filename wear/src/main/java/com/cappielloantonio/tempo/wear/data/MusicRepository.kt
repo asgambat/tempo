@@ -463,16 +463,22 @@ class MusicRepository(
     }
 
     /**
-     * Contenuto dell'unica music folder del server: è il primo livello da mostrare. Se la cartella
-     * è vuota o non leggibile si torna alla riga da aprire, così la schermata non resta vuota.
+     * Contenuto dell'unica music folder del server: è il primo livello da mostrare.
+     *
+     * Due sorgenti, perché i server non concordano: `getMusicDirectory` sulla folder (gonic, che
+     * espone l'albero vero) e, se è vuoto, le voci `children` di `getIndexes` per quella folder
+     * (la via che usa la sezione cartelle del telefono). Così non compare mai una riga unica da
+     * riaprire, e non si mostra un elenco che l'utente ha già.
      */
     private suspend fun singleMusicFolder(client: Subsonic, folder: MusicFolder): Directory? {
         val folderId = folder.id ?: return null
         val children = readDirectory(client, folderId)?.children.orEmpty()
+            .ifEmpty { readIndexChildren(client, folderId) }
 
         if (children.isEmpty()) {
-            Log.w(TAG, "Music folder $folderId has no children")
-            return foldersDirectory(listOf(folder))
+            // Server senza cartelle (navidrome): l'indice ID3 è l'unica sorgente.
+            Log.w(TAG, "Music folder $folderId has no folders, listing the server index")
+            return indexDirectory(client, folderId)
         }
 
         return Directory().apply {

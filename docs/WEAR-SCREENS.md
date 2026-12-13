@@ -20,7 +20,7 @@ Quattro schermate e una shell comune:
 |---|---|---|
 | **Home** | punto d'ingresso: riprendi, recenti, casuale, download | top-level |
 | **Library** | menu dei rami della libreria (Artisti, Album, Cartelle, Playlist, Preferiti, Ricerca) | top-level, 1 tap da Home |
-| **Cartelle** | browse ad albero (`getIndexes` → `getMusicDirectory`) con ritorno indietro | ramo di Library, profondità variabile |
+| **Cartelle** | browse ad albero (`getMusicDirectory`, con le voci `children` di `getIndexes` come ripiego) con ritorno indietro | ramo di Library, profondità variabile |
 | **Player** | riproduzione, seek, controlli, stato offline/ALAC | destinazione globale apribile da ovunque |
 
 Fuori da questo documento: login/settings (§12), ricerca, liste di album/artisti (§6), import file
