@@ -19,6 +19,7 @@ import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import com.google.common.util.concurrent.MoreExecutors
 import com.google.common.util.concurrent.SettableFuture
+import java.util.Locale
 
 object MediaBrowserTree {
 
@@ -783,8 +784,10 @@ object MediaBrowserTree {
      * raccolta non è nota (es. ricerca) o non contiene l'item: in quel caso resta il singolo brano.
      */
     fun expandPlayableItem(item: MediaItem): Pair<List<MediaItem>, Int>? {
-        if (item.mediaMetadata.mediaType != MediaMetadata.MEDIA_TYPE_MUSIC) return null
-
+        // L'host legacy (Android Auto) al tap su un brano manda solo il mediaId, senza i
+        // MediaMetadata del brano: non si può filtrare per mediaType. Il confronto con la lista
+        // memorizzata basta, perché le azioni di raccolta sono già escluse e i brani sono
+        // riconoscibili dall'id.
         invalidateCachesIfServerChanged()
 
         // La raccolta appena sfogliata è l'ultima inserita: si parte da lì.
@@ -839,15 +842,353 @@ object MediaBrowserTree {
 
         if (result.resultCode != LibraryResult.RESULT_SUCCESS || items == null) return result
 
+        // Brani prima di album e artisti, e dentro ogni gruppo il titolo più vicino alla query
+        // (esatto, inizio, inizio di una parola, contiene): l'host mostra questa lista e la
+        // ricerca vocale prende i brani da qui.
+        val ranked = ImmutableList.copyOf(
+            items.sortedWith(
+                compareBy<MediaItem>(
+                    { searchTypePriority(it) },
+                    { matchScore(it.mediaMetadata.title?.toString(), query) }
+                )
+            )
+        )
+
         synchronized(searchCache) {
             searchCache.remove(query)
-            searchCache[query] = items
+            searchCache[query] = ranked
 
             if (searchCache.size > SEARCH_CACHE_LIMIT) {
                 searchCache.remove(searchCache.keys.first())
             }
         }
 
-        return result
+        return LibraryResult.ofItemList(ranked, result.params)
     }
+
+    // ---------------------------------------------------------------------------------------------
+    // Ricerca vocale (MEDIA_PLAY_FROM_SEARCH): l'host legacy traduce il comando vocale in
+    // onSetMediaItems con un MediaItem vuoto e requestMetadata.searchQuery. Da qui si ricava una
+    // coda vera: brano/i trovati, oppure album/playlist accodati per intero.
+    // ---------------------------------------------------------------------------------------------
+
+    data class VoicePlayback(val items: List<MediaItem>, val startIndex: Int)
+
+    private enum class VoiceTarget { GENERIC, ALBUM, PLAYLIST }
+
+    private data class ParsedVoiceQuery(
+        val target: VoiceTarget,
+        val searchText: String,
+        val rawText: String,
+        val fallbackText: String = rawText,
+        val title: String? = null,
+        val artist: String? = null
+    )
+
+    private val VOICE_VERB_REGEX = Regex(
+        "^(riproduci|riprodurre|ascolta|ascoltare|metti|mettimi|play|listen to)\\s+",
+        RegexOption.IGNORE_CASE
+    )
+    private val VOICE_ALL_TRACKS_REGEX = Regex(
+        "^(tutto|tutti|tutta|all)\\s+" +
+            "(?:(?:gli|il|lo|la|le|i|uno|una|un|the|a|an)\\s+)?" +
+            "(?:brani|brano|canzoni|canzone|songs|song|tracks|track)\\s+" +
+            "(?:di\\s+|by\\s+)?",
+        RegexOption.IGNORE_CASE
+    )
+    // Solo davanti a un articolo o a una parola chiave: altrimenti titoli come "All I Want"
+    // o "Tutto l'amore" verrebbero mutilati.
+    private val VOICE_ALL_REGEX = Regex(
+        "^(tutto|tutti|tutta|all)\\s+(?=(?:l['’]|gli\\s+|il\\s+|lo\\s+|la\\s+|le\\s+|i\\s+|uno\\s+|una\\s+|un\\s+|the\\s+|a\\s+|an\\s+|album\\b|playlist\\b|lista\\b))",
+        RegexOption.IGNORE_CASE
+    )
+    private val VOICE_TARGET_REGEX = Regex(
+        "^(l['’]\\s*|gli\\s+|il\\s+|lo\\s+|la\\s+|le\\s+|i\\s+|uno\\s+|una\\s+|un\\s+|the\\s+|a\\s+|an\\s+)?" +
+            "(album|playlist|lista)(?:\\s+|$)",
+        RegexOption.IGNORE_CASE
+    )
+    // Solo con un articolo davanti: "riproduci la canzone X" non deve toccare un titolo che
+    // inizia per "Song" (es. "riproduci Song 2").
+    private val VOICE_TRACKS_REGEX = Regex(
+        "^(gli|il|lo|la|le|i|uno|una|un|the|a|an)\\s+" +
+            "(brani|brano|canzoni|canzone|songs|song|tracks|track)\\s+" +
+            "(?:di\\s+|by\\s+)?",
+        RegexOption.IGNORE_CASE
+    )
+
+    private fun emptyVoicePlayback() = VoicePlayback(emptyList(), 0)
+
+    private fun normalizeText(text: String?): String =
+        text?.lowercase(Locale.ROOT)?.trim().orEmpty()
+
+    /** 0 = uguale, 1 = inizio del titolo, 2 = inizio di una parola, 3 = contiene, 4 = altro. */
+    private fun matchScore(title: String?, query: String): Int {
+        val normalizedTitle = normalizeText(title)
+        val normalizedQuery = normalizeText(query)
+
+        if (normalizedTitle.isEmpty() || normalizedQuery.isEmpty()) return 4
+
+        return when {
+            normalizedTitle == normalizedQuery -> 0
+            normalizedTitle.startsWith(normalizedQuery) -> 1
+            normalizedTitle.split(' ').any {
+                it.isNotEmpty() && it.startsWith(normalizedQuery)
+            } -> 2
+            normalizedTitle.contains(normalizedQuery) -> 3
+            else -> 4
+        }
+    }
+
+    private fun searchTypePriority(item: MediaItem): Int =
+        when (item.mediaMetadata.mediaType) {
+            MediaMetadata.MEDIA_TYPE_MUSIC -> 0
+            MediaMetadata.MEDIA_TYPE_ALBUM -> 1
+            MediaMetadata.MEDIA_TYPE_ARTIST -> 2
+            else -> 3
+        }
+
+    private fun parseVoiceQuery(rawQuery: String): ParsedVoiceQuery {
+        var text = rawQuery.trim().replace(Regex("\\s+"), " ").trimEnd('.', '?', '!')
+
+        text = VOICE_VERB_REGEX.replace(text, "").trim()
+        val fallback = text
+
+        text = VOICE_ALL_TRACKS_REGEX.replace(text, "").trim()
+        text = VOICE_ALL_REGEX.replace(text, "").trim()
+
+        val targetMatch = VOICE_TARGET_REGEX.find(text)
+
+        if (targetMatch != null) {
+            val keyword = targetMatch.groupValues[2].lowercase(Locale.ROOT)
+            val target = if (keyword == "album") VoiceTarget.ALBUM else VoiceTarget.PLAYLIST
+            val name = text.substring(targetMatch.range.last + 1).trim()
+
+            return ParsedVoiceQuery(
+                target,
+                name,
+                rawQuery,
+                fallbackText = fallback,
+                title = name
+            )
+        }
+
+        text = VOICE_TRACKS_REGEX.replace(text, "").trim()
+
+        val split = splitTitleAndArtist(text)
+
+        if (split != null) {
+            val (title, artist) = split
+
+            return ParsedVoiceQuery(
+                VoiceTarget.GENERIC,
+                title,
+                rawQuery,
+                fallbackText = fallback,
+                title = title,
+                artist = artist
+            )
+        }
+
+        return ParsedVoiceQuery(
+            VoiceTarget.GENERIC,
+            text,
+            rawQuery,
+            fallbackText = fallback,
+            title = text
+        )
+    }
+
+    private fun splitTitleAndArtist(text: String): Pair<String, String>? {
+        val lower = text.lowercase(Locale.ROOT)
+        var separator: String? = null
+        var index = -1
+
+        for (candidate in listOf(" di ", " by ")) {
+            val found = lower.lastIndexOf(candidate)
+
+            if (found > index && found > 0) {
+                index = found
+                separator = candidate
+            }
+        }
+
+        if (separator == null) return null
+
+        val title = text.substring(0, index).trim()
+        val artist = text.substring(index + separator.length).trim()
+
+        return if (title.isNotEmpty() && artist.isNotEmpty()) title to artist else null
+    }
+
+    private fun ParsedVoiceQuery.asGeneric(): ParsedVoiceQuery =
+        ParsedVoiceQuery(
+            VoiceTarget.GENERIC,
+            searchText,
+            rawText,
+            fallbackText = fallbackText,
+            title = searchText
+        )
+
+    fun resolveVoiceSearch(rawQuery: String): ListenableFuture<VoicePlayback> {
+        invalidateCachesIfServerChanged()
+
+        val parsed = parseVoiceQuery(rawQuery)
+
+        if (parsed.searchText.isBlank() || !isConfigured()) {
+            return Futures.immediateFuture(emptyVoicePlayback())
+        }
+
+        return when (parsed.target) {
+            VoiceTarget.ALBUM -> resolveVoiceAlbum(parsed)
+            VoiceTarget.PLAYLIST -> resolveVoicePlaylist(parsed)
+            VoiceTarget.GENERIC -> resolveVoiceTracks(parsed)
+        }
+    }
+
+    private fun playableSongs(result: LibraryResult<ImmutableList<MediaItem>>): List<MediaItem> {
+        val items = result.value
+
+        if (result.resultCode != LibraryResult.RESULT_SUCCESS || items == null) return emptyList()
+
+        return items.filter {
+            it.mediaMetadata.mediaType == MediaMetadata.MEDIA_TYPE_MUSIC &&
+                !isCollectionAction(it.mediaId)
+        }
+    }
+
+    private fun rankVoiceSongs(
+        songs: List<MediaItem>,
+        parsed: ParsedVoiceQuery
+    ): List<MediaItem> {
+        val artist = parsed.artist
+
+        if (artist.isNullOrBlank()) return songs
+
+        val title = parsed.title ?: parsed.searchText
+
+        return songs.sortedBy { song ->
+            matchScore(song.mediaMetadata.title?.toString(), title) * 10 +
+                matchScore(song.mediaMetadata.artist?.toString(), artist)
+        }
+    }
+
+    private fun resolveVoiceTracks(parsed: ParsedVoiceQuery): ListenableFuture<VoicePlayback> =
+        Futures.transformAsync(
+            search(parsed.searchText),
+            { result ->
+                val songs = playableSongs(result)
+
+                if (songs.isNotEmpty()) {
+                    Futures.immediateFuture(
+                        VoicePlayback(rankVoiceSongs(songs, parsed), 0)
+                    )
+                } else if (parsed.fallbackText.isNotBlank() && parsed.fallbackText != parsed.searchText) {
+                    resolveRawVoiceTracks(parsed.fallbackText)
+                } else {
+                    Futures.immediateFuture(emptyVoicePlayback())
+                }
+            },
+            MoreExecutors.directExecutor()
+        )
+
+    private fun resolveRawVoiceTracks(query: String): ListenableFuture<VoicePlayback> =
+        Futures.transform(
+            search(query),
+            { result ->
+                val songs = playableSongs(result)
+
+                if (songs.isEmpty()) emptyVoicePlayback() else VoicePlayback(songs, 0)
+            },
+            MoreExecutors.directExecutor()
+        )
+
+    private fun resolveVoiceAlbum(parsed: ParsedVoiceQuery): ListenableFuture<VoicePlayback> =
+        Futures.transformAsync(
+            search(parsed.searchText),
+            { result ->
+                val items = result.value
+                val albums = if (result.resultCode == LibraryResult.RESULT_SUCCESS && items != null) {
+                    items.filter {
+                        it.mediaMetadata.mediaType == MediaMetadata.MEDIA_TYPE_ALBUM &&
+                            it.mediaId.startsWith(ALBUM_ID)
+                    }
+                } else {
+                    emptyList()
+                }
+
+                val best = albums.sortedBy {
+                    matchScore(it.mediaMetadata.title?.toString(), parsed.searchText)
+                }.firstOrNull()
+
+                if (best == null) {
+                    resolveVoiceTracks(parsed.asGeneric())
+                } else {
+                    resolveAlbumTracks(best.mediaId.removePrefix(ALBUM_ID), parsed)
+                }
+            },
+            MoreExecutors.directExecutor()
+        )
+
+    private fun resolveAlbumTracks(
+        albumId: String,
+        parsed: ParsedVoiceQuery
+    ): ListenableFuture<VoicePlayback> =
+        Futures.transformAsync(
+            automotiveRepository.getAlbumTracks(albumId),
+            { result ->
+                val items = result.value
+
+                if (result.resultCode == LibraryResult.RESULT_SUCCESS && items != null && items.isNotEmpty()) {
+                    Futures.immediateFuture(VoicePlayback(items, 0))
+                } else {
+                    resolveVoiceTracks(parsed.asGeneric())
+                }
+            },
+            MoreExecutors.directExecutor()
+        )
+
+    private fun resolveVoicePlaylist(parsed: ParsedVoiceQuery): ListenableFuture<VoicePlayback> =
+        Futures.transformAsync(
+            automotiveRepository.getPlaylists(PLAYLIST_ID),
+            { result ->
+                val items = result.value
+                val playlists = if (result.resultCode == LibraryResult.RESULT_SUCCESS && items != null) {
+                    items.filter {
+                        it.mediaMetadata.mediaType == MediaMetadata.MEDIA_TYPE_PLAYLIST &&
+                            it.mediaId.startsWith(PLAYLIST_ID)
+                    }
+                } else {
+                    emptyList()
+                }
+
+                val best = playlists.sortedBy {
+                    matchScore(it.mediaMetadata.title?.toString(), parsed.searchText)
+                }.firstOrNull()
+
+                if (best == null) {
+                    resolveVoiceTracks(parsed.asGeneric())
+                } else {
+                    resolvePlaylistSongs(best.mediaId.removePrefix(PLAYLIST_ID), parsed)
+                }
+            },
+            MoreExecutors.directExecutor()
+        )
+
+    private fun resolvePlaylistSongs(
+        playlistId: String,
+        parsed: ParsedVoiceQuery
+    ): ListenableFuture<VoicePlayback> =
+        Futures.transformAsync(
+            automotiveRepository.getPlaylistSongs(playlistId),
+            { result ->
+                val items = result.value
+
+                if (result.resultCode == LibraryResult.RESULT_SUCCESS && items != null && items.isNotEmpty()) {
+                    Futures.immediateFuture(VoicePlayback(items, 0))
+                } else {
+                    resolveVoiceTracks(parsed.asGeneric())
+                }
+            },
+            MoreExecutors.directExecutor()
+        )
 }

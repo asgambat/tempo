@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -57,7 +58,16 @@ fun SearchScreen(
             ?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
             ?.firstOrNull()
         if (!spoken.isNullOrBlank()) {
-            viewModel.useRecent(spoken)
+            // La voce avvia subito il primo brano trovato, senza un secondo tap.
+            viewModel.voiceSearch(spoken)
+        }
+    }
+
+    LaunchedEffect(state.playToken) {
+        if (state.playToken > 0L) {
+            onOpenPlayer()
+            // Il token si consuma qui: tornando indietro dal Player la schermata non lo riapre.
+            viewModel.consumePlayToken()
         }
     }
 

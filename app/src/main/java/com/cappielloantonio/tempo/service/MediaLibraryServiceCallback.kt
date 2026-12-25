@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Bundle
 import android.util.Log
 import androidx.annotation.OptIn
+import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.CommandButton
@@ -179,6 +180,19 @@ open class MediaLibraryServiceCallback(
         // precedente per un brano toccato in auto.
         val expanded = AtomicBoolean(false)
 
+        // Vero quando l'esito è la coda già in riproduzione (comando vocale senza risultati,
+        // raccolta vuota): in quel caso non si riscrive la coda salvata.
+        val queueKept = AtomicBoolean(false)
+
+        // Comando vocale (MEDIA_PLAY_FROM_SEARCH): Media3 manda un solo item vuoto con la query
+        // in requestMetadata.searchQuery. Vale sia per l'auto sia per l'Assistente del telefono.
+        val voiceQuery = mediaItems.singleOrNull()
+            ?.requestMetadata
+            ?.searchQuery
+            ?.toString()
+            ?.trim()
+            .orEmpty()
+
         return syncStoredQueue(
             mediaSession,
             browser,
@@ -188,9 +202,13 @@ open class MediaLibraryServiceCallback(
                 mediaItems,
                 startIndex,
                 startPositionMs,
-                expanded
+                expanded,
+                queueKept,
+                voiceQuery
             ),
-            expanded
+            expanded,
+            queueKept,
+            voiceQuery.isNotEmpty()
         )
     }
 
@@ -200,8 +218,32 @@ open class MediaLibraryServiceCallback(
         mediaItems: List<MediaItem>,
         startIndex: Int,
         startPositionMs: Long,
-        expanded: AtomicBoolean
+        expanded: AtomicBoolean,
+        queueKept: AtomicBoolean,
+        voiceQuery: String
     ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
+        if (voiceQuery.isNotEmpty()) {
+            return Futures.transform(
+                MediaBrowserTree.resolveVoiceSearch(voiceQuery),
+                { result ->
+                    if (result.items.isEmpty()) {
+                        Log.w(TAG, "Voice search matched nothing for \"$voiceQuery\", keeping the queue")
+                        queueKept.set(true)
+                        currentQueue(mediaSession)
+                    } else {
+                        expanded.set(true)
+
+                        MediaSession.MediaItemsWithStartPosition(
+                            result.items,
+                            result.startIndex.coerceIn(0, result.items.lastIndex),
+                            0L
+                        )
+                    }
+                },
+                MoreExecutors.directExecutor()
+            )
+        }
+
         // L'espansione vale solo per i controller dell'auto: il telefono manda qui anche la
         // riproduzione di un singolo brano (SongBottomSheetDialog) e deve restare singola.
         if (mediaItems.size == 1 && isCarController(mediaSession, browser)) {
@@ -215,6 +257,7 @@ open class MediaLibraryServiceCallback(
                             // Raccolta vuota o richiesta fallita (rete assente, cartella senza
                             // brani): meglio lasciare la coda com'è che azzerarla.
                             Log.w(TAG, "Empty expansion for ${item.mediaId}, keeping the queue")
+                            queueKept.set(true)
                             currentQueue(mediaSession)
                         } else {
                             expanded.set(true)
@@ -238,7 +281,7 @@ open class MediaLibraryServiceCallback(
                     MediaSession.MediaItemsWithStartPosition(
                         collection.first,
                         collection.second,
-                        startPositionMs
+                        if (startPositionMs == C.TIME_UNSET) 0L else startPositionMs
                     )
                 )
             }
@@ -255,16 +298,19 @@ open class MediaLibraryServiceCallback(
         mediaSession: MediaSession,
         browser: MediaSession.ControllerInfo,
         future: ListenableFuture<MediaSession.MediaItemsWithStartPosition>,
-        expanded: AtomicBoolean
+        expanded: AtomicBoolean,
+        queueKept: AtomicBoolean,
+        force: Boolean
     ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
-        if (!isCarController(mediaSession, browser)) return future
+        if (!force && !isCarController(mediaSession, browser)) return future
 
         return Futures.transform(
             future,
             { result ->
                 // Più brani sono comunque una coda nuova; un brano solo se viene dall'espansione
-                // di una raccolta (album con un solo pezzo).
-                if (expanded.get() || result.mediaItems.size > 1) {
+                // di una raccolta (album con un solo pezzo). Se l'esito è la coda già in
+                // riproduzione non serve riscriverla.
+                if (!queueKept.get() && (expanded.get() || result.mediaItems.size > 1)) {
                     MediaManager.syncQueue(result.mediaItems)
                 } else {
                     Log.d(TAG, "Single item not expanded, keeping the stored queue")

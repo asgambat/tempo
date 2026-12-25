@@ -20,6 +20,8 @@ data class SearchUiState(
     val loading: Boolean = false,
     val error: ErrorKind? = null,
     val recent: List<String> = emptyList(),
+    // Cambia a ogni riproduzione avviata dalla voce: la schermata apre il Player una sola volta.
+    val playToken: Long = 0L,
 )
 
 class SearchViewModel(private val container: AppContainer) : ViewModel() {
@@ -60,6 +62,20 @@ class SearchViewModel(private val container: AppContainer) : ViewModel() {
         searchJob = viewModelScope.launch { performSearch(query) }
     }
 
+    /** Ricerca vocale: oltre a cercare, avvia subito il primo brano trovato. */
+    fun voiceSearch(query: String) {
+        val trimmed = query.trim()
+        if (trimmed.length < MIN_QUERY_LENGTH) return
+        _state.update { it.copy(query = trimmed, error = null) }
+        searchJob?.cancel()
+        searchJob = viewModelScope.launch { performSearch(trimmed, autoPlay = true) }
+    }
+
+    /** Azzera il token dopo che la schermata ha aperto il Player: al ritorno non si riapre. */
+    fun consumePlayToken() {
+        _state.update { if (it.playToken > 0L) it.copy(playToken = 0L) else it }
+    }
+
     fun clear() {
         searchJob?.cancel()
         _state.update { it.copy(query = "", results = null, error = null, loading = false) }
@@ -75,7 +91,7 @@ class SearchViewModel(private val container: AppContainer) : ViewModel() {
         container.playback.playQueue(songs, index)
     }
 
-    private suspend fun performSearch(query: String) {
+    private suspend fun performSearch(query: String, autoPlay: Boolean = false) {
         _state.update { it.copy(loading = true, error = null) }
 
         runCatching { container.music.search(query) }
@@ -83,12 +99,19 @@ class SearchViewModel(private val container: AppContainer) : ViewModel() {
                 // Una risposta lenta non deve sovrascrivere una ricerca più recente.
                 if (_state.value.query.trim() == query) {
                     container.sessionStore.addRecentSearch(query)
+                    val songs = result.songs.orEmpty()
+
+                    if (autoPlay && songs.isNotEmpty()) {
+                        container.playback.playQueue(songs, 0)
+                    }
+
                     _state.update {
                         it.copy(
                             results = result,
                             loading = false,
                             error = null,
                             recent = container.sessionStore.recentSearches(),
+                            playToken = if (autoPlay && songs.isNotEmpty()) it.playToken + 1 else it.playToken,
                         )
                     }
                 }
