@@ -22,8 +22,8 @@
         android:theme="@style/AppTheme.SplashScreen"
         android:usesCleartextTraffic="true">
 
-        <!-- Android Auto (telefono). La dichiarazione AAOS (com.android.automotive) vive
-             nei manifest dei flavor tempo/notquitemy, non nel flavor play (vincolo Play). -->
+        <!-- Android Auto (telefono), per tutti i flavor. Nessuna dichiarazione AAOS
+             (piano 009, D1): l'app non è pensata per Android Automotive OS. -->
         <meta-data
             android:name="com.google.android.gms.car.application"
             android:resource="@xml/auto_app_desc" />

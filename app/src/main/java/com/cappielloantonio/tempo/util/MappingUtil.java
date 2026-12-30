@@ -66,6 +66,7 @@ public class MappingUtil {
                                 .setReleaseYear(media.getYear() != null ? media.getYear() : 0)
                                 .setAlbumTitle(media.getAlbum())
                                 .setArtist(media.getArtist())
+                                .setDurationMs(durationMs(media.getDuration()))
                                 .setMediaType(MediaMetadata.MEDIA_TYPE_MUSIC)
                                 .setArtworkUri(artworkUri)
                                 .setExtras(bundle)
@@ -82,6 +83,11 @@ public class MappingUtil {
                 .setMimeType(MimeTypes.BASE_TYPE_AUDIO)
                 .setUri(uri)
                 .build();
+    }
+
+    /** Durata in millisecondi: la durata Subsonic è in secondi e può mancare (0 = sconosciuta). */
+    private static long durationMs(Integer seconds) {
+        return seconds != null && seconds > 0 ? seconds * 1000L : 0;
     }
 
     public static List<MediaItem> mapDownloads(List<Child> items) {
@@ -109,6 +115,7 @@ public class MappingUtil {
                                 .setReleaseYear(media.getYear() != null ? media.getYear() : 0)
                                 .setAlbumTitle(media.getAlbum())
                                 .setArtist(media.getArtist())
+                                .setDurationMs(durationMs(media.getDuration()))
                                 .setIsBrowsable(false)
                                 .setIsPlayable(true)
                                 .build()
@@ -162,6 +169,7 @@ public class MappingUtil {
                                 .setReleaseYear(download.getYear() != null ? download.getYear() : 0)
                                 .setAlbumTitle(download.getAlbum())
                                 .setArtist(download.getArtist())
+                                .setDurationMs(durationMs(download.getDuration()))
                                 .setArtworkUri(artworkUri)
                                 .setMediaType(MediaMetadata.MEDIA_TYPE_MUSIC)
                                 .setExtras(extras)
@@ -371,6 +379,7 @@ public class MappingUtil {
                                 .setReleaseYear(podcastEpisode.getYear() != null ? podcastEpisode.getYear() : 0)
                                 .setAlbumTitle(podcastEpisode.getAlbum())
                                 .setArtist(podcastEpisode.getArtist())
+                                .setDurationMs(durationMs(podcastEpisode.getDuration()))
                                 .setArtworkUri(artworkUri)
                                 .setExtras(bundle)
                                 .setIsBrowsable(false)

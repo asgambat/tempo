@@ -1,5 +1,7 @@
 package com.cappielloantonio.tempo.service;
 
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 
 import androidx.annotation.OptIn;
@@ -7,6 +9,7 @@ import androidx.media3.common.MediaItem;
 import androidx.media3.common.Player;
 import androidx.media3.common.util.UnstableApi;
 import androidx.media3.session.MediaBrowser;
+import androidx.media3.session.MediaLibraryService.MediaLibrarySession;
 
 import com.cappielloantonio.tempo.interfaces.MediaIndexCallback;
 import com.cappielloantonio.tempo.model.Chronology;
@@ -30,6 +33,10 @@ import java.util.concurrent.ExecutionException;
 
 public class MediaManager {
     private static final String TAG = "MediaManager";
+
+    // Sessione della libreria viva (registrata da MediaService in onCreate e azzerata onDestroy).
+    // Serve a notificare all'host (Android Auto) i cambi di catalogo: cambio server e logout.
+    private static volatile MediaLibrarySession librarySession;
 
     public static void reset(ListenableFuture<MediaBrowser> mediaBrowserListenableFuture) {
         if (mediaBrowserListenableFuture != null) {
@@ -453,5 +460,39 @@ public class MediaManager {
 
     public static void clearDatabase() {
         getQueueRepository().deleteAll();
+    }
+
+    /** Registra la sessione della libreria viva. Chiamata da MediaService in onCreate. */
+    public static void setLibrarySession(MediaLibrarySession session) {
+        librarySession = session;
+    }
+
+    /** Azzera il riferimento solo se è ancora la sessione passata (evita di perdere quella nuova). */
+    public static void clearLibrarySession(MediaLibrarySession session) {
+        if (librarySession == session) librarySession = null;
+    }
+
+    /**
+     * Avvisa l'host (Android Auto) che il catalogo è cambiato, così rilegge le liste in cache.
+     * Da usare solo al cambio server e al logout. Sicura da chiamare da qualunque thread: la
+     * notifica parte sul thread principale. Senza una sessione viva non fa nulla; ogni errore
+     * (sessione rilasciata nel frattempo) viene loggato, mai propagato.
+     */
+    public static void notifyLibraryChanged() {
+        final MediaLibrarySession session = librarySession;
+
+        if (session == null) return;
+
+        new Handler(Looper.getMainLooper()).post(() -> {
+            if (librarySession != session) return;
+
+            try {
+                for (String parentId : MediaBrowserTree.INSTANCE.refreshParentIds()) {
+                    session.notifyChildrenChanged(parentId, 0, null);
+                }
+            } catch (RuntimeException e) {
+                Log.w(TAG, "Unable to notify the library change", e);
+            }
+        });
     }
 }

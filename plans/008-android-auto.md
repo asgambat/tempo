@@ -193,6 +193,8 @@ Obiettivo: l'host auto non riceve mai URL con `u`/`t`/`s`.
   dichiara AAOS (nessun manifest di flavor) e resta nel solo track mobile: nessun artefatto AAOS
   su Play. `com.google.android.gms.car.application` (Android Auto) resta in `main` per tutti.
 - Nessun nuovo permesso; `auto_app_desc.xml` non è stato rinominato (il nome è interno).
+- **Aggiornamento 2026-12-30 (piano 009, D1):** la dichiarazione AAOS di questa fase è stata
+  ritirata e rimossa dai manifest `tempo`/`notquitemy`; resta solo Android Auto (`main`).
 
 ## 4. Decisioni chiuse (2026-11-09)
 

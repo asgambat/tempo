@@ -377,6 +377,19 @@ object MediaBrowserTree {
         return treeNodes[ROOT_ID]!!.item
     }
 
+    // Nodi con id fisso la cui lista dipende dal catalogo del server. Al cambio server o al logout
+    // l'host (Android Auto) va avvisato di rileggerli con notifyChildrenChanged. I nodi delle
+    // directory hanno id del server e non hanno senso dopo il cambio: bastano quelli fissi.
+    // I Downloads restano fuori: sono locali.
+    fun refreshParentIds(): List<String> =
+        listOf(
+            ROOT_ID,
+            HOME_ID, LIBRARY_ID,
+            MOST_PLAYED_ID, LAST_PLAYED_ID, RECENTLY_ADDED_ID, RECENT_SONGS_ID,
+            STARRED_TRACKS_ID, STARRED_ALBUMS_ID, STARRED_ARTISTS_ID, RANDOM_ID,
+            FOLDER_ID, PLAYLIST_ID, PODCAST_ID, RADIO_ID
+        )
+
     private fun collectionActions(collectionId: String): List<MediaItem> =
         listOf(
             buildMediaItem(
@@ -656,24 +669,24 @@ object MediaBrowserTree {
         }
     }
 
-    // Il percorso delle cartelle cambia con il server: alcuni espongono un indice ID3
-    // (getIndexes, poi getArtist), altri solo directory (getMusicDirectory). Se la prima strada
-    // restituisce una lista vuota o un errore si prova la seconda, così una cartella non mostra
-    // "nessun elemento" quando i dati ci sono. Sul telefono la stessa voce dell'indice apre una
-    // directory (IndexFragment -> DirectoryFragment).
+    // Il ramo Cartelle segue lo stesso percorso del telefono (IndexFragment -> DirectoryFragment):
+    // si legge la directory reale con getMusicDirectory, così in auto compaiono le stesse
+    // sottocartelle del telefono. Solo se il server non espone la directory (lista vuota o errore)
+    // si ripiega sull'indice ID3 (getIndexes, poi getArtist), così una cartella non mostra
+    // "nessun elemento" quando i dati ci sono.
     private fun browseFolder(
         id: String
     ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> =
         Futures.transformAsync(
-            automotiveRepository.getIndexes(INDEX_ID, DIRECTORY_ID, id),
+            automotiveRepository.getDirectories(DIRECTORY_ID, id),
             { result ->
                 val items = result.value
 
                 if (result.resultCode == LibraryResult.RESULT_SUCCESS && !items.isNullOrEmpty()) {
                     Futures.immediateFuture(result)
                 } else {
-                    Log.d(TAG, "No artists index for music folder $id, reading it as a directory")
-                    automotiveRepository.getDirectories(DIRECTORY_ID, id)
+                    Log.d(TAG, "No directory for music folder $id, reading it from the artists index")
+                    automotiveRepository.getIndexes(INDEX_ID, DIRECTORY_ID, id)
                 }
             },
             MoreExecutors.directExecutor()
@@ -683,15 +696,15 @@ object MediaBrowserTree {
         id: String
     ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> =
         Futures.transformAsync(
-            automotiveRepository.getArtistAlbum(ALBUM_ID, id),
+            automotiveRepository.getDirectories(DIRECTORY_ID, id),
             { result ->
                 val items = result.value
 
                 if (result.resultCode == LibraryResult.RESULT_SUCCESS && !items.isNullOrEmpty()) {
                     Futures.immediateFuture(result)
                 } else {
-                    Log.d(TAG, "No albums for index entry $id, reading it as a directory")
-                    automotiveRepository.getDirectories(DIRECTORY_ID, id)
+                    Log.d(TAG, "No directory for index entry $id, reading its albums")
+                    automotiveRepository.getArtistAlbum(ALBUM_ID, id)
                 }
             },
             MoreExecutors.directExecutor()

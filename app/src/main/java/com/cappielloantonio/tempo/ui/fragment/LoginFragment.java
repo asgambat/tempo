@@ -25,6 +25,7 @@ import com.cappielloantonio.tempo.interfaces.ClickCallback;
 import com.cappielloantonio.tempo.interfaces.SystemCallback;
 import com.cappielloantonio.tempo.model.Server;
 import com.cappielloantonio.tempo.repository.SystemRepository;
+import com.cappielloantonio.tempo.service.MediaManager;
 import com.cappielloantonio.tempo.ui.activity.MainActivity;
 import com.cappielloantonio.tempo.ui.dialog.ServerSignupDialog;
 import com.cappielloantonio.tempo.util.Preferences;
@@ -195,6 +196,9 @@ public class LoginFragment extends Fragment implements ClickCallback {
         Preferences.setLowSecurity(isLowSecurity);
 
         App.getSubsonicClientInstance(true);
+
+        // Il catalogo è cambiato: l'host Android Auto deve rileggere le liste in cache.
+        MediaManager.notifyLibraryChanged();
     }
 
     private void resetServerPreference() {
@@ -207,5 +211,7 @@ public class LoginFragment extends Fragment implements ClickCallback {
         Preferences.setLowSecurity(false);
 
         App.getSubsonicClientInstance(true);
+
+        MediaManager.notifyLibraryChanged();
     }
 }

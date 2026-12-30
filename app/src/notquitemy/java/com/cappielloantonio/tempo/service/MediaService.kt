@@ -87,6 +87,8 @@ class MediaService : MediaLibraryService() {
                 .setSessionActivity(sessionActivityPendingIntent)
                 .setBitmapLoader(DownloadUtil.buildArtworkBitmapLoader())
                 .build()
+
+        MediaManager.setLibrarySession(mediaLibrarySession)
     }
 
     private fun initializePlayerListener() {
@@ -159,6 +161,7 @@ class MediaService : MediaLibraryService() {
 
     private fun releasePlayer() {
         player.release()
+        MediaManager.clearLibrarySession(mediaLibrarySession)
         mediaLibrarySession.release()
         automotiveRepository.pruneMetadata()
     }

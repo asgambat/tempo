@@ -314,6 +314,7 @@ public class MainActivity extends BaseActivity {
         resetUserSession();
         resetMusicSession();
         resetViewModel();
+        MediaManager.notifyLibraryChanged();
         goToLogin();
     }
 

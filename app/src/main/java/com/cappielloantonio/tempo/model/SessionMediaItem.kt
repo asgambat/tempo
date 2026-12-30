@@ -202,6 +202,9 @@ class SessionMediaItem() {
             MusicUtil.getCoverArtUri(it, Constants.SESSION_ARTWORK_SIZE)
         }
 
+        // Durata in millisecondi per i controller esterni (Android Auto); 0 se manca
+        val durationMs = duration?.takeIf { it > 0 }?.times(1000L) ?: 0L
+
         val bundle = Bundle()
         bundle.putString(Constants.MEDIA_EXTRA_ID, id)
         bundle.putString(Constants.MEDIA_EXTRA_PARENT_ID, parentId)
@@ -246,6 +249,7 @@ class SessionMediaItem() {
                     .setReleaseYear(year ?: 0)
                     .setAlbumTitle(album)
                     .setArtist(artist)
+                    .setDurationMs(durationMs)
                     .setArtworkUri(artworkUri)
                     .setExtras(bundle)
                     .setIsBrowsable(false)

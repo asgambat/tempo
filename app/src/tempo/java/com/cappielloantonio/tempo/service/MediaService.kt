@@ -102,6 +102,8 @@ class MediaService : MediaLibraryService(), SessionAvailabilityListener {
                         .setSessionActivity(sessionActivityPendingIntent)
                         .setBitmapLoader(DownloadUtil.buildArtworkBitmapLoader())
                         .build()
+
+        MediaManager.setLibrarySession(mediaLibrarySession)
     }
 
     private fun createLibrarySessionCallback(): MediaLibrarySession.Callback {
@@ -193,6 +195,7 @@ class MediaService : MediaLibraryService(), SessionAvailabilityListener {
         if (this::castPlayer.isInitialized) castPlayer.setSessionAvailabilityListener(null)
         if (this::castPlayer.isInitialized) castPlayer.release()
         player.release()
+        MediaManager.clearLibrarySession(mediaLibrarySession)
         mediaLibrarySession.release()
         automotiveRepository.pruneMetadata()
         clearListener()

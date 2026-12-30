@@ -1,7 +1,7 @@
 # Plan 009 — Ottimizzazione Android Auto (proiezione dal telefono)
 
 **Base commit:** `1f9f1ffe` (develop, 2026-11-09) · **Categoria:** qualità + robustezza · **Sforzo:** M (2-4 giornate, di cui almeno mezza in auto/DHU) · **Rischio:** medio
-**Stato:** PROPOSTO (2026-11-09) — decisioni chiuse il 2026-11-09 (v. §4); codice non ancora toccato
+**Stato:** IN CORSO (2026-12-30) — decisioni chiuse il 2026-11-09 (v. §4). Fatti: fix ramo Cartelle, A2/D4 (invalidazione albero), A3/D3 (durata metadati), A10/D1 (pulizia AAOS), A5/D5 (nota Cast+auto), aggiornamento documenti. Restano D6 (tetto 50), D7 (errori distinti) e la verifica in auto/DHU (A1, A6, A8, A9, F6)
 **Sostituisce:** `plans/009-aaos-full-support.md` (supporto AAOS-only), ritirato lo stesso giorno: **non** vogliamo un'app Android Automotive, vogliamo che Andropausa funzioni bene su **Android Auto** (proiezione dal telefono).
 
 ## Risposta breve
@@ -51,7 +51,7 @@ Il lavoro che resta è quindi **taratura e verifica**, non architettura:
 | Copertine senza credenziali | URL pubblici + `BitmapLoader` autenticato lato app | ✅ codice, ❌ resa mai vista in auto |
 | Errori `LibraryResult` sempre completati | `AutomotiveRepository` (`completeError`/`completeFailure`) | ✅ |
 | Sessione activity | `MediaSession.Builder.setSessionActivity(...)` verso la UI telefono | ✅ |
-| Dichiarazione AAOS | manifest di flavor `tempo`/`notquitemy`, `required="false"` | ⚠️ da decidere (D1) |
+| Dichiarazione AAOS | rimossa dai manifest `tempo`/`notquitemy` (D1, 2026-12-30) | ✅ |
 | Verifica su auto/DHU | — | ❌ **mai eseguita** |
 
 Nessun test nel repo: la verifica minima resta la compilazione; quella funzionale è manuale.
@@ -222,7 +222,7 @@ Checklist manuale (DHU, auto reale dove possibile):
 - [ ] Ricerca testuale: risultati pertinenti, paginati, conteggio reale (nessun "0" fasullo).
 - [ ] Ricerca vocale "riproduci …" → risultati e riproduzione (o messaggio, mai silenzio).
 - [ ] Copertine visibili nella lista e nella schermata ora in riproduzione.
-- [ ] Cambio server e logout: l'albero in auto si aggiorna, niente contenuti del vecchio server.
+- [ ] Cambio server e logout: l'albero in auto si aggiorna, niente contenuti del vecchio server. (notifica implementata, da vedere in auto)
 - [ ] Server spento / app non configurata: messaggio chiaro, nessun caricamento infinito.
 - [ ] Modalità aereo + brani scaricati: riproduzione offline dal nodo Downloads.
 - [ ] App chiusa + coda salvata: l'auto propone la ripresa dal brano corrente.
@@ -235,10 +235,10 @@ Checklist manuale (DHU, auto reale dove possibile):
 - [ ] Checklist §6 eseguita almeno su DHU, con esito annotato nel diario (**bloccata**: nessun DHU
   disponibile al 2026-11-09).
 - [ ] Nessuna regressione sui 3 flavor (`task verify` verde) e `task docs:check` verde.
-- [ ] Cambio server/logout invalida l'albero in auto (se D4 confermata).
-- [ ] Metadati con durata (se D3 confermata).
+- [x] Cambio server/logout invalida l'albero in auto (D4): `notifyLibraryChanged` su cambio server e logout (compilato sui 3 flavor, da provare in auto).
+- [x] Metadati con durata (D3): `setDurationMs` in `MappingUtil` e `SessionMediaItem` (ms da secondi, 0 se manca).
 - [ ] Messaggi di errore distinti e comprensibili dall'auto.
-- [ ] Dichiarazione AAOS rimossa o esplicitamente mantenuta (D1) e documentazione coerente.
+- [x] Dichiarazione AAOS rimossa (D1) dai manifest `tempo`/`notquitemy` e documentazione coerente (`docs/BUILD.md` §2.1.1, `docs/ARCHITECTURE.md`, `AGENTS.MD` §6).
 - [ ] Nessuna nuova dipendenza, nessun nuovo flavor, nessun cambio a versioni/firma.
 
 ## 8. Rischi
@@ -264,6 +264,21 @@ Checklist manuale (DHU, auto reale dove possibile):
 - Qualità/distrazione (Android Auto): <https://developer.android.com/docs/quality-guidelines/car-app-quality>
 
 ## 10. Diario
+
+**2026-12-30 — A2/D4, A3/D3, A10/D1, A5/D5 e fix Cartelle.**
+- Ramo Cartelle in auto allineato al telefono: `browseFolder`/`browseIndexEntry` usano prima
+  `getMusicDirectory`, con ripiego su `getIndexes`/`getArtist` se vuoto o in errore.
+- A2/D4: `MediaManager.notifyLibraryChanged()` avvisa l'host con `notifyChildrenChanged` sui nodi
+  fissi (`MediaBrowserTree.refreshParentIds()`), solo su cambio server (`LoginFragment`) e logout
+  (`MainActivity.quit()`); sessione registrata/azzerata in `MediaService` sui 3 flavor.
+- A3/D3: durata in millisecondi (`MediaMetadata.setDurationMs`) in `MappingUtil` (brani, download,
+  episodi) e in `SessionMediaItem`, `0` se il dato manca.
+- A10/D1: rimosse le dichiarazioni AAOS dai manifest `tempo`/`notquitemy`; aggiornati
+  `docs/BUILD.md` §2.1.1, `docs/ARCHITECTURE.md`, `AGENTS.MD` §6, `plans/008-android-auto.md`.
+- A5/D5: in `docs/ARCHITECTURE.md` nota sul comportamento con Cast attivo (nessuna modifica al Cast).
+- Aggiornati `plans/README.md` (009 in corso, 010 e 016 allineati) e `docs/WEAR.md`.
+- Compilazione dei 3 flavor (`compile{ Tempo,Notquitemy,Play }DebugJavaWithJavac`) verde.
+- Restano aperti D6 (tetto 50), D7 (errori distinti) e la verifica in auto/DHU.
 
 **2026-11-09 — Decisioni chiuse.**
 - D1 rimozione dichiarazione AAOS; D3 durata; D4 invalidazione albero; D5 Cast solo documentato;

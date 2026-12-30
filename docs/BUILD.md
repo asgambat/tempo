@@ -98,19 +98,13 @@ QEMU_LD_PREFIX=/usr/x86_64-linux-gnu bash gradlew --offline --console=plain \
 
 Source set per flavor: `app/src/<flavor>/java|res` — contengono `service/MediaService.kt`, `ui/fragment/ToolbarFragment.java`, `util/Flavors.java` (per `notquitemy` anche `res/menu/main_page_menu.xml`). `MediaBrowserTree.kt` e `MediaLibraryServiceCallback.kt` vivono in `main` e sono condivisi da tutti i flavor.
 
-### 2.1.1 Android Automotive OS (AAOS)
+### 2.1.1 Android Auto (nessun supporto AAOS)
 
-I flavor `tempo` e `notquitemy` dichiarano AAOS nei rispettivi manifest di flavor
-(`app/src/<flavor>/AndroidManifest.xml`): meta-data `com.android.automotive` con
-`@xml/auto_app_desc` e `<uses-feature android:name="android.hardware.type.automotive"
-android:required="false"/>`. L'APK resta installabile su telefono; su AAOS si installa via sideload o
-F-Droid. `android:appCategory="audio"` è nel manifest `main` per tutti i flavor.
-
-Il flavor `play` **non** dichiara AAOS: su Google Play i media app sono ammessi solo nel track
-"Android Automotive OS only", dove `android:required` deve essere `true` o assente, non nel track
-mobile. Non esiste quindi un artefatto AAOS Play; l'eventuale distribuzione AAOS su Play
-richiederebbe un APK/track separato con `required="true"`. `com.google.android.gms.car.application`
-(Android Auto su telefono) resta nel manifest `main` per tutti i flavor. Nessun permesso aggiuntivo.
+Nessun flavor dichiara Android Automotive OS: la dichiarazione AAOS (`com.android.automotive` e
+`android.hardware.type.automotive`) aggiunta dal piano 008 è stata rimossa col piano 009 (D1).
+Android Auto è supportato su telefono da tutti i flavor: `com.google.android.gms.car.application` e
+`@xml/auto_app_desc` stanno nel manifest `main`, con `android:appCategory="audio"`. Nessun permesso
+aggiuntivo e nessun artefatto AAOS Play.
 
 ### 2.1.2 Modulo `:wear` (Fasi 0–4)
 

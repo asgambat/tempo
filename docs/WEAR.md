@@ -7,9 +7,9 @@
 > condivisa col player) e **import di file locali** (`adb`/SAF, Room v2, riproduzione `file://`). Il piano esecutivo, le opzioni e le decisioni (Q1–Q9) sono in
 > [`plans/010-wear-os-module.md`](../plans/010-wear-os-module.md) §5.0, il servizio in
 > [`plans/013-wear-playback-service.md`](../plans/013-wear-playback-service.md); il design delle
-> schermate in [`WEAR-SCREENS.md`](WEAR-SCREENS.md). Import locali, companion e rifiniture
-> (Fasi 3b–5) restano da fare; le regole di [`AGENTS.MD`](../AGENTS.MD) valgono per `:app`, con le
-> eccezioni documentate per `:wear`.
+> schermate in [`WEAR-SCREENS.md`](WEAR-SCREENS.md). Import locali, companion (Fase 5) e rifiniture
+> sono implementati; restano la misura batteria e la prova su telefono + watch reali. Le regole di
+> [`AGENTS.MD`](../AGENTS.MD) valgono per `:app`, con le eccezioni documentate per `:wear`.
 
 ## 1. Obiettivo
 
