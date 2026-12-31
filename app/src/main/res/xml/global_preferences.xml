@@ -1,5 +1,15 @@
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
+    <!-- Configurazioni server (solo flavor tempo: la categoria viene rimossa a runtime negli altri). -->
+    <PreferenceCategory
+        app:key="server_category"
+        app:title="@string/settings_title_server">
+        <Preference
+            android:key="server_settings"
+            app:summary="@string/settings_server_summary_none"
+            app:title="@string/settings_server_title" />
+    </PreferenceCategory>
+
     <PreferenceCategory app:title="@string/settings_title_general">
         <Preference
             android:key="equalizer"

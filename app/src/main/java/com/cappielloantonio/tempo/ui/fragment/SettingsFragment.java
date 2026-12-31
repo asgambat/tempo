@@ -37,9 +37,11 @@ import com.cappielloantonio.tempo.R;
 import com.cappielloantonio.tempo.helper.ThemeHelper;
 import com.cappielloantonio.tempo.interfaces.DialogClickCallback;
 import com.cappielloantonio.tempo.interfaces.ScanCallback;
+import com.cappielloantonio.tempo.model.Server;
 import com.cappielloantonio.tempo.ui.activity.MainActivity;
 import com.cappielloantonio.tempo.ui.dialog.DeleteDownloadStorageDialog;
 import com.cappielloantonio.tempo.ui.dialog.DownloadStorageDialog;
+import com.cappielloantonio.tempo.ui.dialog.ServerConfigDialog;
 import com.cappielloantonio.tempo.ui.dialog.StarredSyncDialog;
 import com.cappielloantonio.tempo.ui.dialog.StreamingCacheStorageDialog;
 import com.cappielloantonio.tempo.util.DownloadUtil;
@@ -50,10 +52,13 @@ import com.cappielloantonio.tempo.weartransfer.CompanionPayloads;
 import com.cappielloantonio.tempo.weartransfer.WearConnectionReport;
 import com.cappielloantonio.tempo.weartransfer.WearTransfer;
 import com.cappielloantonio.tempo.weartransfer.WearTransferHolder;
+import com.cappielloantonio.tempo.viewmodel.LoginViewModel;
 import com.cappielloantonio.tempo.viewmodel.SettingViewModel;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
@@ -63,6 +68,8 @@ public class SettingsFragment extends PreferenceFragmentCompat {
 
     private MainActivity activity;
     private SettingViewModel settingViewModel;
+    private LoginViewModel loginViewModel;
+    private List<Server> serverList = new ArrayList<>();
 
     private ActivityResultLauncher<Intent> someActivityResultLauncher;
 
@@ -109,6 +116,7 @@ public class SettingsFragment extends PreferenceFragmentCompat {
         setAppLanguage();
         setVersion();
         refreshWearStatus();
+        updateServerSettingsSummary();
 
         actionLogout();
         actionScan();
@@ -140,6 +148,75 @@ public class SettingsFragment extends PreferenceFragmentCompat {
         }
 
         initWearCategory();
+        initServerCategory();
+    }
+
+    /**
+     * Categoria Server (solo flavor tempo): elenca i server salvati con tutte le configurazioni
+     * leggibili; toccando un server si apre il dialog di modifica esistente.
+     */
+    private void initServerCategory() {
+        PreferenceCategory category = findPreference("server_category");
+
+        if (category == null) return;
+
+        if (!getResources().getBoolean(R.bool.server_settings_enabled)) {
+            getPreferenceScreen().removePreference(category);
+            return;
+        }
+
+        loginViewModel = new ViewModelProvider(requireActivity()).get(LoginViewModel.class);
+        loginViewModel.getServerList().observe(this, servers -> {
+            serverList = servers != null ? new ArrayList<>(servers) : new ArrayList<>();
+            updateServerSettingsSummary();
+        });
+
+        Preference serverSettings = findPreference("server_settings");
+        if (serverSettings != null) {
+            serverSettings.setOnPreferenceClickListener(preference -> {
+                showServerConfigDialog();
+                return true;
+            });
+        }
+    }
+
+    private void updateServerSettingsSummary() {
+        Preference serverSettings = findPreference("server_settings");
+
+        if (serverSettings == null) return;
+
+        if (serverList.isEmpty()) {
+            serverSettings.setSummary(R.string.settings_server_summary_none);
+            return;
+        }
+
+        String activeServerId = Preferences.getServerId();
+        Server activeServer = null;
+
+        if (activeServerId != null) {
+            for (Server server : serverList) {
+                if (activeServerId.equals(server.getServerId())) {
+                    activeServer = server;
+                    break;
+                }
+            }
+        }
+
+        if (activeServer != null) {
+            serverSettings.setSummary(getString(R.string.settings_server_summary_active, activeServer.getServerName()));
+        } else {
+            serverSettings.setSummary(getString(R.string.settings_server_summary_count, serverList.size()));
+        }
+    }
+
+    private void showServerConfigDialog() {
+        if (serverList.isEmpty()) {
+            Toast.makeText(requireContext(), R.string.settings_server_summary_none, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        ServerConfigDialog dialog = new ServerConfigDialog();
+        dialog.show(activity.getSupportFragmentManager(), null);
     }
 
     /**

@@ -181,6 +181,11 @@ object Preferences {
     }
 
     @JvmStatic
+    fun setInUseServerAddress(address: String?) {
+        App.getInstance().preferences.edit().putString(IN_USE_SERVER_ADDRESS, address).apply()
+    }
+
+    @JvmStatic
     fun switchInUseServerAddress() {
         val inUseAddress = if (getInUseServerAddress() == getServer()) getLocalAddress() else getServer()
         App.getInstance().preferences.edit().putString(IN_USE_SERVER_ADDRESS, inUseAddress).apply()

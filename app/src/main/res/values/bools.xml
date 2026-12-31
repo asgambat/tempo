@@ -1,0 +1,3 @@
+<resources>
+    <bool name="server_settings_enabled">false</bool>
+</resources>

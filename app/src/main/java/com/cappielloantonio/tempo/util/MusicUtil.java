@@ -329,6 +329,31 @@ public class MusicUtil {
         return "enc:" + plainPassword.chars().mapToObj(Integer::toHexString).collect(Collectors.joining());
     }
 
+    /**
+     * Decodifica la password salvata come "enc:<hex>" per i server a bassa sicurezza, così il
+     * dialog di modifica mostra la password in chiaro (mascherata dal campo). Se il formato non è
+     * riconoscibile restituisce il valore ricevuto.
+     */
+    public static String passwordHexDecoding(String encodedPassword) {
+        if (encodedPassword == null || !encodedPassword.startsWith("enc:")) return encodedPassword;
+
+        String hex = encodedPassword.substring(4);
+
+        if (hex.isEmpty() || hex.length() % 2 != 0) return encodedPassword;
+
+        StringBuilder plainPassword = new StringBuilder();
+
+        for (int i = 0; i < hex.length(); i += 2) {
+            try {
+                plainPassword.append((char) Integer.parseInt(hex.substring(i, i + 2), 16));
+            } catch (NumberFormatException exception) {
+                return encodedPassword;
+            }
+        }
+
+        return plainPassword.toString();
+    }
+
     public static String getBitratePreference() {
         Network network = getConnectivityManager().getActiveNetwork();
         NetworkCapabilities networkCapabilities = getConnectivityManager().getNetworkCapabilities(network);
